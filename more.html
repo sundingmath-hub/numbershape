@@ -14,6 +14,26 @@ a{color:#1F3F7A;text-decoration:none}a:hover{color:#142B55;text-decoration:under
 @media (max-width:760px){.one-line{white-space:normal}}
 </style>
 <style>html{scroll-behavior:smooth}@media (max-width:760px){.hero-pic{margin-left:0!important;left:0!important}figure{transform:none!important;left:0!important;top:0!important;margin-top:0!important}}</style>
+<style>html.locked body>*:not(#gate){display:none!important}#gate{position:fixed;inset:0;z-index:9999;background:#81A45D;display:flex;align-items:center;justify-content:center;padding:24px;font-family:'Noto Sans KR',sans-serif}#gate form{background:#fff;border-radius:16px;padding:36px 32px;width:100%;max-width:380px;box-shadow:0 10px 30px rgba(0,0,0,.12);text-align:center}#gate img{width:100%;max-width:300px;height:auto;margin:0 auto 18px;display:block}#gate label{display:block;font-size:15px;color:#1C1E26;margin-bottom:10px}#gate input{width:100%;box-sizing:border-box;font-size:17px;padding:12px 14px;border:1.5px solid #C9CED8;border-radius:8px}#gate input:focus{outline:3px solid #9CC3F0;border-color:#3A78C8}#gate button{margin-top:14px;width:100%;min-height:48px;border:0;border-radius:8px;background:#1F3F7A;color:#fff;font-size:16px;font-weight:700;cursor:pointer}#gate p{min-height:22px;margin:12px 0 0;font-size:14px;color:#B42318}</style>
+<script>
+(function(){
+var H="681c4feef2c15d23fcc3703d1c7a1c5645a68b2aaf2058989b70d8affd67c729",K="ns-gate";
+function ok(){try{return sessionStorage.getItem(K)===H}catch(e){return false}}
+if(ok())return;
+document.documentElement.classList.add("locked");
+/* small SHA-256 (works without https) */
+function sha256(a){function r(n,x){return(x>>>n)|(x<<(32-n))}var k=[],h=[],i,j,p=2;for(;k.length<64;p++){for(j=2;j*j<=p;j++)if(p%j==0)break;if(j*j>p){if(h.length<8)h.push((Math.pow(p,.5)*4294967296)|0);k.push((Math.pow(p,1/3)*4294967296)|0)}}var b=unescape(encodeURIComponent(a)),l=b.length*8,w=[];b+="\x80";while(b.length%64-56)b+="\x00";for(i=0;i<b.length;i++)w[i>>2]|=b.charCodeAt(i)<<((3-i)%4)*8;w.push((l/4294967296)|0);w.push(l|0);for(j=0;j<w.length;j+=16){var v=h.slice(0),W=w.slice(j,j+16);for(i=0;i<64;i++){if(i>15){var s0=r(7,W[i-15])^r(18,W[i-15])^(W[i-15]>>>3),s1=r(17,W[i-2])^r(19,W[i-2])^(W[i-2]>>>10);W[i]=(W[i-16]+s0+W[i-7]+s1)|0}var e=v[4],t1=(v[7]+(r(6,e)^r(11,e)^r(25,e))+((e&v[5])^(~e&v[6]))+k[i]+W[i])|0,A=v[0],t2=((r(2,A)^r(13,A)^r(22,A))+((A&v[1])^(A&v[2])^(v[1]&v[2])))|0;v=[(t1+t2)|0].concat(v);v[4]=(v[4]+t1)|0;v.pop()}for(i=0;i<8;i++)h[i]=(h[i]+v[i])|0}var o="";for(i=0;i<8;i++)for(j=3;j+1;j--){var q=(h[i]>>(j*8))&255;o+=(q<16?"0":"")+q.toString(16)}return o}
+document.addEventListener("DOMContentLoaded",function(){
+var d=document.createElement("div");d.id="gate";
+d.innerHTML='<form><img src="images/title.png" alt="수의 모양, 모양의 수"><label for="gate-pw">수업 시간에 안내한 비밀번호를 입력하세요</label><input id="gate-pw" type="password" autocomplete="current-password" required><button type="submit">들어가기</button><p role="alert"></p></form>';
+document.body.appendChild(d);
+var f=d.querySelector("form"),inp=d.querySelector("input"),msg=d.querySelector("p");inp.focus();
+f.addEventListener("submit",function(ev){ev.preventDefault();
+if(sha256("numbershape-gate:"+inp.value.trim())===H){try{sessionStorage.setItem(K,H)}catch(e){}document.documentElement.classList.remove("locked");d.remove();}
+else{msg.textContent="비밀번호가 맞지 않아요. 다시 입력해 주세요.";inp.select();}});
+});
+})();
+</script>
 </head>
 <body><div style="background: #F9F5EF; color: #1C1E26; font-family: 'Noto Sans KR', sans-serif; min-height: 100vh">
 <header style="border-bottom: 1px solid #DAD7CC; background: #F9F5EF">
