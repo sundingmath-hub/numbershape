@@ -1,0 +1,715 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>기본 도형 오답노트</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Nanum+Pen+Script&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* 레이아웃: 모눈종이 위의 문제 카드 한 장 + 위쪽 문항 번호 줄. 정답은 초록, 고칠 곳은 빨간 펜, 오답노트는 파란 잉크 */
+:root{
+  --bg:#f6f8fb; --grid:#e3e9f2; --paper:#ffffff; --fg:#1d2533; --muted:#5d687a; --line:#d5dce7;
+  --ink:#2747b3; --ink-soft:#e8edfb; --red:#c8322b; --red-soft:#fdecea; --ok:#1f7a4d; --ok-soft:#e5f4ec;
+  --todo:#eef1f6;
+  --f-body:"Noto Sans KR",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --f-pen:"Nanum Pen Script","Noto Sans KR",cursive;
+  --f-num:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --r:10px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#121722; --grid:#1b2232; --paper:#1a2130; --fg:#e7ebf3; --muted:#9aa5b8; --line:#2c3547;
+  --ink:#8ea6ff; --ink-soft:#1f2a48; --red:#ff7b72; --red-soft:#3a1d1d; --ok:#5fd39a; --ok-soft:#15302a; --todo:#232b3b; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#121722; --grid:#1b2232; --paper:#1a2130; --fg:#e7ebf3; --muted:#9aa5b8; --line:#2c3547;
+  --ink:#8ea6ff; --ink-soft:#1f2a48; --red:#ff7b72; --red-soft:#3a1d1d; --ok:#5fd39a; --ok-soft:#15302a; --todo:#232b3b; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.6;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
+.wrap{max-width:860px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px}
+header.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+h1{font-size:22px;margin:0;letter-spacing:-.01em}
+h1 .pen{font-family:var(--f-pen);color:var(--ink);font-size:30px;font-weight:400;margin-left:4px}
+.who{font-size:13px;color:var(--muted)}
+.btn{font:inherit;border:1px solid var(--line);background:var(--paper);color:var(--fg);border-radius:8px;padding:8px 14px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn.primary{background:var(--ink);border-color:var(--ink);color:var(--paper);font-weight:700}
+.btn.primary:disabled{opacity:.45;cursor:not-allowed}
+.btn:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,.chip:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:20px}
+label.f{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
+input[type=text],textarea,select{font:inherit;color:var(--fg);background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:9px 11px;width:100%}
+textarea{min-height:84px;resize:vertical}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:560px){.grid2{grid-template-columns:1fr}}
+/* start */
+.types{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px}
+@media (max-width:560px){.types{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media (max-width:560px){.grid3{grid-template-columns:1fr}}
+.type{font:inherit;font-family:var(--f-num);font-size:22px;padding:14px 0;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--fg);cursor:pointer}
+.type[aria-pressed="true"]{border-color:var(--ink);background:var(--ink-soft);color:var(--ink)}
+.steps{margin:14px 0 0;padding-left:20px;color:var(--muted);font-size:14px}
+/* nav */
+.nav{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.navrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.navrow .lab{font-size:12px;color:var(--muted);width:40px}
+.chip{font:inherit;font-family:var(--f-num);font-size:13px;min-width:44px;padding:5px 8px;border-radius:7px;border:1px solid transparent;background:var(--todo);color:var(--fg);cursor:pointer}
+.chip.correct{background:var(--ok-soft);color:var(--ok)}
+.chip.need{background:var(--red-soft);color:var(--red);border-color:var(--red)}
+.chip.noted{background:var(--ink-soft);color:var(--ink)}
+.chip[aria-pressed="true"]{background:var(--red-soft);color:var(--red);border-color:var(--red)}
+.chip.cur{outline:2px solid var(--fg);outline-offset:1px}
+.progress{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted)}
+.bar{flex:1;height:6px;background:var(--todo);border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ink);width:0}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--muted)}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px;background:var(--c)}
+/* question */
+.qhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:10px}
+.qhead h2{font-size:17px;margin:0}
+.paper{background:#fff;border-radius:8px;padding:10px;border:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.paper img{display:block;width:100%;max-width:560px;height:auto}
+.prompt{margin:14px 0 8px;font-weight:500}
+.note-tip{font-size:13px;color:var(--red)}
+.ansrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.ansrow .pre{font-family:var(--f-num)}
+.ansrow input[type=text]{width:140px}
+.unit{color:var(--muted);font-family:var(--f-num)}
+.choices{display:flex;gap:8px;flex-wrap:wrap}
+.choice{font:inherit;font-size:18px;width:52px;height:46px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--fg);cursor:pointer}
+.choice[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.tools{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.tools .btn{padding:4px 10px;font-family:var(--f-num)}
+.actions{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.fb{margin-top:12px;border-radius:8px;padding:10px 12px;font-size:14px}
+.fb.ok{background:var(--ok-soft);color:var(--ok)}
+.fb.bad{background:var(--red-soft);color:var(--red)}
+.fb.hint{background:var(--ink-soft);color:var(--ink)}
+.tag{font-size:12px;padding:2px 10px;border-radius:999px;white-space:nowrap}
+.tag.bad{background:var(--red-soft);color:var(--red)}
+.tag.ok{background:var(--ok-soft);color:var(--ok)}
+.banner{border-radius:8px;padding:10px 12px;font-size:14px;background:var(--ink-soft);color:var(--ink);margin-bottom:14px}
+.fb ul{margin:4px 0 0;padding-left:18px}
+.reveal{margin-top:12px;border-left:3px solid var(--ok);padding:4px 0 4px 12px}
+.reveal .k{font-size:12px;color:var(--muted)}
+.reveal .v{font-family:var(--f-num);color:var(--ok);font-weight:500}
+/* note */
+.note{margin-top:16px;border:1px dashed var(--ink);border-radius:var(--r);padding:16px;background:var(--ink-soft)}
+.note h3{margin:0 0 8px;font-family:var(--f-pen);font-weight:400;font-size:28px;color:var(--ink)}
+.reasons{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.reason{font:inherit;font-size:13px;padding:5px 10px;border-radius:999px;border:1px solid var(--ink);background:var(--paper);color:var(--ink);cursor:pointer}
+.reason[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.note textarea{font-family:var(--f-pen);font-size:22px;line-height:1.35;color:var(--ink)}
+.saved{font-size:13px;color:var(--ink)}
+.fixhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.modes{display:flex;gap:4px;background:var(--paper);border:1px solid var(--ink);border-radius:999px;padding:2px}
+.modebtn{font:inherit;font-size:13px;border:0;border-radius:999px;padding:4px 12px;background:transparent;color:var(--ink);cursor:pointer}
+.modebtn[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.ink{display:flex;flex-direction:column;gap:6px}
+.inktools{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.inktools .btn{padding:4px 10px;font-size:13px}
+.inktools .btn[aria-pressed="true"]{border-color:var(--ink);color:var(--ink);background:var(--ink-soft)}
+.swatch{width:30px;height:30px;border-radius:50%;border:3px solid var(--paper);background:var(--sw);box-shadow:0 0 0 1px var(--line);cursor:pointer}
+.swatch[aria-pressed="true"]{box-shadow:0 0 0 2px var(--fg)}
+.inkpaper{background-color:#fff;background-image:repeating-linear-gradient(to bottom,transparent 0,transparent calc(var(--line,46px) - 1px),#dfe6f3 calc(var(--line,46px) - 1px),#dfe6f3 var(--line,46px));border:1px solid var(--line);border-radius:8px;overflow:hidden;touch-action:none}
+.inkpaper canvas{display:block;width:100%;touch-action:none;cursor:crosshair}
+.inkimg{display:block;max-width:100%;border:1px solid var(--line);border-radius:6px;background:#fff;margin:6px 0}
+.onepage{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.onepage h3{margin:0;font-size:16px}
+.oneitem{border-top:1px solid var(--line);padding-top:8px}
+a.btn{text-decoration:none;display:inline-block}
+/* submit */
+.submit{margin-top:16px;display:flex;flex-direction:column;gap:10px}
+pre.summary{white-space:pre-wrap;word-break:break-word;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:12px;font-family:var(--f-body);font-size:13px;max-height:320px;overflow:auto}
+/* teacher */
+.tbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.tbar select{width:auto}
+.tablebox{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}
+th{font-size:12px;color:var(--muted);font-weight:500}
+td.num{font-family:var(--f-num)}
+.detail{background:var(--bg);border-radius:8px;padding:10px;margin:6px 0}
+.detail .it{border-bottom:1px solid var(--line);padding:6px 0}
+.detail .it:last-child{border:0}
+.pill{display:inline-block;font-size:12px;padding:1px 8px;border-radius:999px;background:var(--red-soft);color:var(--red);margin:0 4px 4px 0}
+.hot{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.empty{color:var(--muted);font-size:14px;padding:16px 0}
+.muted{color:var(--muted);font-size:13px}
+@media (prefers-reduced-motion:no-preference){.bar i{transition:width .3s}}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <h1>기본 도형 <span class="pen">오답노트</span></h1>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <span class="who" id="who"></span>
+      <button class="btn" id="tBtn" hidden>선생님 보기</button>
+    </div>
+  </header>
+
+  <!-- 시작 -->
+  <section id="start" class="card">
+    <p style="margin-top:0">수행평가에서 틀린 문항을 다시 풀고, 오답노트로 정리해요.</p>
+    <div class="grid2">
+      <div><label class="f" for="sid">학번 (예: 10915)</label><input type="text" id="sid" inputmode="numeric" maxlength="5" autocomplete="off"></div>
+      <div><label class="f" for="sname">이름</label><input type="text" id="sname" autocomplete="off"></div>
+    </div>
+    <div style="margin-top:14px"><span style="display:block;font-size:13px;color:var(--muted);margin-bottom:6px">평가지 유형</span>
+      <div class="types" id="types"></div>
+    </div>
+    <ol class="steps">
+      <li>돌려받은 시험지를 보고, 틀리거나 감점된 문항을 직접 골라요. 고른 문항만 오답노트를 써요.</li>
+      <li>답이 틀리면 힌트가 나와요. 힌트를 보고 한 번 더 풀 수 있고, 두 번 틀리면 정답과 풀이가 나와요.</li>
+      <li>문항을 풀면 풀이가 나와요. 풀이를 보고 오답노트를 쓴 뒤 제출해요.</li>
+    </ol>
+    <p class="note-tip" id="startErr" hidden></p>
+    <div class="actions" style="justify-content:space-between;align-items:center"><button class="btn primary" id="go">시작하기</button><span style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><span class="muted" id="clrMsg" hidden></span><button class="btn" id="clr" type="button">이 기기 기록 지우기</button><button class="btn" id="clrNo" type="button" hidden>취소</button></span></div>
+  </section>
+
+  <!-- 틀린 문항 고르기 -->
+  <section id="pick" class="card" hidden>
+    <p style="margin-top:0"><strong>돌려받은 시험지를 보고, 틀렸거나 감점된 문항을 모두 고르세요.</strong></p>
+    <p class="banner" id="pickPrev" hidden></p>
+    <div id="pickGrid" class="nav" style="margin:0"></div>
+    <p class="note-tip" id="pickErr" hidden></p>
+    <div class="actions"><button class="btn primary" id="pickGo">이 문항들로 오답노트 시작</button><button class="btn" id="pickNone" type="button">시험에서 모두 맞았어요</button></div>
+  </section>
+
+  <!-- 풀이 -->
+  <section id="work" hidden>
+    <div class="banner" id="workMsg" hidden></div>
+    <div class="banner" id="noWrong" hidden>시험에서 틀린 문항이 없다고 골랐어요. 오답노트를 쓰지 않아도 돼요. 틀린 문항이 있다면 아래 '틀린 문항 다시 고르기'를 누르세요.</div>
+    <div><button class="btn" id="rePick" type="button">틀린 문항 다시 고르기</button></div>
+    <div class="card nav">
+      <div class="navrow"><span class="lab">단답형</span><span id="navD" class="navrow"></span></div>
+      <div class="navrow"><span class="lab">서술형</span><span id="navS" class="navrow"></span></div>
+      <div class="progress"><span id="progTxt"></span><div class="bar"><i id="progBar"></i></div></div>
+      <div class="legend"><span style="--c:var(--ok)">시험에서 맞힌 문항</span><span style="--c:var(--red)">다시 풀고 오답노트 쓸 문항</span><span style="--c:var(--ink)">오답노트 완료</span></div>
+    </div>
+    <div class="card" id="q"></div>
+    <div class="card submit" id="sub" hidden></div>
+  </section>
+
+  <!-- 선생님 -->
+  <section id="teacher" hidden>
+    <div class="card">
+      <div class="tbar">
+        <strong style="margin-right:auto">제출된 오답노트</strong>
+        <select id="fType" aria-label="유형"><option value="">모든 유형</option></select>
+        <select id="fCls" aria-label="반"><option value="">모든 반</option></select>
+      </div>
+      <div class="muted" style="margin-bottom:6px">오답노트가 많은 문항</div>
+      <div class="hot" id="hot"></div>
+      <div class="tablebox"><table><thead><tr><th>학번</th><th>이름</th><th>유형</th><th>오답노트</th><th>스스로 다시 맞힘</th><th>제출</th><th></th></tr></thead><tbody id="tbody"></tbody></table></div>
+      <div class="empty" id="tEmpty">아직 제출된 오답노트가 없어요. 학생이 20문항을 마치고 제출하면 여기에 바로 나타나요.</div>
+    </div>
+  </section>
+</div>
+
+<script>
+const KEYS = {"A": {"ans": {"d1": 5, "d2": 15, "d3": 17, "d4": [70, 110], "d5": 225, "d6": 100, "d7": [48, "°", "∠F"], "d8": 7, "d9": 105, "d10": "ㄴㄹㅁ"}, "expl": {"1": "AG와 평행한 다른 옆모서리는 5개임.", "2": "맞꼭지각은 크기가 같으므로 4x - 10 = 2x + 20이고, x = 15임.", "3": "AB = AC - BC = 25 - 9 = 16 cm임. M은 AB의 중점이므로 MB = 16 ÷ 2 = 8 cm이고, MC = MB + BC = 17 cm임.", "4": "평행선의 동위각·엇각, 맞꼭지각 및 이웃한 각의 합이 180°인 성질을 이용하면 x = 70°, y = 110°임.", "5": "아래쪽 x는 180° - 30° = 150°이고, y는 30° + 45° = 75°이므로 x + y = 225°임.", "6": "평행선과 꺾인 선의 각 관계를 이용하면 x = (180° - 140°) + 60° = 100°임.", "7": "합동인 삼각형의 대응변 또는 대응각의 크기가 같으므로 ∠F = 48°임.", "8": "의 합동으로 ∠OBD = ∠OAC이며, ∠BDO = ∠ACO = 35°임. 삼각형 OAC의 내각의 합에서 ∠CAO = 180° - 40° - 35° = 105°임.", "9": "", "10": "ㄴ, ㄹ, ㅁ임. 세 변이 각각 같음(SSS), 두 변과 그 끼인각이 각각 같음(SAS), 한 변과 그 양 끝 각이 각각 같음(ASA)의 합동 조건만 인정함. 세 각만 같은 경우와 끼인각이 아닌 각을 제시한 두 변 조건은 제외함."}}, "B": {"ans": {"d1": 3, "d2": 8, "d3": 13, "d4": [115, 65], "d5": 215, "d6": 95, "d7": [8, "cm", "EF"], "d8": 8, "d9": 95, "d10": "ㄷㄹ"}, "expl": {"1": "AE와 평행한 다른 옆모서리는 3개임.", "2": "맞꼭지각은 크기가 같으므로 5x + 3 = 3x + 19이고, x = 8임.", "3": "AB = AC - BC = 21 - 5 = 16 cm임. M은 AB의 중점이므로 MB = 16 ÷ 2 = 8 cm이고, MC = MB + BC = 13 cm임.", "4": "평행선의 동위각·엇각, 맞꼭지각 및 이웃한 각의 합이 180°인 성질을 이용하면 x = 115°, y = 65°임.", "5": "아래쪽 x는 180° - 40° = 140°이고, y는 40° + 35° = 75°이므로 x + y = 215°임.", "6": "평행선과 꺾인 선의 각 관계를 이용하면 x = (180° - 130°) + 45° = 95°임.", "7": "합동인 삼각형의 대응변 또는 대응각의 크기가 같으므로 EF = 8 cm임.", "8": "의 합동으로 ∠OBD = ∠OAC이며, ∠BDO = ∠ACO = 30°임. 삼각형 OAC의 내각의 합에서 ∠CAO = 180° - 55° - 30° = 95°임.", "9": "", "10": "ㄷ, ㄹ임. 세 변이 각각 같음(SSS), 두 변과 그 끼인각이 각각 같음(SAS), 한 변과 그 양 끝 각이 각각 같음(ASA)의 합동 조건만 인정함. 세 각만 같은 경우와 끼인각이 아닌 각을 제시한 두 변 조건은 제외함."}}, "C": {"ans": {"d1": 6, "d2": 11, "d3": 17, "d4": [130, 50], "d5": 230, "d6": 105, "d7": [58, "°", "∠D"], "d8": 10, "d9": 100, "d10": "ㄴㄹ"}, "expl": {"1": "AH와 평행한 다른 옆모서리는 6개임.", "2": "맞꼭지각은 크기가 같으므로 3x + 12 = 5x - 10이고, x = 11임.", "3": "AB = AC - BC = 23 - 11 = 12 cm임. M은 AB의 중점이므로 MB = 12 ÷ 2 = 6 cm이고, MC = MB + BC = 17 cm임.", "4": "평행선의 동위각·엇각, 맞꼭지각 및 이웃한 각의 합이 180°인 성질을 이용하면 x = 130°, y = 50°임.", "5": "아래쪽 x는 180° - 35° = 145°이고, y는 35° + 50° = 85°이므로 x + y = 230°임.", "6": "평행선과 꺾인 선의 각 관계를 이용하면 x = (180° - 125°) + 50° = 105°임.", "7": "합동인 삼각형의 대응변 또는 대응각의 크기가 같으므로 ∠D = 58°임.", "8": "의 합동으로 ∠OBD = ∠OAC이며, ∠BDO = ∠ACO = 45°임. 삼각형 OAC의 내각의 합에서 ∠CAO = 180° - 35° - 45° = 100°임.", "9": "", "10": "ㄴ, ㄹ임. 세 변이 각각 같음(SSS), 두 변과 그 끼인각이 각각 같음(SAS), 한 변과 그 양 끝 각이 각각 같음(ASA)의 합동 조건만 인정함. 세 각만 같은 경우와 끼인각이 아닌 각을 제시한 두 변 조건은 제외함."}}, "D": {"ans": {"d1": 2, "d2": 14, "d3": 18, "d4": [125, 55], "d5": 210, "d6": 70, "d7": [8, "cm", "DE"], "d8": 11, "d9": 80, "d10": "ㄱㄷㄹ"}, "expl": {"1": "AD와 평행한 다른 옆모서리는 2개임.", "2": "맞꼭지각은 크기가 같으므로 7x - 25 = 4x + 17이고, x = 14임.", "3": "AB = AC - BC = 27 - 9 = 18 cm임. M은 AB의 중점이므로 MB = 18 ÷ 2 = 9 cm이고, MC = MB + BC = 18 cm임.", "4": "평행선의 동위각·엇각, 맞꼭지각 및 이웃한 각의 합이 180°인 성질을 이용하면 x = 125°, y = 55°임.", "5": "아래쪽 x는 180° - 50° = 130°이고, y는 50° + 30° = 80°이므로 x + y = 210°임.", "6": "평행선과 꺾인 선의 각 관계를 이용하면 x = (180° - 150°) + 40° = 70°임.", "7": "합동인 삼각형의 대응변 또는 대응각의 크기가 같으므로 DE = 8 cm임.", "8": "의 합동으로 ∠OBD = ∠OAC이며, ∠BDO = ∠ACO = 40°임. 삼각형 OAC의 내각의 합에서 ∠CAO = 180° - 60° - 40° = 80°임.", "9": "", "10": "ㄱ, ㄷ, ㄹ임. 세 변이 각각 같음(SSS), 두 변과 그 끼인각이 각각 같음(SAS), 한 변과 그 양 끝 각이 각각 같음(ASA)의 합동 조건만 인정함. 세 각만 같은 경우와 끼인각이 아닌 각을 제시한 두 변 조건은 제외함."}}, "E": {"ans": {"d1": 7, "d2": 10, "d3": 14, "d4": [135, 45], "d5": 232, "d6": 120, "d7": [54, "°", "∠E"], "d8": 13, "d9": 75, "d10": "ㄴㅁ"}, "expl": {"1": "AJ와 평행한 다른 옆모서리는 7개임.", "2": "맞꼭지각은 크기가 같으므로 3x + 10 = 6x - 20이고, x = 10임.", "3": "AB = AC - BC = 22 - 6 = 16 cm임. M은 AB의 중점이므로 MB = 16 ÷ 2 = 8 cm이고, MC = MB + BC = 14 cm임.", "4": "평행선의 동위각·엇각, 맞꼭지각 및 이웃한 각의 합이 180°인 성질을 이용하면 x = 135°, y = 45°임.", "5": "아래쪽 x는 180° - 30° = 150°이고, y는 30° + 52° = 82°이므로 x + y = 232°임.", "6": "평행선과 꺾인 선의 각 관계를 이용하면 x = (180° - 135°) + 75° = 120°임.", "7": "합동인 삼각형의 대응변 또는 대응각의 크기가 같으므로 ∠E = 54°임.", "8": "의 합동으로 ∠OBD = ∠OAC이며, ∠BDO = ∠ACO = 40°임. 삼각형 OAC의 내각의 합에서 ∠CAO = 180° - 65° - 40° = 75°임.", "9": "", "10": "ㄴ, ㅁ임. 세 변이 각각 같음(SSS), 두 변과 그 끼인각이 각각 같음(SAS), 한 변과 그 양 끝 각이 각각 같음(ASA)의 합동 조건만 인정함. 세 각만 같은 경우와 끼인각이 아닌 각을 제시한 두 변 조건은 제외함."}}, "F": {"ans": {"d1": 4, "d2": 13, "d3": 20, "d4": [60, 120], "d5": 205, "d6": 75, "d7": [5, "cm", "DF"], "d8": 6, "d9": 110, "d10": "ㄱㄷㅁ"}, "expl": {"1": "AE와 꼬인 위치에 있는 모서리는 BC, CD, FG, GH로 4개임.", "2": "맞꼭지각은 크기가 같으므로 5x - 12 = 3x + 14이고, x = 13임.", "3": "AB = AC - BC = 31 - 9 = 22 cm임. M은 AB의 중점이므로 MB = 22 ÷ 2 = 11 cm이고, MC = MB + BC = 20 cm임.", "4": "평행선의 동위각·엇각, 맞꼭지각 및 이웃한 각의 합이 180°인 성질을 이용하면 x = 60°, y = 120°임.", "5": "아래쪽 x는 180° - 45° = 135°이고, y는 45° + 25° = 70°이므로 x + y = 205°임.", "6": "평행선과 꺾인 선의 각 관계를 이용하면 x = (180° - 160°) + 55° = 75°임.", "7": "합동인 삼각형의 대응변 또는 대응각의 크기가 같으므로 DF = 5 cm임.", "8": "의 합동으로 ∠OBD = ∠OAC이며, ∠BDO = ∠ACO = 25°임. 삼각형 OAC의 내각의 합에서 ∠CAO = 180° - 45° - 25° = 110°임.", "9": "", "10": "ㄱ, ㄷ, ㅁ임. 세 변이 각각 같음(SSS), 두 변과 그 끼인각이 각각 같음(SAS), 한 변과 그 양 끝 각이 각각 같음(ASA)의 합동 조건만 인정함. 세 각만 같은 경우와 끼인각이 아닌 각을 제시한 두 변 조건은 제외함."}}, "G": {"ans": {"d1": 4, "d2": 7, "d3": 11, "d4": [105, 105], "d5": 218, "d6": 115, "d7": [63, "°", "∠F"], "d8": 12, "d9": 115, "d10": "ㄷㄹ"}, "expl": {"1": "CH와 평행한 다른 옆모서리는 4개임.", "2": "맞꼭지각은 크기가 같으므로 8x - 7 = 5x + 14이고, x = 7임.", "3": "AB = AC - BC = 17 - 5 = 12 cm임. M은 AB의 중점이므로 MB = 12 ÷ 2 = 6 cm이고, MC = MB + BC = 11 cm임.", "4": "평행선의 동위각·엇각, 맞꼭지각 및 이웃한 각의 합이 180°인 성질을 이용하면 x = 105°, y = 105°임.", "5": "아래쪽 x는 180° - 33° = 147°이고, y는 33° + 38° = 71°이므로 x + y = 218°임.", "6": "평행선과 꺾인 선의 각 관계를 이용하면 x = (180° - 110°) + 45° = 115°임.", "7": "합동인 삼각형의 대응변 또는 대응각의 크기가 같으므로 ∠F = 63°임.", "8": "의 합동으로 ∠OBD = ∠OAC이며, ∠BDO = ∠ACO = 35°임. 삼각형 OAC의 내각의 합에서 ∠CAO = 180° - 30° - 35° = 115°임.", "9": "", "10": "ㄷ, ㄹ임. 세 변이 각각 같음(SSS), 두 변과 그 끼인각이 각각 같음(SAS), 한 변과 그 양 끝 각이 각각 같음(ASA)의 합동 조건만 인정함. 세 각만 같은 경우와 끼인각이 아닌 각을 제시한 두 변 조건은 제외함."}}, "H": {"ans": {"d1": 4, "d2": 22, "d3": 13, "d4": [120, 120], "d5": 220, "d6": 85, "d7": [65, "°", "∠F"], "d8": 9, "d9": 85, "d10": "ㄱㄷㄹ"}, "expl": {"1": "오각기둥의 옆모서리는 5개이고, AF를 뺀 나머지 옆모서리 4개가 AF와 평행함.", "2": "맞꼭지각은 크기가 같으므로 3x - 15 = 2x + 7이고, x = 22임.", "3": "AB = AC - BC = 19 - 7 = 12 cm임. M은 AB의 중점이므로 MB = 12 ÷ 2 = 6 cm이고, MC = MB + BC = 13 cm임.", "4": "평행선의 동위각·엇각, 맞꼭지각 및 이웃한 각의 합이 180°인 성질을 이용하면 x = 120°, y = 120°임.", "5": "아래쪽 x는 180° - 35° = 145°이고, y는 35° + 40° = 75°이므로 x + y = 220°임.", "6": "평행선과 꺾인 선의 각 관계를 이용하면 x = (180° - 150°) + 55° = 85°임.", "7": "합동인 삼각형의 대응각의 크기가 같으므로 ∠F = ∠C = 65°임.", "8": "OA = OB이고 AD = BC이므로 OD = OC임. 두 삼각형 ODB와 OCA는 두 변과 그 끼인각이 각각 같아 합동임. 따라서 대응변 BD = AC = 9 cm임.", "9": "⑧의 합동으로 ∠BDO = ∠ACO = 45°임. 삼각형 OAC의 내각의 합에서 ∠CAO = 180° - 50° - 45° = 85°임.", "10": "ㄱ, ㄷ, ㄹ임. ㄱ은 SSS, ㄷ은 ASA, ㄹ은 SAS(∠C가 두 변 BC, CA의 끼인각) 합동임. ㄴ과 ㅁ은 주어진 각이 두 변의 끼인각이 아니어서 제외함."}}};
+const TYPES = ['A','B','C','D','E','F','G','H'];
+const PRESET = {};
+const SHEET_URL = 'https://script.google.com/macros/s/AKfycbx5JKLMkMNg6q-MDmbV-RTdyJ0F6P9v0ut79W9Fk-u-nh3-I01kgITwzWAHfXjJGxBb8A/exec';
+const $ = s => document.querySelector(s);
+const el = (t, a = {}, ...kids) => { const e = document.createElement(t); for (const [k, v] of Object.entries(a)) { if (k === 'class') e.className = v; else if (k === 'text') e.textContent = v; else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v); } for (const c of kids) if (c != null) e.append(c); return e; };
+const store = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
+
+/* ---------- 문항 정의 ---------- */
+const VERT = ['ac','bd','eg','fh','ik','jl','mo','np','qs','rt'];
+const ALT = ['fp','gm'], CORR = ['iq','jr','ks','lt'];
+const HINT = {
+  d1:'문제에서 묻는 위치 관계(평행/꼬인 위치)를 다시 확인하고, 모서리를 하나씩 짚어 가며 세어 보세요.',
+  d2:'맞꼭지각은 크기가 같아요. 두 식을 =로 놓고 방정식을 풀어 보세요.',
+  d3:'AB = AC − BC로 AB를 먼저 구하고, 중점 M으로 MB를 구한 뒤 MC = MB + BC로 계산해요.',
+  d4:'평행선에서 동위각·엇각은 크기가 같고, 한 직선 위의 이웃한 두 각의 합은 180°예요.',
+  d5:'꺾인 점을 지나고 두 평행선에 평행한 보조선을 그어 엇각을 찾아보세요.',
+  d6:'꺾인 점을 지나고 두 평행선에 평행한 보조선을 그어 엇각을 찾아보세요.',
+  d7:'합동인 두 삼각형은 꼭짓점을 적힌 순서대로 대응시켜요. 대응하는 변(각)을 찾아보세요.',
+  d8:'OD = OC를 먼저 보이고, 두 변과 그 끼인각이 같은 두 삼각형을 찾아보세요.',
+  d9:'8번의 합동에서 대응각이 같다는 것을 이용하고, 삼각형 세 각의 합은 180°예요.',
+  d10:'합동 조건은 SSS, SAS(두 변과 그 끼인각), ASA(한 변과 그 양 끝 각) 세 가지뿐이에요.',
+  s1a:'교점은 선과 선(또는 선과 면)이 만나는 점이에요. 사각뿔의 꼭짓점을 세어 보세요.',
+  s1b:'교선은 면과 면이 만나서 생기는 선이에요. 사각뿔의 모서리를 세어 보세요.',
+  s1c:'꼬인 위치는 만나지도 않고 평행하지도 않은 두 모서리예요. 각뿔에는 평행한 모서리가 있을까요?',
+  s2a:'두 직선이 만나는 교점마다 맞꼭지각이 2쌍씩 생겨요. 교점이 몇 개인지 세어 보세요. 각을 쓸 때는 ∠ 기호를 붙여요.',
+  s2b:'직선 u와 만나는 곳의 각만 보세요. 엇각은 두 직선 w, z 사이(안쪽)에서 엇갈린 위치에 있어요.',
+  s2c:'직선 v와 만나는 곳의 각만 보세요. 동위각은 같은 위치(왼쪽 위끼리, 오른쪽 아래끼리 …)에 있는 각이에요.',
+  s3a:'같다고 표시된 변과 공통인 각을 찾고, 대응하는 꼭짓점 순서를 맞춰 쓰세요.',
+  s3b:'두 변과 그 끼인각이 같은지 보세요. OD와 OB는 어떤 두 선분의 합인가요?',
+  s4a:'정삼각형의 변을 이용해 같은 변을 찾고, 대응하는 꼭짓점 순서를 맞춰 쓰세요.',
+  s4b:'∠BAD와 ∠CAE는 각각 60°에 어떤 각을 더한 것인가요? 각은 세 글자(∠BAD)로 써요.'
+};
+const SEXPL = {
+  s1a:'교점은 사각뿔의 꼭짓점 A, B, C, D, E로 5개예요.',
+  s1b:'교선은 밑면의 네 모서리와 옆면의 네 모서리로 8개예요.',
+  s1c:'한 점에서 만나는 모서리: AB, AD, BE, CE, DE / 평행한 모서리: 없음 / 꼬인 위치에 있는 모서리: BC, CD',
+  s2a:'맞꼭지각은 교점 5개에서 2쌍씩, 모두 10쌍이에요: (∠a,∠c), (∠b,∠d), (∠e,∠g), (∠f,∠h), (∠i,∠k), (∠j,∠l), (∠m,∠o), (∠n,∠p), (∠q,∠s), (∠r,∠t)',
+  s2b:'직선 u와 만날 때 생기는 엇각은 2쌍이에요: ∠f와 ∠p, ∠g와 ∠m',
+  s2c:'직선 v와 만날 때 생기는 동위각은 4쌍이에요: ∠i와 ∠q, ∠j와 ∠r, ∠k와 ∠s, ∠l과 ∠t',
+  s3a:'△AOD ≡ △COB (O↔O, A↔C, D↔B). △OAD ≡ △OCB처럼 순서를 함께 바꿔 써도 돼요.',
+  s3b:'SAS 합동. ① OA = OC (조건) ② OD = OB (OD = OC + CD, OB = OA + AB이고 OA = OC, CD = AB) ③ ∠O는 공통 (∠AOD = ∠COB)',
+  s4a:'△ABD ≡ △ACE (A↔A, B↔C, D↔E)',
+  s4b:'SAS 합동. ① AB = AC (정삼각형 ABC의 변) ② AD = AE (정삼각형 ADE의 변) ③ ∠BAD = 60° + ∠CAD = ∠CAE'
+};
+/* 구글 Apps Script에서 열렸을 때는 문제 그림을 스크립트에서 받아 옴 */
+const GASIMG={has:!!(window.google&&google.script&&google.script.run), map:{}, wait:[], busy:false};
+function imgSrc(src){ return GASIMG.map[src] || (GASIMG.has ? 'data:image/gif;base64,R0lGODlhAQABAAAAACw=' : src); }
+function loadGasImgs(img,src){
+  GASIMG.wait.push([img,src]); if(GASIMG.busy) return; GASIMG.busy=true;
+  const T=(src.match(/img\/([A-H])_/)||[])[1]||S.type;
+  const done=()=>{ GASIMG.busy=false; const w=GASIMG.wait; GASIMG.wait=[]; w.forEach(([i,s])=>{ if(GASIMG.map[s]) i.src=GASIMG.map[s]; else i.alt='문제 그림을 불러오지 못했어요. 새로 고침해 주세요.'; }); };
+  google.script.run.withSuccessHandler(m=>{ Object.keys(m||{}).forEach(k=>GASIMG.map['img/'+k+'.png']=m[k]); done(); })
+    .withFailureHandler(done).getImages(T);
+}
+function items(T){
+  const a = KEYS[T].ans, ex = n => KEYS[T].expl[n];
+  const im = n => `img/${T}_${n}.png`;
+  const d7 = a.d7;
+  return [
+    {id:'d1',nav:'1',title:'단답형 1',imgs:[im('d1')],kind:'num',ans:a.d1,unit:'개',ansText:a.d1+'개',expl:ex(1)},
+    {id:'d2',nav:'2',title:'단답형 2',imgs:[im('d2')],kind:'num',ans:a.d2,pre:'x =',ansText:'x = '+a.d2,expl:ex(2)},
+    {id:'d3',nav:'3',title:'단답형 3',imgs:[im('d3')],kind:'num',ans:a.d3,pre:'MC =',unit:'cm',ansText:a.d3+' cm',expl:ex(3)},
+    {id:'d4',nav:'4',title:'단답형 4',imgs:[im('d4')],kind:'xy',ans:a.d4,ansText:`∠x = ${a.d4[0]}°, ∠y = ${a.d4[1]}°`,expl:ex(4)},
+    {id:'d5',nav:'5',title:'단답형 5',imgs:[im('d5')],kind:'num',ans:a.d5,pre:'∠x + ∠y =',unit:'°',ansText:a.d5+'°',expl:ex(5)},
+    {id:'d6',nav:'6',title:'단답형 6',imgs:[im('d6')],kind:'num',ans:a.d6,pre:'∠x =',unit:'°',ansText:a.d6+'°',expl:ex(6)},
+    {id:'d7',nav:'7',title:'단답형 7',imgs:[im('d7')],kind:'num',ans:d7[0],pre:d7[2]+' =',unit:d7[1],ansText:`${d7[2]} = ${d7[0]}${d7[1]==='cm'?' cm':'°'}`,expl:ex(7)},
+    {id:'d8',nav:'8',title:'단답형 8',imgs:[im('d8-9'),im('d8')],kind:'num',ans:a.d8,pre:'BD =',unit:'cm',ansText:a.d8+' cm',expl:ex(8)},
+    {id:'d9',nav:'9',title:'단답형 9',imgs:[im('d8-9'),im('d9')],kind:'num',ans:a.d9,pre:'∠CAO =',unit:'°',ansText:a.d9+'°',expl:ex(9)},
+    {id:'d10',nav:'10',title:'단답형 10',imgs:[im('d10')],kind:'choice',ans:a.d10,ansText:a.d10.split('').join(', '),expl:ex(10)},
+    {id:'s1a',nav:'1-(1)',title:'서술형 1 (1)',imgs:[im('s1')],kind:'num',ans:5,unit:'개',prompt:'(1) 교점의 개수',ansText:'5개',expl:SEXPL.s1a},
+    {id:'s1b',nav:'1-(2)',title:'서술형 1 (2)',imgs:[im('s1')],kind:'num',ans:8,unit:'개',prompt:'(2) 교선의 개수',ansText:'8개',expl:SEXPL.s1b},
+    {id:'s1c',nav:'1-(3)',title:'서술형 1 (3)',imgs:[im('s1')],kind:'edges',prompt:'(3) 모서리 AE와 위치 관계에 있는 모서리 (없으면 "없음")',ansText:'한 점: AB, AD, BE, CE, DE / 평행: 없음 / 꼬인 위치: BC, CD',expl:SEXPL.s1c},
+    {id:'s2a',nav:'2-(1)',title:'서술형 2 (1)',imgs:[im('s2')],kind:'pairs',mode:'vert',prompt:'(1) 맞꼭지각은 모두 몇 쌍? 맞꼭지각을 5쌍 이상 쓰기',ansText:'10쌍',expl:SEXPL.s2a},
+    {id:'s2b',nav:'2-(2)',title:'서술형 2 (2)',imgs:[im('s2')],kind:'pairs',mode:'alt',prompt:'(2) 두 직선 w, z가 직선 u와 만날 때 생기는 엇각의 쌍 수와 엇각 모두',ansText:'2쌍',expl:SEXPL.s2b},
+    {id:'s2c',nav:'2-(3)',title:'서술형 2 (3)',imgs:[im('s2')],kind:'pairs',mode:'corr',prompt:'(3) 두 직선 w, z가 직선 v와 만날 때 생기는 동위각의 쌍 수와 동위각 모두',tip:'문제지에는 "그 엇각을"로 적혀 있지만, 동위각을 쓰는 문제예요.',ansText:'4쌍',expl:SEXPL.s2c},
+    {id:'s3a',nav:'3-(1)',title:'서술형 3 (1)',imgs:[im('s3')],kind:'tri',map:[['O','O'],['A','C'],['D','B']],prompt:'(1) 합동인 두 삼각형 (예: △ABC ≡ △DEF, 대응 순서를 맞춰서)',ansText:'△AOD ≡ △COB',expl:SEXPL.s3a},
+    {id:'s3b',nav:'3-(2)',title:'서술형 3 (2)',imgs:[im('s3')],kind:'proof',which:3,prompt:'(2) 합동 조건과 근거 3가지',ansText:'SAS 합동',expl:SEXPL.s3b},
+    {id:'s4a',nav:'4-(1)',title:'서술형 4 (1)',imgs:[im('s4')],kind:'tri',map:[['A','A'],['B','C'],['D','E']],prompt:'(1) 합동인 두 삼각형 (대응 순서를 맞춰서)',ansText:'△ABD ≡ △ACE',expl:SEXPL.s4a},
+    {id:'s4b',nav:'4-(2)',title:'서술형 4 (2)',imgs:[im('s4')],kind:'proof',which:4,prompt:'(2) 합동 조건과 근거 3가지',ansText:'SAS 합동',expl:SEXPL.s4b}
+  ];
+}
+
+/* ---------- 채점 ---------- */
+const num = s => { const m = String(s||'').replace(/,/g,'').match(/-?\d+(\.\d+)?/); return m ? parseFloat(m[0]) : NaN; };
+function edgesOf(s){ s = String(s||'').toUpperCase().replace(/[\s‾¯̅,·.\/]+/g,' ');
+  if (/없/.test(s) && !/[A-E]{2}/.test(s.replace(/ /g,''))) return {set:new Set(),none:true};
+  const set = new Set(); for (const m of s.replace(/ /g,' ').matchAll(/([A-E])\s?([A-E])/g)) set.add([m[1],m[2]].sort().join('')); return {set,none:false}; }
+const sameSet = (a,b) => a.size===b.size && [...a].every(x=>b.has(x));
+function pairsOf(s){ s = String(s||''); const letters = [...s.matchAll(/(∠\s*)?([a-t])(?![a-z])/g)];
+  const bare = letters.some(m => !m[1]); const ang = letters.filter(m => m[1]).map(m => m[2]);
+  const pairs = []; for (let i=0;i+1<ang.length;i+=2) pairs.push([ang[i],ang[i+1]].sort().join(''));
+  return {pairs, bare, odd: ang.length%2===1}; }
+function triOf(s){ const g = String(s||'').toUpperCase().replace(/[^A-Z]+/g,' ').trim().split(' ').filter(x=>x.length===3); return g.length>=2 ? [g[0],g[1]] : null; }
+function segPairs(t){ const u = t.toUpperCase().replace(/[‾¯̅]/g,'').replace(/∠\s*[A-Z]{1,3}/g,' '); return [...u.matchAll(/(?<![A-Z])([A-Z])([A-Z])(?![A-Z])/g)].map(m=>({k:[m[1],m[2]].sort().join(''),raw:m[1]+m[2]})); }
+function checkReason(t, which){
+  t = String(t||'').trim(); if (!t) return {ok:false, why:'근거를 써 주세요.'};
+  const hasEq = /=|같/.test(t);
+  if (/맞꼭지/.test(t)) return {ok:false, why:'맞꼭지각이 아니에요. 두 삼각형이 함께 쓰는 각인지 보세요.'};
+  const segs = segPairs(t);
+  const angs = [...t.toUpperCase().matchAll(/∠\s*([A-Z]{1,3})/g)].map(m=>m[1]);
+  const okSeg = which===3 ? {'AO|CO':'s1','BO|DO':'s2'} : {'AB|AC':'s1','AD|AE':'s2'};
+  if (segs.length>=2){ const key=[segs[0].k,segs[1].k].sort().join('|');
+    if (okSeg[key]) return hasEq ? {ok:true,id:okSeg[key]} : {ok:false,why:'"~와 ~"만 쓰면 안 돼요. "=" 또는 "같다"로 같음을 밝혀 쓰세요.'};
+    return {ok:false, why:`${segs[0].raw}, ${segs[1].raw}는 이 합동의 근거가 아니에요. 대응하는 변인지 확인하세요.`}; }
+  if (which===3){
+    const atO = angs.filter(a => a==='O' || (a.length===3 && a[1]==='O'));
+    if (!angs.length && /O/i.test(t) && /공통/.test(t)) return {ok:false, why:'각을 쓸 때는 ∠ 기호를 붙여 ∠O처럼 써요.'};
+    if (atO.length && (/공통/.test(t) || hasEq)) return {ok:true,id:'a'};
+  } else {
+    const ends = angs.filter(a => a.length===3 && a[1]==='A').map(a => [a[0],a[2]].sort().join(''));
+    if (angs.includes('A')) return {ok:false, why:'∠A는 두 삼각형에서 서로 다른 각이에요. ∠BAD처럼 세 글자로 쓰세요.'};
+    if (ends.includes('BD') && ends.includes('CE')) return hasEq ? {ok:true,id:'a'} : {ok:false,why:'"=" 또는 "같다"로 같음을 밝혀 쓰세요.'};
+  }
+  if (!angs.length && !segs.length) return {ok:false, why:'변은 OA처럼 두 글자, 각은 ∠ 기호를 붙여 써요.'};
+  return {ok:false, why:'이 합동의 근거가 아니에요.'};
+}
+function grade(it, v){
+  const k = it.kind;
+  if (k==='num'){ const n=num(v.a); if (isNaN(n)) return {ok:false,empty:!String(v.a||'').trim(),msg:['숫자로 답을 써 주세요.']}; return {ok:n===it.ans}; }
+  if (k==='xy'){ const x=num(v.x), y=num(v.y); if (isNaN(x)||isNaN(y)) return {ok:false,empty:true,msg:['∠x와 ∠y를 모두 써 주세요.']}; const m=[]; if (x!==it.ans[0]) m.push('∠x를 다시 보세요.'); if (y!==it.ans[1]) m.push('∠y를 다시 보세요.'); return {ok:!m.length,msg:m}; }
+  if (k==='choice'){ const s=new Set(v.sel||[]); if (!s.size) return {ok:false,empty:true,msg:['보기를 골라 주세요.']}; return {ok:sameSet(s,new Set(it.ans.split('')))}; }
+  if (k==='edges'){ const one=edgesOf(v.one), par=edgesOf(v.par), sk=edgesOf(v.sk); const m=[];
+    if (!String(v.one||'').trim()||!String(v.par||'').trim()||!String(v.sk||'').trim()) return {ok:false,empty:true,msg:['세 칸을 모두 채워 주세요. 없으면 "없음"이라고 써요.']};
+    if (!sameSet(one.set,new Set(['AB','AD','BE','CE','DE']))) m.push('한 점에서 만나는 모서리를 다시 세어 보세요.');
+    if (par.set.size) m.push('평행한 모서리를 다시 보세요.');
+    if (!sameSet(sk.set,new Set(['BC','CD']))) m.push('꼬인 위치에 있는 모서리를 다시 보세요.');
+    return {ok:!m.length,msg:m}; }
+  if (k==='pairs'){ const c=num(v.cnt); const p=pairsOf(v.txt); const m=[];
+    if (isNaN(c) || !String(v.txt||'').trim()) return {ok:false,empty:true,msg:['쌍의 수와 각을 모두 써 주세요.']};
+    if (p.bare) m.push('각 기호(∠) 없이 쓴 각이 있어요. ∠a와 ∠c처럼 써야 해요.');
+    if (p.odd) m.push('짝이 맞지 않는 각이 있어요. 두 각씩 짝지어 쓰세요.');
+    const target = it.mode==='vert'?VERT:it.mode==='alt'?ALT:CORR; const T=new Set(target);
+    const want = it.mode==='vert'?10:target.length;
+    if (c!==want) m.push('쌍의 수를 다시 세어 보세요.');
+    const ps=new Set(p.pairs);
+    if (p.pairs.some(x=>!T.has(x))) m.push('쓴 각 중에 '+(it.mode==='vert'?'맞꼭지각':it.mode==='alt'?'엇각':'동위각')+'이 아닌 짝이 있어요.');
+    if (it.mode==='vert'){ if ([...ps].filter(x=>T.has(x)).length<5) m.push('맞꼭지각을 5쌍 이상 써야 해요.'); }
+    else if (![...T].every(x=>ps.has(x))) m.push('빠진 쌍이 있어요.');
+    return {ok:!m.length,msg:[...new Set(m)]}; }
+  if (k==='tri'){ const g=triOf(v.t); if (!g) return {ok:false,empty:!String(v.t||'').trim(),msg:['△AOD ≡ △COB처럼 세 글자씩 두 삼각형을 써 주세요.']};
+    const set=new Set([0,1,2].map(i=>g[0][i]+'>'+g[1][i]));
+    const e1=new Set(it.map.map(p=>p[0]+'>'+p[1])), e2=new Set(it.map.map(p=>p[1]+'>'+p[0]));
+    if (sameSet(set,e1)||sameSet(set,e2)) return {ok:true};
+    const letters=s=>[...s].sort().join(''); const tris=[it.map.map(p=>p[0]).join(''),it.map.map(p=>p[1]).join('')].map(letters);
+    const right = [letters(g[0]),letters(g[1])].sort().join()===tris.sort().join();
+    return {ok:false,msg:[right?'두 삼각형은 맞지만 대응 순서가 틀렸어요. 대응하는 꼭짓점끼리 같은 자리에 써야 해요.':'합동인 두 삼각형을 다시 찾아보세요.']}; }
+  if (k==='proof'){ const m=[]; if (!v.cond) return {ok:false,empty:true,msg:['합동 조건을 골라 주세요.']};
+    if (v.cond!=='SAS') m.push('합동 조건을 다시 보세요.');
+    const ids=new Set(); (v.r||['','','']).forEach((t,i)=>{ const r=checkReason(t,it.which); if (r.ok){ if (ids.has(r.id)) m.push(`근거 ${i+1}: 앞의 근거와 같은 내용이에요.`); ids.add(r.id);} else m.push(`근거 ${i+1}: ${r.why}`); });
+    return {ok:!m.length,msg:m}; }
+  return {ok:false};
+}
+function answerText(it, v){
+  switch(it.kind){
+    case 'num': return (it.pre?it.pre+' ':'')+(v.a||'')+(it.unit&&v.a?' '+it.unit:'');
+    case 'xy': return `∠x = ${v.x||''}°, ∠y = ${v.y||''}°`;
+    case 'choice': return (v.sel||[]).join(', ');
+    case 'edges': return `한 점: ${v.one||''} / 평행: ${v.par||''} / 꼬인: ${v.sk||''}`;
+    case 'pairs': return `${v.cnt||''}쌍 / ${v.txt||''}`;
+    case 'tri': return v.t||'';
+    case 'proof': return `${v.cond||''} / ${(v.r||[]).map((x,i)=>`근거${i+1}: ${x}`).join(' / ')}`;
+  }
+}
+
+/* ---------- 상태 ---------- */
+let S = null, ITEMS = [], cur = 0;
+const REASONS = ['개념을 몰랐어요','개념을 헷갈렸어요','계산 실수','문제를 잘못 읽었어요','기호·표현 실수','시간이 부족했어요'];
+const key = () => `bdon2:${S.sid}:${S.type}`;
+const save = () => store.set(key(), S);
+const st = id => (S.items[id] ||= {attempts:0,status:'todo',v:{},first:null,revealed:false,note:{reasons:[],fix:'',caution:''}});
+const isWrong = id => S.wrong.includes(id);
+const solvedish = s => ['solved','noted','practiced'].includes(s.status);
+const doneItem = it => isWrong(it.id) ? st(it.id).status==='noted' : true;
+async function hashKey(sid,name){ try{ const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(sid+name.replace(/\s/g,''))); return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('').slice(0,16); }catch{ return null; } }
+
+
+/* ---------- 손글씨 판 (논리 좌표: 가로 700) ---------- */
+const INK_COLORS=[['#1f3fae','파랑'],['#c8322b','빨강'],['#1d2533','검정']];
+const LW=700;
+function strokeOn(ctx,s){ ctx.globalCompositeOperation=s.e?'destination-out':'source-over'; ctx.strokeStyle=s.c; ctx.fillStyle=s.c; ctx.lineCap='round'; ctx.lineJoin='round';
+  const p=s.p; for(let i=1;i<p.length;i++){ ctx.lineWidth=s.e?22:(2+4*(p[i][2]??0.5)); ctx.beginPath(); ctx.moveTo(p[i-1][0],p[i-1][1]); ctx.lineTo(p[i][0],p[i][1]); ctx.stroke(); }
+  if (p.length===1 && !s.e){ ctx.beginPath(); ctx.arc(p[0][0],p[0][1],2.4,0,7); ctx.fill(); } ctx.globalCompositeOperation='source-over'; }
+function inkPad(n,onChange){
+  n.ink ||= {strokes:[],h:420};
+  const box=el('div',{class:'ink'}), wrap=el('div',{class:'inkpaper'}), cv=el('canvas',{'aria-label':'손글씨로 풀이 쓰기'});
+  wrap.append(cv); let color=INK_COLORS[0][0], erase=false, drawing=null, k=1;
+  const ctx=cv.getContext('2d');
+  function size(){ const w=wrap.clientWidth||600, r=window.devicePixelRatio||1; k=w/LW; const hpx=n.ink.h*k; cv.width=Math.round(w*r); cv.height=Math.round(hpx*r); cv.style.height=hpx+'px'; wrap.style.setProperty('--line',(46*k)+'px'); ctx.setTransform(r*k,0,0,r*k,0,0); redraw(); }
+  function redraw(){ ctx.save(); ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,cv.width,cv.height); ctx.restore(); n.ink.strokes.forEach(s=>strokeOn(ctx,s)); }
+  const pt=e=>{ const r=cv.getBoundingClientRect(); const f=LW/r.width; return [ +((e.clientX-r.left)*f).toFixed(1), +((e.clientY-r.top)*f).toFixed(1), e.pointerType==='pen'&&e.pressure?+e.pressure.toFixed(2):0.5 ]; };
+  cv.addEventListener('pointerdown',e=>{ if(e.button>0)return; try{ cv.setPointerCapture(e.pointerId); }catch{} drawing={c:color,e:erase,p:[pt(e)]}; n.ink.strokes.push(drawing); strokeOn(ctx,drawing); e.preventDefault(); });
+  cv.addEventListener('pointermove',e=>{ if(!drawing)return; const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e]; const start=drawing.p.length-1; for(const ev of (evs.length?evs:[e])) drawing.p.push(pt(ev)); strokeOn(ctx,{...drawing,p:drawing.p.slice(start)}); e.preventDefault(); });
+  const end=()=>{ if(drawing){ drawing=null; onChange(); } };
+  cv.addEventListener('pointerup',end); cv.addEventListener('pointercancel',end);
+  if (!window.PointerEvent){ // 오래된 태블릿 브라우저: 터치 이벤트로 그리기
+    const tp=t=>{ const r=cv.getBoundingClientRect(); const f=LW/r.width; return [+((t.clientX-r.left)*f).toFixed(1), +((t.clientY-r.top)*f).toFixed(1), 0.5]; };
+    cv.addEventListener('touchstart',e=>{ const t=e.touches[0]; drawing={c:color,e:erase,p:[tp(t)]}; n.ink.strokes.push(drawing); strokeOn(ctx,drawing); e.preventDefault(); },{passive:false});
+    cv.addEventListener('touchmove',e=>{ if(!drawing)return; const start=drawing.p.length-1; for(const t of e.changedTouches) drawing.p.push(tp(t)); strokeOn(ctx,{...drawing,p:drawing.p.slice(start)}); e.preventDefault(); },{passive:false});
+    cv.addEventListener('touchend',end); cv.addEventListener('touchcancel',end);
+  }
+  const tools=el('div',{class:'inktools'}); const btns=[];
+  const mark=b=>btns.forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+  INK_COLORS.forEach(([c,l])=>{ const b=el('button',{class:'swatch',type:'button',title:l,'aria-label':l+' 펜',style:`--sw:${c}`,onclick:()=>{ color=c; erase=false; mark(b);} }); btns.push(b); tools.append(b); });
+  const er=el('button',{class:'btn',type:'button',text:'지우개',onclick:()=>{ erase=true; mark(er);} }); btns.push(er);
+  tools.append(er,
+    el('button',{class:'btn',type:'button',text:'되돌리기',onclick:()=>{ n.ink.strokes.pop(); redraw(); onChange(); }}),
+    el('button',{class:'btn',type:'button',text:'모두 지우기',onclick:()=>{ n.ink.strokes=[]; redraw(); onChange(); }}),
+    el('button',{class:'btn',type:'button',text:'칸 늘리기',onclick:()=>{ n.ink.h=Math.min(n.ink.h+280,2000); size(); onChange(); }}));
+  mark(btns[0]); box.append(tools,wrap);
+  requestAnimationFrame(size); try{ new ResizeObserver(()=>size()).observe(wrap); }catch{}
+  return box;
+}
+function inkPng(ink,jpg){
+  if (!hasInk({ink})) return null;
+  const H=ink.h, layer=document.createElement('canvas'); layer.width=LW; layer.height=H; const l=layer.getContext('2d');
+  ink.strokes.forEach(s=>strokeOn(l,s));
+  const c=document.createElement('canvas'); c.width=LW; c.height=H; const x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,LW,H); x.drawImage(layer,0,0);
+  return jpg? c.toDataURL('image/jpeg',0.82) : c.toDataURL('image/png');
+}
+const hasInk = n => !!(n.ink && n.ink.strokes && n.ink.strokes.some(s=>!s.e && s.p.length>1));
+
+/* ---------- 이 기기 기록 지우기 ---------- */
+let clrArmed=false;
+function clrReset(){ clrArmed=false; $('#clr').textContent='이 기기 기록 지우기'; $('#clr').classList.remove('primary'); $('#clrNo').hidden=true; }
+$('#clr').addEventListener('click',()=>{
+  const m=$('#clrMsg');
+  if(!clrArmed){ clrArmed=true; $('#clr').textContent='네, 모두 지울게요'; $('#clr').classList.add('primary'); $('#clrNo').hidden=false; m.hidden=false; m.textContent='이 기기에 저장된 모든 학생의 진행 기록과 오답노트가 지워져요. 제출한 내용은 시트에 남아요.'; return; }
+  try{ Object.keys(localStorage).filter(k=>k.startsWith('bdon')).forEach(k=>localStorage.removeItem(k)); }catch{}
+  $('#sid').value=''; $('#sname').value=''; pickType=null; typesBox.querySelectorAll('.type').forEach(b=>b.setAttribute('aria-pressed','false'));
+  clrReset(); m.hidden=false; m.textContent='지웠어요. 새 학생이 시작할 수 있어요.';
+});
+$('#clrNo').addEventListener('click',()=>{ clrReset(); $('#clrMsg').hidden=true; });
+
+/* ---------- 시작 화면 ---------- */
+let pickType = null, PREV = null;
+const typesBox = $('#types');
+const markType = t => typesBox.querySelectorAll('.type').forEach(b=>b.setAttribute('aria-pressed',String(b.textContent===t)));
+TYPES.forEach(t => typesBox.append(el('button',{class:'type',type:'button','aria-pressed':'false',text:t,onclick:()=>{ pickType=t; markType(t); }})));
+/* 매번 빈 화면에서 시작: 이전 학생 기록을 불러오지 않음 */
+$('#go').addEventListener('click', async () => {
+  const sid=$('#sid').value.trim(), name=$('#sname').value.trim(); const err=$('#startErr');
+  const fail = m => { err.hidden=false; err.textContent=m; };
+  if (!/^1\d{4}$/.test(sid)) return fail('학번 다섯 자리를 써 주세요. (예: 10915)');
+  if (!name) return fail('이름을 써 주세요.');
+  const pre = null;
+  if (!pre && !pickType) return fail('평가지 유형을 골라 주세요.');
+  err.hidden=true;
+  const type = pre ? pre.t : pickType;
+  store.set('bdon:last',{sid,name,type});
+  const old=store.get(`bdon2:${sid}:${type}`);
+  PREV = (old && old.submittedAt && old.name===name && old.wrong && old.wrong.length) ? old : null;
+  S={sid,name,type,items:{},wrong:null,source:'self',submittedAt:null,pickDraft:[]};
+  S.name=name; if (S.source==='teacher'){ S.wrong=null; S.source='self'; S.items={}; }
+  ITEMS = items(type);
+  $('#start').hidden=true; $('#who').textContent=`${sid} ${name} · 유형 ${type}`;
+  if (!S.wrong || (!S.wrong.length && !S.allCorrect)) { S.wrong=null; return showPick(); }
+  beginWork(pre && pickType && pickType!==type ? `선생님 채점 결과에 따라 유형 ${type}로 시작해요.` : '');
+});
+function showPick(){
+  const box=$('#pick'); box.hidden=false; const sel=new Set(S.pickDraft||[]);
+  const grid=$('#pickGrid'); grid.replaceChildren();
+  const row=(lab,list)=>{ const r=el('div',{class:'navrow'},el('span',{class:'lab',text:lab})); list.forEach(it=>{ const b=el('button',{class:'chip',type:'button','aria-pressed':String(sel.has(it.id)),text:it.nav,'aria-label':it.title,onclick:()=>{ sel.has(it.id)?sel.delete(it.id):sel.add(it.id); b.setAttribute('aria-pressed',String(sel.has(it.id))); b.classList.toggle('need',sel.has(it.id)); S.pickDraft=[...sel]; save(); }}); if (sel.has(it.id)) b.classList.add('need'); r.append(b); }); grid.append(r); };
+  row('단답형',ITEMS.filter(i=>i.id[0]==='d')); row('서술형',ITEMS.filter(i=>i.id[0]==='s'));
+  $('#pickErr').hidden=true;
+  const pv=$('#pickPrev'); pv.replaceChildren(); pv.hidden=!PREV;
+  if (PREV){ pv.append(el('span',{text:`이 기기에 ${new Date(PREV.submittedAt).toLocaleString('ko-KR')}에 제출한 오답노트(${PREV.wrong.length}문항)가 있어요. `}),
+    el('button',{class:'btn',type:'button',text:'지난번 오답노트 불러오기',onclick:()=>{ S=PREV; PREV=null; save(); box.hidden=true; beginWork(); }})); }
+  $('#pickGo').onclick=()=>{ if(!sel.size){ const e=$('#pickErr'); e.hidden=false; e.textContent='틀리거나 감점된 문항을 위에서 눌러 골라 주세요. 문항 번호를 누르면 빨간색으로 바뀌어요.'; return; } S.wrong=ITEMS.map(i=>i.id).filter(id=>sel.has(id)); save(); box.hidden=true; beginWork(); };
+  $('#pickNone').onclick=()=>{ S.wrong=[]; S.allCorrect=true; save(); box.hidden=true; beginWork(); };
+}
+$('#rePick').addEventListener('click',()=>{ S.pickDraft=S.wrong&&S.wrong.length?[...S.wrong]:(S.pickDraft||[]); S.wrong=null; save(); $('#work').hidden=true; showPick(); window.scrollTo(0,0); });
+function beginWork(msg){
+  save(); $('#work').hidden=false;
+  cur = Math.max(0, ITEMS.findIndex(it => isWrong(it.id) && st(it.id).status!=='noted'));
+  if (!S.wrong.length) cur=0;
+  $('#workMsg').hidden=!msg; $('#workMsg').textContent=msg||'';
+  renderAll(); window.scrollTo(0,0);
+}
+
+/* ---------- 풀이 화면 ---------- */
+function chipClass(it){ const s=st(it.id);
+  if (!isWrong(it.id)) return 'correct';
+  if (s.status==='noted') return 'noted';
+  return 'need'; }
+function renderNav(){
+  const nd=$('#navD'), ns=$('#navS'); nd.replaceChildren(); ns.replaceChildren();
+  ITEMS.forEach((it,i)=>{ const c=el('button',{class:`chip ${chipClass(it)} ${i===cur?'cur':''}`,type:'button',text:it.nav,'aria-label':it.title,onclick:()=>{cur=i;renderAll();}}); (it.id[0]==='d'?nd:ns).append(c); });
+  const W=S.wrong.length, done=S.wrong.filter(id=>st(id).status==='noted').length;
+  $('#progTxt').textContent = W ? `오답노트 ${done} / ${W}` : '시험에서 틀린 문항이 없어요';
+  $('#progBar').style.width=(W?done/W*100:100)+'%';
+}
+function inputFor(it, s, locked){
+  const v=s.v; const wrap=el('div');
+  const tin=(id,val,ph,attrs={})=>{ const i=el('input',{type:'text',id,placeholder:ph||'',...attrs}); i.value=val||''; i.disabled=locked; return i; };
+  if (it.kind==='num'){ const i=tin('a_'+it.id,v.a,'',{inputmode:'decimal'}); i.addEventListener('input',()=>{v.a=i.value;save();});
+    wrap.append(el('div',{class:'ansrow'}, it.pre?el('span',{class:'pre',text:it.pre}):null, i, it.unit?el('span',{class:'unit',text:it.unit}):null)); }
+  if (it.kind==='xy'){ const x=tin('x_'+it.id,v.x,'',{inputmode:'decimal'}), y=tin('y_'+it.id,v.y,'',{inputmode:'decimal'});
+    x.addEventListener('input',()=>{v.x=x.value;save();}); y.addEventListener('input',()=>{v.y=y.value;save();});
+    wrap.append(el('div',{class:'ansrow'},el('span',{class:'pre',text:'∠x ='}),x,el('span',{class:'unit',text:'°'}),el('span',{class:'pre',text:'  ∠y ='}),y,el('span',{class:'unit',text:'°'}))); }
+  if (it.kind==='choice'){ v.sel ||= []; const box=el('div',{class:'choices'});
+    'ㄱㄴㄷㄹㅁ'.split('').forEach(c=>{ const b=el('button',{class:'choice',type:'button','aria-pressed':String(v.sel.includes(c)),text:c,onclick:()=>{ if(locked)return; v.sel=v.sel.includes(c)?v.sel.filter(x=>x!==c):[...v.sel,c].sort(); b.setAttribute('aria-pressed',String(v.sel.includes(c))); save(); }}); b.disabled=locked; box.append(b); });
+    wrap.append(box); }
+  if (it.kind==='edges'){ const g=el('div',{class:'grid3'});
+    [['one','한 점에서 만나는 모서리','예: AB, AD'],['par','평행한 모서리','없으면 없음'],['sk','꼬인 위치에 있는 모서리','']].forEach(([k,l,ph])=>{ const i=tin(k+'_'+it.id,v[k],ph); i.addEventListener('input',()=>{v[k]=i.value;save();}); g.append(el('div',{},el('label',{class:'f',for:k+'_'+it.id,text:l}),i)); });
+    wrap.append(g); }
+  if (it.kind==='pairs'){ const c=tin('c_'+it.id,v.cnt,'',{inputmode:'numeric'}); c.style.width='90px'; c.addEventListener('input',()=>{v.cnt=c.value;save();});
+    const t=el('textarea',{id:'t_'+it.id,placeholder:'예: ∠a와 ∠c, ∠b와 ∠d'}); t.value=v.txt||''; t.disabled=locked; t.addEventListener('input',()=>{v.txt=t.value;save();});
+    const ins=(txt)=>{ if(locked)return; const p=t.selectionStart??t.value.length; t.value=t.value.slice(0,p)+txt+t.value.slice(t.selectionEnd??p); t.focus(); t.selectionStart=t.selectionEnd=p+txt.length; v.txt=t.value; save(); };
+    wrap.append(el('div',{class:'ansrow'},el('span',{class:'pre',text:'모두'}),c,el('span',{class:'unit',text:'쌍'})), el('label',{class:'f',for:'t_'+it.id,style:'margin-top:10px',text:'각을 짝지어 쓰기'}), t,
+      el('div',{class:'tools'}, el('button',{class:'btn',type:'button',text:'∠ 넣기',onclick:()=>ins('∠')}), el('button',{class:'btn',type:'button',text:'와',onclick:()=>ins('와 ')}), el('button',{class:'btn',type:'button',text:', ',onclick:()=>ins(', ')}))); }
+  if (it.kind==='tri'){ const i=tin('t_'+it.id,v.t,'예: △ABC ≡ △DEF'); i.addEventListener('input',()=>{v.t=i.value;save();});
+    const ins=(txt)=>{ if(locked)return; const p=i.selectionStart??i.value.length; i.value=i.value.slice(0,p)+txt+i.value.slice(p); i.focus(); v.t=i.value; save(); };
+    wrap.append(i, el('div',{class:'tools'},el('button',{class:'btn',type:'button',text:'△',onclick:()=>ins('△')}),el('button',{class:'btn',type:'button',text:'≡',onclick:()=>ins(' ≡ ')}))); }
+  if (it.kind==='proof'){ v.r ||= ['','',''];
+    const sel=el('select',{id:'cond_'+it.id}); ['','SSS','SAS','ASA'].forEach(o=>sel.append(el('option',{value:o,text:o?o+' 합동':'합동 조건 고르기'}))); sel.value=v.cond||''; sel.disabled=locked; sel.style.width='auto'; sel.addEventListener('change',()=>{v.cond=sel.value;save();});
+    wrap.append(sel); const g=el('div',{style:'display:flex;flex-direction:column;gap:8px;margin-top:10px'}); let lastFocus=null;
+    [0,1,2].forEach(i=>{ const inp=tin(`r${i}_`+it.id,v.r[i],i===0?(it.which===3?'예: OA = OC':'예: AB = AC'):''); inp.addEventListener('input',()=>{v.r[i]=inp.value;save();}); inp.addEventListener('focus',()=>lastFocus=inp); g.append(el('div',{},el('label',{class:'f',for:`r${i}_`+it.id,text:`근거 ${i+1}`}),inp)); });
+    const ins=(txt)=>{ const i=lastFocus||g.querySelector('input'); if(locked||!i)return; const p=i.selectionStart??i.value.length; i.value=i.value.slice(0,p)+txt+i.value.slice(p); i.focus(); i.dispatchEvent(new Event('input')); };
+    wrap.append(g, el('div',{class:'tools'},el('button',{class:'btn',type:'button',text:'∠',onclick:()=>ins('∠')}),el('button',{class:'btn',type:'button',text:'=',onclick:()=>ins(' = ')}),el('button',{class:'btn',type:'button',text:'공통',onclick:()=>ins('는 공통')}))); }
+  return wrap;
+}
+function solutionBox(it,s){
+  return el('div',{class:'reveal'},
+    el('div',{class:'k',text:s.revealed?'정답 (정답 보기를 눌렀어요)':'정답'}),el('div',{class:'v',text:it.ansText}),
+    el('div',{class:'k',style:'margin-top:8px',text:'이렇게 풀어요'}),el('div',{text:it.expl}));
+}
+function renderQ(){
+  const it=ITEMS[cur], s=st(it.id), q=$('#q'), wrong=isWrong(it.id); q.replaceChildren();
+  const finished = solvedish(s);
+  q.append(el('div',{class:'qhead'},el('h2',{text:it.title}),el('span',{class:`tag ${wrong?'bad':'ok'}`,text:wrong?'시험에서 틀린 문항':'시험에서 맞힌 문항'})));
+  if (!wrong && !finished) q.append(el('p',{class:'muted',style:'margin:0 0 10px',text:'오답노트를 쓰지 않아도 되는 문항이에요. 연습하고 싶으면 풀어 보세요.'}));
+  const paper=el('div',{class:'paper'}); it.imgs.forEach(src=>{ const img=el('img',{src:imgSrc(src),alt:`유형 ${S.type} ${it.title} 문제`}); if(GASIMG.has && !GASIMG.map[src]) loadGasImgs(img,src); paper.append(img); }); q.append(paper);
+  q.append(el('p',{class:'prompt',text:it.prompt||'답'}));
+  if (it.tip) q.append(el('p',{class:'note-tip',text:it.tip}));
+  q.append(inputFor(it,s,finished));
+  const fb=el('div'); q.append(fb);
+  const acts=el('div',{class:'actions'}); q.append(acts);
+  if (!finished){
+    if (s.attempts>0){
+      const box=el('div',{class:'fb bad'},el('strong',{text:`아직 아니에요. (${s.attempts}번 틀림)`}));
+      if (s.lastMsg&&s.lastMsg.length){ const ul=el('ul'); s.lastMsg.forEach(m=>ul.append(el('li',{text:m}))); box.append(ul); }
+      fb.append(box, el('div',{class:'fb hint'},el('strong',{text:'힌트  '}),HINT[it.id]));
+    }
+    const chk=el('button',{class:'btn primary',type:'button',text:s.attempts?'다시 채점하기':'채점하기',onclick:()=>{
+      const r=grade(it,s.v); if (r.empty){ fb.replaceChildren(el('div',{class:'fb bad'},el('strong',{text:r.msg[0]}))); return; }
+      if (s.first==null) s.first=answerText(it,s.v);
+      if (r.ok){ s.status = wrong?'solved':'practiced'; s.solvedOnTry=s.attempts+1; }
+      else { s.attempts++; s.lastMsg=r.msg||[]; if (s.attempts>=2){ s.revealed=true; s.status = wrong?'solved':'practiced'; } }
+      save(); renderAll(); }});
+    acts.append(chk);
+    if (s.attempts>=2) acts.append(el('button',{class:'btn',type:'button',text:'정답과 풀이 보기',onclick:()=>{ s.revealed=true; s.status=wrong?'solved':'practiced'; save(); renderAll(); }}));
+  } else {
+    fb.append(el('div',{class:'fb ok'},el('strong',{text:s.revealed?'두 번 틀려서 정답과 풀이를 보여 줄게요. 풀이를 차근차근 읽어 보세요.':(s.solvedOnTry===1?'정답이에요!':`정답이에요! (${s.solvedOnTry}번 만에)`)})));
+    fb.append(solutionBox(it,s));
+    if (wrong) q.append(noteBox(it,s));
+  }
+  const nav=el('div',{class:'actions',style:'justify-content:space-between'});
+  nav.append(el('button',{class:'btn',type:'button',text:'← 이전',onclick:()=>{ if(cur>0){cur--;renderAll();} }}));
+  nav.append(el('button',{class:'btn',type:'button',text:'다음 →',onclick:()=>{ if(cur<ITEMS.length-1){cur++;renderAll();} }}));
+  q.append(nav);
+}
+function noteBox(it,s){
+  const n=s.note, box=el('div',{class:'note'});
+  box.append(el('h3',{text:'오답노트'}));
+  box.append(el('div',{class:'f',style:'font-size:13px;color:var(--ink);margin-bottom:4px',text:'시험에서 왜 틀렸나요? (여러 개 골라도 돼요)'}));
+  const rs=el('div',{class:'reasons'}); box.append(rs);
+  REASONS.forEach(r=>{ const b=el('button',{class:'reason',type:'button','aria-pressed':String(n.reasons.includes(r)),text:r,onclick:()=>{ n.reasons=n.reasons.includes(r)?n.reasons.filter(x=>x!==r):[...n.reasons,r]; b.setAttribute('aria-pressed',String(n.reasons.includes(r))); save(); }}); rs.append(b); });
+  const fix=el('textarea',{id:'fix_'+it.id,placeholder:'위 풀이를 보고, 정답이 나오는 과정을 내 말로 다시 써 보세요.'}); fix.value=n.fix; fix.addEventListener('input',()=>{n.fix=fix.value;save();});
+  n.mode ||= 'pen';
+  const pad=inkPad(n,save);
+  const modeBtn=(m,l)=>el('button',{class:'modebtn',type:'button','aria-pressed':String(n.mode===m),text:l,onclick:()=>{ n.mode=m; save(); fixWrap.replaceChildren(n.mode==='pen'?pad:fix); modes.querySelectorAll('.modebtn').forEach(b=>b.setAttribute('aria-pressed',String(b.textContent===l))); }});
+  const modes=el('div',{class:'modes'},modeBtn('pen','펜으로 쓰기'),modeBtn('key','키보드로 쓰기'));
+  const fixWrap=el('div'); fixWrap.append(n.mode==='pen'?pad:fix);
+  const cau=el('textarea',{id:'cau_'+it.id,placeholder:'예: 대응 순서를 맞춰 쓰기, 각에는 ∠ 붙이기'}); cau.value=n.caution; cau.style.minHeight='60px'; cau.addEventListener('input',()=>{n.caution=cau.value;save();});
+  box.append(el('div',{class:'fixhead'},el('span',{class:'f',style:'color:var(--ink);margin:0',text:'바른 풀이를 내 말로 다시 쓰기'}),modes),fixWrap,el('label',{class:'f',for:'cau_'+it.id,style:'color:var(--ink);margin-top:10px',text:'다음에 주의할 점'}),cau);
+  const msg=el('p',{class:'note-tip'}); msg.hidden=true;
+  const act=el('div',{class:'actions'}); box.append(msg,act);
+  act.append(el('button',{class:'btn primary',type:'button',text:s.status==='noted'?'오답노트 고쳐 저장':'오답노트 저장',onclick:()=>{
+    if (!n.reasons.length){ msg.hidden=false; msg.textContent='틀린 이유를 하나 이상 골라 주세요.'; return; }
+    if (n.fix.trim().length<10 && !hasInk(n)){ msg.hidden=false; msg.textContent=n.mode==='pen'?'바른 풀이를 펜으로 써 주세요.':'바른 풀이를 10자 이상 써 주세요.'; return; }
+    s.status='noted'; save(); const nx=ITEMS.findIndex((x,i)=>i>cur && isWrong(x.id) && st(x.id).status!=='noted'); if (nx>=0) cur=nx; renderAll(); window.scrollTo({top:0}); }}));
+  if (s.status==='noted') act.append(el('span',{class:'saved',text:'저장됨'}));
+  return box;
+}
+function summaryText(){
+  const lines=[`[기본 도형 오답노트] ${S.sid} ${S.name} · 유형 ${S.type}`, `시험에서 틀린 문항: ${S.wrong.length}개`];
+  ITEMS.filter(it=>isWrong(it.id)).forEach(it=>{ const s=st(it.id); lines.push('',`■ ${it.title}`,`다시 풀기: ${s.revealed?'정답 보기로 확인':s.solvedOnTry+'번 만에 맞힘'}`,`틀린 이유: ${s.note.reasons.join(', ')}`,`바른 풀이: ${hasInk(s.note)?'(펜으로 씀) ':''}${s.note.fix}`,`주의할 점: ${s.note.caution||'-'}`); });
+  return lines.join('\n');
+}
+function noteItems(){
+  return ITEMS.filter(it=>isWrong(it.id)).map(it=>{ const s=st(it.id); return {t:it.title, r:s.revealed?'정답 보기로 확인':`${s.solvedOnTry}번 만에 다시 맞힘`, why:s.note.reasons.join(', '), fix:(s.note.fix||'').slice(0,600), cau:(s.note.caution||'').slice(0,200), pen:hasInk(s.note)?1:0}; });
+}
+function sheetLink(){
+  if (!SHEET_URL) return null;
+  const items=noteItems();
+  const q=Object.entries({sid:S.sid,name:S.name,type:S.type,cls:String(parseInt(S.sid.slice(1,3),10)),items:JSON.stringify(items)}).map(([k,v])=>k+'='+encodeURIComponent(v)).join('&');
+  return SHEET_URL+(SHEET_URL.includes('?')?'&':'?')+q;
+}
+function sendInk(){
+  try{
+    const pens=ITEMS.filter(it=>isWrong(it.id)).map(it=>{ const img=inkPng(st(it.id).note.ink,true); return img?{t:it.title,img}:null; }).filter(Boolean);
+    const body=JSON.stringify({sid:S.sid,name:S.name,type:S.type,cls:String(parseInt(S.sid.slice(1,3),10)),pens});
+    fetch(SHEET_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body,keepalive:body.length<60000}).catch(()=>{});
+  }catch{}
+}
+function sheetView(){
+  const box=el('div',{class:'onepage'});
+  box.append(el('h3',{text:`${S.sid} ${S.name} · 유형 ${S.type} 오답노트`}));
+  ITEMS.filter(it=>isWrong(it.id)).forEach(it=>{ const s=st(it.id); const png=inkPng(s.note.ink);
+    box.append(el('div',{class:'oneitem'},el('strong',{text:it.title}),el('span',{class:'muted',text:'  '+(s.revealed?'정답 보기로 확인':`${s.solvedOnTry}번 만에 다시 맞힘`)}),
+      el('div',{},...s.note.reasons.map(x=>el('span',{class:'pill',text:x}))),
+      s.note.fix?el('div',{text:'바른 풀이: '+s.note.fix}):null, png?el('img',{class:'inkimg',src:png,alt:it.title+' 펜 풀이'}):null,
+      el('div',{class:'muted',text:'주의할 점: '+(s.note.caution||'-')}))); });
+  return box;
+}
+function renderSubmit(){
+  const box=$('#sub'); const done=S.wrong.length>0 && S.wrong.every(id=>st(id).status==='noted');
+  box.hidden=!done; if(!done) return; box.replaceChildren();
+  const self=S.wrong.filter(id=>!st(id).revealed).length;
+  box.append(el('strong',{text:`오답노트 ${S.wrong.length}개를 모두 썼어요. 그중 ${self}문항은 스스로 다시 풀어 맞혔어요.`}));
+  const status=el('p',{class:'muted',style:'margin:0'});
+  const view=sheetView(); view.hidden=true;
+  const acts=el('div',{class:'actions',style:'margin:0'});
+  const link=sheetLink();
+  const GAS = window.google && google.script && google.script.run;
+  if (GAS){
+    const btn=el('button',{class:'btn primary',type:'button',text:S.submittedAt?'다시 제출하기':'선생님께 제출하기'});
+    btn.onclick=()=>{
+      btn.disabled=true; status.textContent='제출하는 중이에요… (펜 풀이가 많으면 조금 걸려요)';
+      const payload={sid:S.sid,name:S.name,type:S.type,cls:String(parseInt(S.sid.slice(1,3),10)),items:noteItems(),
+        pens:ITEMS.filter(it=>isWrong(it.id)).map(it=>{ const img=inkPng(st(it.id).note.ink,true); return img?{t:it.title,img}:null; }).filter(Boolean)};
+      google.script.run
+        .withSuccessHandler(()=>{ S.submittedAt=new Date().toISOString(); save(); btn.disabled=false; btn.textContent='다시 제출하기'; status.textContent='제출했어요! 선생님께 펜 풀이까지 전달되었어요.'; })
+        .withFailureHandler(e=>{ btn.disabled=false; status.textContent='제출이 안 됐어요. 인터넷 연결을 확인하고 다시 눌러 주세요. ('+((e&&e.message)||e)+')'; })
+        .submitNote(payload);
+    };
+    acts.append(btn);
+  } else if (link){
+    acts.append(el('a',{class:'btn primary',href:link,target:'_blank',rel:'noopener',text:S.submittedAt?'다시 제출하기':'선생님께 제출하기',onclick:()=>{ sendInk(); S.submittedAt=new Date().toISOString(); save(); setTimeout(()=>{ status.textContent='새 창에 "제출했어요"가 보이면 끝이에요. 그 창을 닫고 돌아오세요.'; },300); }}));
+  } else {
+    const pre=el('pre',{class:'summary',text:summaryText()});
+    acts.append(el('button',{class:'btn primary',type:'button',text:'내용 복사',onclick:async()=>{ try{ await navigator.clipboard.writeText(pre.textContent); status.textContent='복사했어요. 선생님이 알려 준 곳에 붙여 넣으세요.'; }catch{ const r=document.createRange(); r.selectNodeContents(pre); const sel=getSelection(); sel.removeAllRanges(); sel.addRange(r); status.textContent='글을 선택했어요. 복사해서 붙여 넣으세요.'; } }}));
+    box.append(pre);
+  }
+  acts.append(el('button',{class:'btn',type:'button',text:'내 오답노트 한 장으로 보기',onclick:()=>{ view.hidden=!view.hidden; }}));
+  box.append(acts,status,view);
+  if (S.submittedAt) status.textContent=`${new Date(S.submittedAt).toLocaleString('ko-KR')}에 제출했어요. 고친 뒤 다시 제출하면 새 내용으로 바뀌어요.`;
+}
+function renderAll(){
+  renderNav(); renderQ(); renderSubmit();
+  $('#noWrong').hidden = S.wrong.length>0;
+}
+
+/* ---------- 선생님에게 제출 ---------- */
+let DB=null, USER=null, UID=null;
+(async()=>{ try{ if (!window.claude?.use) return; DB=await claude.use('db'); USER=await claude.use('user'); if (USER){ try{ UID=await USER.id(); }catch{}  } }catch{} })();
+async function submitDb(){
+  if (!DB||!UID) return false;
+  try{
+    const ref=DB.doc('submissions/'+UID); const snap=await ref.get(); const cur0=snap.exists?structuredClone(snap.data()):{};
+    const byType=cur0.byType||{}; const its={};
+    for (const it of ITEMS.filter(it=>isWrong(it.id))){ const s=st(it.id); const {ink,...rest}=s.note; const png=inkPng(ink);
+      its[it.id]={title:it.title,revealed:!!s.revealed,tries:s.revealed?null:s.solvedOnTry,first:s.first||'',note:rest,ink:!!png};
+      const iref=DB.doc(`submissions/${UID}/ink/${S.type}_${it.id}`);
+      if (png) await iref.set({png,type:S.type,item:it.id,at:new Date().toISOString()}); }
+    byType[S.type]={submittedAt:new Date().toISOString(),source:S.source,wrong:S.wrong.length,items:its};
+    await ref.set({sid:S.sid,name:S.name,cls:String(parseInt(S.sid.slice(1,3),10)),updatedAt:new Date().toISOString(),byType});
+    return true;
+  }catch(e){ return false; }
+}
+
+/* ---------- 선생님 화면 ---------- */
+let TROWS=[], tUnsub=null;
+$('#tBtn').addEventListener('click',()=>{
+  const on=$('#teacher').hidden; $('#teacher').hidden=!on;
+  $('#start').hidden = on || !!S; $('#work').hidden = on || !S || !S.wrong; $('#pick').hidden = on || !S || !!S.wrong;
+  $('#tBtn').textContent=on?'학생 화면':'선생님 보기';
+  if (on && !tUnsub && DB){ const timer=setTimeout(()=>{ $('#tEmpty').textContent='불러오는 데 시간이 걸리고 있어요. 잠시 후 다시 열어 주세요.'; },10000);
+    tUnsub=DB.collection('submissions').onSnapshot(snap=>{ clearTimeout(timer); TROWS=snap.docs.map(d=>({...d.data(),_id:d.id})); renderTeacher(); }, ()=>{ clearTimeout(timer); $('#tEmpty').textContent='제출 목록을 불러오지 못했어요.'; }); }
+});
+TYPES.forEach(t=>$('#fType').append(el('option',{value:t,text:'유형 '+t})));
+['fType','fCls'].forEach(id=>$('#'+id).addEventListener('change',renderTeacher));
+function renderTeacher(){
+  const ft=$('#fType').value, fc=$('#fCls').value;
+  const clsSet=[...new Set(TROWS.map(r=>r.cls))].sort((a,b)=>a-b); const fcs=$('#fCls'); const keep=fcs.value; fcs.replaceChildren(el('option',{value:'',text:'모든 반'}),...clsSet.map(c=>el('option',{value:c,text:c+'반'}))); fcs.value=keep;
+  const rows=[]; TROWS.forEach(r=>Object.entries(r.byType||{}).forEach(([t,v])=>{ if((!ft||t===ft)&&(!fc||r.cls===fc)) rows.push({...r,t,v}); }));
+  rows.sort((a,b)=>a.sid.localeCompare(b.sid)||a.t.localeCompare(b.t));
+  const tb=$('#tbody'); tb.replaceChildren(); $('#tEmpty').hidden=rows.length>0;
+  const cnt={}; rows.forEach(r=>Object.values(r.v.items||{}).forEach(i=>{ cnt[i.title]=(cnt[i.title]||0)+1; }));
+  const hot=$('#hot'); hot.replaceChildren(...Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([k,v])=>el('span',{class:'pill',text:`${k} · ${v}명`}))); if(!hot.children.length) hot.append(el('span',{class:'muted',text:'-'}));
+  rows.forEach(r=>{ const notes=Object.values(r.v.items||{}); const selfSolved=notes.filter(i=>!i.revealed).length;
+    const det=el('tr'); det.hidden=true; const td=el('td',{colspan:'7'}); det.append(td);
+    const d=el('div',{class:'detail'}); const inkSlots={};
+    Object.entries(r.v.items||{}).forEach(([iid,i])=>{ const slot=el('div'); if(i.ink){ slot.append(el('div',{class:'muted',text:'펜으로 쓴 풀이 불러오는 중…'})); inkSlots[`${r.t}_${iid}`]=slot; }
+      d.append(el('div',{class:'it'},el('strong',{text:i.title+' '}),el('span',{class:'muted',text:i.revealed?'정답 보기로 확인':`${i.tries}번 만에 다시 맞힘`}),el('div',{},...(i.note.reasons||[]).map(x=>el('span',{class:'pill',text:x}))),i.note.fix?el('div',{text:'바른 풀이: '+i.note.fix}):null,slot,el('div',{class:'muted',text:'주의할 점: '+(i.note.caution||'-')}))); });
+    td.append(d); let loaded=false;
+    const b=el('button',{class:'btn',type:'button',text:'보기',onclick:async()=>{ det.hidden=!det.hidden; b.textContent=det.hidden?'보기':'접기';
+      if(!det.hidden && !loaded && Object.keys(inkSlots).length){ loaded=true; try{ const snap=await DB.collection(`submissions/${r._id}/ink`).get(); snap.docs.forEach(x=>{ const s=inkSlots[x.id]; if(s){ s.replaceChildren(el('img',{class:'inkimg',src:x.data().png,alt:'펜으로 쓴 풀이'})); } }); }catch{ Object.values(inkSlots).forEach(s=>s.replaceChildren(el('div',{class:'muted',text:'펜 풀이를 불러오지 못했어요.'}))); } } }});
+    tb.append(el('tr',{},el('td',{class:'num',text:r.sid}),el('td',{text:r.name}),el('td',{text:r.t}),el('td',{class:'num',text:String(notes.length)}),el('td',{class:'num',text:`${selfSolved}/${notes.length}`}),el('td',{class:'muted',text:new Date(r.v.submittedAt).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}),el('td',{},b)),det);
+  });
+}
+</script>
+
+<a href="../index.html" id="home-btn" aria-label="수학 활동실로 돌아가기" style="position:fixed;left:12px;bottom:12px;z-index:99999;background:#24303a;color:#fff;font:600 13px 'Noto Sans KR',sans-serif;padding:7px 12px;border-radius:999px;text-decoration:none;opacity:.85;box-shadow:0 2px 8px rgba(0,0,0,.2)">⌂ 활동실</a>
+</body></html>

@@ -1,0 +1,559 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>평각 모으기 작도</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&family=Jua&display=swap">
+<style>
+/* Layout: 모눈종이 작도판(왼쪽) + 단계·기록 패널(오른쪽), 좁은 화면에서는 위아래로 쌓임 */
+:root{
+  --paper:#f6f8fc; --sheet:#ffffff; --grid:#e3e9f4; --ink:#1d2742; --muted:#5b6782; --line:#d4dbe8;
+  --accent:#6a3fd4; --accent-soft:#efe9ff; --base:rgba(240,90,110,.30); --base-ink:#d23a55;
+  --red:#e2463b; --am:#d08300; --t0:#e2463b; --t1:#d08300; --t2:#17945f; --t3:#2c6fd6; --t4:#8a3fd4; --t5:#c2307f; --t6:#0f8a9a; --pa:#2c6fd6; --pb:#17945f; --idle:#9aa5bb; --ok:#17845a; --warn:#b4570b;
+  --f-display:"Jua","IBM Plex Sans KR",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  --f-math:"Times New Roman",Times,serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#121826; --sheet:#182033; --grid:#222c42; --ink:#e7ecf6; --muted:#9ba7c0; --line:#2c3750;
+  --accent:#a88bff; --accent-soft:#2a2346; --base:rgba(255,110,130,.32); --base-ink:#ff7a90;
+  --red:#ff6b5f; --am:#ffb547; --t0:#ff6b5f; --t1:#ffb547; --t2:#38c98b; --t3:#5e9cff; --t4:#b88bff; --t5:#ff7ab8; --t6:#3fd0e0; --pa:#5e9cff; --pb:#38c98b; --idle:#6c7890; --ok:#45d39a; --warn:#f0a050; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#121826; --sheet:#182033; --grid:#222c42; --ink:#e7ecf6; --muted:#9ba7c0; --line:#2c3750;
+  --accent:#a88bff; --accent-soft:#2a2346; --base:rgba(255,110,130,.32); --base-ink:#ff7a90;
+  --red:#ff6b5f; --am:#ffb547; --t0:#ff6b5f; --t1:#ffb547; --t2:#38c98b; --t3:#5e9cff; --t4:#b88bff; --t5:#ff7ab8; --t6:#3fd0e0; --pa:#5e9cff; --pb:#38c98b; --idle:#6c7890; --ok:#45d39a; --warn:#f0a050; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.55}
+.wrap{max-width:1180px;margin:0 auto;padding-block:20px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:14px}
+header h1{font-family:var(--f-display);font-weight:400;font-size:2rem;margin:0;text-wrap:balance}
+header p{margin:2px 0 0;color:var(--muted)}
+.shapes{display:flex;flex-wrap:wrap;gap:8px}
+.shapes button{font:inherit;font-weight:500;border:1.5px solid var(--line);background:var(--sheet);color:var(--ink);border-radius:999px;padding:6px 14px;cursor:pointer}
+.shapes button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px;align-items:start}
+@media (max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.stage{display:flex;flex-direction:column;gap:10px;min-width:0}
+.toolbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:var(--sheet);border:1px solid var(--line);border-radius:12px;padding:6px}
+.tool{font:inherit;font-size:13px;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:64px;padding:6px 8px;border:1.5px solid transparent;border-radius:9px;background:transparent;color:var(--ink);cursor:pointer}
+.tool svg{width:30px;height:30px}
+.tool:hover{background:var(--paper)}
+.tool[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.sep{width:1px;align-self:stretch;background:var(--line);margin:4px 2px}
+button:focus-visible{outline:2.5px solid var(--accent);outline-offset:2px}
+.board{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--sheet)}
+#svg{display:block;width:100%;height:auto;touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden}
+#msg{margin:0;min-height:3em;padding:10px 14px;border-radius:10px;background:var(--sheet);border:1px solid var(--line);font-weight:500}
+#msg.ok{border-color:var(--ok);color:var(--ok)}
+#msg.warn{border-color:var(--warn);color:var(--warn)}
+.panel{display:flex;flex-direction:column;gap:14px;min-width:0}
+.card{background:var(--sheet);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.card h2{font-size:.78rem;letter-spacing:.08em;color:var(--muted);margin:0 0 8px;font-weight:700}
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.steps li{display:grid;grid-template-columns:26px 1fr;gap:8px;align-items:start;color:var(--muted)}
+.steps li .no{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-size:12px;font-weight:700}
+.steps li.now{color:var(--ink)} .steps li.now .no{border-color:var(--accent);background:var(--accent);color:var(--sheet)}
+.steps li.done .no{border-color:var(--ok);color:var(--ok)}
+.count{display:flex;align-items:baseline;gap:8px;font-family:var(--f-display)}
+.count .big{font-size:2.6rem;line-height:1;color:var(--accent)} .count .of{font-size:1.3rem;color:var(--muted)}
+.formula{font-family:var(--f-display);font-size:1.35rem;margin-top:6px;font-variant-numeric:tabular-nums}
+.formula .box{display:inline-block;min-width:1.5em;text-align:center;border:2px solid var(--ink);padding:0 4px;margin:0 2px;border-radius:3px}
+.angles{margin-top:10px;font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.angles b{color:var(--ink)}
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:center}
+th{font-size:12px;color:var(--muted);font-weight:500}
+td:first-child,th:first-child{text-align:left}
+tr.cur td{color:var(--accent);font-weight:700}
+tr.gen td{font-weight:700;border-bottom:none}
+details{font-size:14px;color:var(--muted)} details summary{cursor:pointer;color:var(--ink);font-weight:500}
+details p{margin:8px 0 0}
+/* svg */
+.gridline{stroke:var(--grid);stroke-width:1}
+.side{stroke:var(--ink);stroke-width:2.6;fill:none;stroke-linejoin:round}
+.pline{stroke:var(--accent);stroke-width:2.2}
+.bline{stroke:var(--base-ink);stroke-width:1.6;stroke-dasharray:8 6}
+.chev{fill:none;stroke:var(--accent);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.chev.b{stroke:var(--base-ink)}
+.hl{stroke:var(--base);stroke-width:22;stroke-linecap:round}
+.vtx{fill:var(--sheet);stroke:var(--ink);stroke-width:2.2}
+.vtx.on{fill:var(--accent);stroke:var(--accent)}
+.vtx.bv{fill:var(--base-ink);stroke:var(--base-ink)}
+.ring{fill:none;stroke:var(--accent);stroke-width:2;stroke-dasharray:3 4}
+.lab{font-family:var(--f-math);font-style:italic;font-size:26px;fill:var(--ink);text-anchor:middle;dominant-baseline:central}
+.p-idle{fill:var(--idle);fill-opacity:.18;stroke:var(--idle);stroke-width:1.2}
+.p-a{fill:var(--pa);fill-opacity:.28;stroke:var(--pa);stroke-width:1.5}
+.p-b{fill:var(--pb);fill-opacity:.28;stroke:var(--pb);stroke-width:1.5}
+.p-am{fill:var(--am);fill-opacity:.30;stroke:var(--am);stroke-width:2}
+.p-g{fill:var(--pb);fill-opacity:.34;stroke:var(--pb);stroke-width:2}
+.semi{fill:none;stroke:var(--ink);stroke-width:1.4;stroke-dasharray:2 3}
+.deg.am{fill:var(--am)}
+.tw{fill:var(--c);fill-opacity:.32;stroke:var(--c);stroke-width:1.5}
+.wl{font-family:var(--f-body);font-size:13px;font-weight:700;fill:var(--c);text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:var(--sheet);stroke-width:4px}
+.lapt{font-family:var(--f-display);font-size:16px;fill:var(--ink);text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:var(--sheet);stroke-width:5px}
+.shapes .gap{width:1px;background:var(--line);margin:4px 4px}
+.p-red{fill:var(--red);fill-opacity:.30;stroke:var(--red);stroke-width:2}
+.tside{stroke:var(--red);stroke-width:5;stroke-linecap:round;opacity:.55}
+.deg{font-family:var(--f-body);font-size:14px;font-weight:700;fill:var(--ink);text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:var(--sheet);stroke-width:4px}
+.deg.r{fill:var(--red)}
+.tag{font-family:var(--f-display);font-size:18px;fill:var(--red);text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:var(--sheet);stroke-width:5px}
+.btag{font-family:var(--f-display);font-size:17px;fill:var(--base-ink);text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:var(--sheet);stroke-width:5px}
+.lno{font-family:var(--f-body);font-size:13px;font-weight:700;fill:var(--accent);text-anchor:middle;dominant-baseline:central}
+.lno-c{fill:var(--sheet);stroke:var(--accent);stroke-width:1.5}
+.dp{fill:var(--accent)} .dpl{stroke:var(--accent);stroke-width:2;fill:none;stroke-dasharray:6 5}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>평각 모으기</h1>
+    <p>기준 선분 하나를 정하고, 나머지 꼭짓점마다 그 선분에 평행한 선을 그어 다각형과 별다각형의 각의 합을 구해 보세요.</p>
+  </header>
+
+  <nav class="shapes" aria-label="다각형 고르기">
+    <button id="sh3" data-n="3">삼각형</button>
+    <button id="sh4" data-n="4">사각형</button>
+    <button id="sh5" data-n="5">오각형</button>
+    <button id="sh6" data-n="6">육각형</button>
+    <button id="shd" data-n="draw">✎ 직접 그리기</button>
+    <span class="gap" aria-hidden="true"></span>
+    <button id="ss5" data-n="s5">5각별</button>
+    <button id="ss6" data-n="s6">6각별</button>
+    <button id="ss7" data-n="s7">7각별</button>
+  </nav>
+
+  <main class="grid">
+    <section class="stage">
+      <div class="toolbar" role="toolbar" aria-label="작도 도구">
+        <button class="tool" id="t-move" data-mode="move" title="꼭짓점을 끌어 모양 바꾸기">
+          <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M8 5l15 9-6.5 1.6L20 23l-3 1.5-3.4-7.3L8 21z" fill="currentColor" fill-opacity=".15"/></svg>
+          <span>이동</span>
+        </button>
+        <button class="tool" id="t-base" data-mode="base" title="기준 선분 고르기: 다각형의 변 하나를 누르기">
+          <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 24L26 8" stroke-width="7" stroke-opacity=".28"/><path d="M6 24L26 8" stroke-width="2.2"/><circle cx="6" cy="24" r="2.6" fill="currentColor" stroke-width="0"/><circle cx="26" cy="8" r="2.6" fill="currentColor" stroke-width="0"/></svg>
+          <span>기준 선분</span>
+        </button>
+        <button class="tool" id="t-par" data-mode="par" title="평행선 긋기: 평행선이 지날 꼭짓점 누르기">
+          <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 23L23 3"/><path d="M9 29L29 9"/><path d="M11.5 11.5l3-0.2 0.2-3" stroke-width="1.8"/><path d="M17.5 17.5l3-0.2 0.2-3" stroke-width="1.8"/><circle cx="19" cy="19" r="2.6" fill="currentColor"/></svg>
+          <span>평행선</span>
+        </button>
+        <button class="tool" id="t-flat" data-mode="flat" title="평각 확인: 평행선이나 그 꼭짓점을 누르기">
+          <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 22h28"/><path d="M5 22a11 11 0 0 1 22 0"/><path d="M16 22L9 13.5M16 22l7-8.5"/><path d="M8.5 22a7.5 7.5 0 0 1 1.7-4.8" stroke-width="3.2" stroke-opacity=".45"/><path d="M21.8 17.2a7.5 7.5 0 0 1 1.7 4.8" stroke-width="3.2" stroke-opacity=".45"/></svg>
+          <span>평각 확인</span>
+        </button>
+        <span class="sep"></span>
+        <button class="tool" id="t-deg" title="각의 크기 보이기/숨기기">
+          <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 26h22M5 26L20 7"/><path d="M13 26a8 8 0 0 0-3.3-6.3"/><circle cx="24" cy="15" r="2.6"/></svg>
+          <span>각도 보기</span>
+        </button>
+        <button class="tool" id="t-undo" title="한 단계 되돌리기">
+          <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 9L5 14l5 5"/><path d="M5 14h13a7 7 0 0 1 0 14h-5"/></svg>
+          <span>되돌리기</span>
+        </button>
+        <button class="tool" id="t-clear" title="기준 선분과 평행선 지우기">
+          <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 26L5 19 18 6l9 9-11 11z"/><path d="M11 13l8 8"/><path d="M12 26h15" stroke-linecap="round"/></svg>
+          <span>작도 지우기</span>
+        </button>
+      </div>
+      <div class="board"><svg id="svg" viewBox="0 0 800 560" role="img" aria-label="작도판"></svg></div>
+      <p id="msg" aria-live="polite"></p>
+    </section>
+
+    <aside class="panel">
+      <div class="card">
+        <h2>작도 순서</h2>
+        <ol class="steps" id="steps"></ol>
+      </div>
+      <div class="card">
+        <h2>그은 평행선</h2>
+        <div class="count"><span class="big" id="found">0</span><span class="of" id="need">/ 1개</span></div>
+        <div class="formula" id="formula"></div>
+        <div class="angles" id="angles"></div>
+      </div>
+      <div class="card">
+        <h2>기록표</h2>
+        <table>
+          <thead><tr><th>다각형</th><th>꼭짓점 수</th><th>평각 수</th><th>내각의 합</th></tr></thead>
+          <tbody id="rec"></tbody>
+        </table>
+      </div>
+      <div class="card">
+        <details>
+          <summary>엇각으로 각을 옮기는 원리</summary>
+          <p>평행한 두 직선이 다른 한 직선과 만날 때 생기는 엇각은 크기가 같아요. 그래서 아래쪽 꼭짓점의 각을 위쪽 평행선 위로 그대로 옮길 수 있어요.</p>
+          <p>평행선 하나마다, 아래에서 엇각으로 옮겨 온 각과 그 꼭짓점의 각이 한 직선 위에 모여 평각(180°)이 돼요. 평각 확인 도구로 평행선을 눌러 보세요.</p>
+          <p>별다각형에서는 꼭짓점의 각을 동위각·엇각과 맞꼭지각으로 평행선 위의 꼭짓점으로 차례로 옮겨 붙여요. 180°가 채워질 때마다 평각 하나가 되고, 각이 평행선에 걸치면 둘로 나뉘어(′ 표시) 다음 평각으로 이어져요. 평행선은 n − 2개여도 평각은 n − 4개예요.</p>
+        </details>
+      </div>
+    </aside>
+  </main>
+</div>
+
+<script>
+(function(){
+const PRESETS={
+  3:[[400,80],[160,450],[650,440]],
+  4:[[300,100],[140,390],[560,480],[650,170]],
+  5:[[400,60],[160,210],[230,480],[580,480],[660,270]],
+  6:[[330,70],[140,240],[210,460],[500,510],[680,340],[610,100]]
+};
+const NAMES={3:'삼각형',4:'사각형',5:'오각형',6:'육각형',7:'칠각형',8:'팔각형'};
+const L='ABCDEFGH', W=800, H=560, TAU=2*Math.PI;
+const svg=document.getElementById('svg'), msgEl=document.getElementById('msg');
+let S={pts:[],base:null,lines:[]}, pair=null, hist=[], mode='base', showDeg=false, drawPts=null, dragI=-1, records={}, shape=3;
+
+const N=()=>S.pts.length;
+const sub=(a,b)=>({x:a.x-b.x,y:a.y-b.y}), add=(a,b)=>({x:a.x+b.x,y:a.y+b.y}), mul=(a,k)=>({x:a.x*k,y:a.y*k});
+const dot=(a,b)=>a.x*b.x+a.y*b.y, crs=(a,b)=>a.x*b.y-a.y*b.x, len=a=>Math.hypot(a.x,a.y), unit=a=>mul(a,1/len(a)), ang=a=>Math.atan2(a.y,a.x);
+const f=v=>v.toFixed(1);
+const between=(u,v)=>Math.acos(Math.max(-1,Math.min(1,dot(u,v)/(len(u)*len(v)))))*180/Math.PI;
+const nm=i=>L[i], segName=s=>nm(s[0])+nm(s[1]);
+const nameOf=n=>NAMES[n]||n+'각형';
+
+function convex(p){
+  const m=p.length;if(m<3)return false;let sign=0,turn=0;
+  for(let i=0;i<m;i++){
+    const a=p[i],b=p[(i+1)%m],c=p[(i+2)%m],u=sub(b,a),v=sub(c,b);
+    if(len(u)<40)return false;
+    const cr=crs(u,v);if(Math.abs(cr)/(len(u)*len(v))<0.04)return false;
+    const s=Math.sign(cr);if(sign&&s!==sign)return false;sign=s;turn+=Math.atan2(cr,dot(u,v));
+  }
+  return Math.abs(Math.abs(turn)-TAU)<0.1;
+}
+const isBaseV=i=>S.base&&(S.base[0]===i||S.base[1]===i);
+const hasLine=i=>isBaseV(i)||S.lines.includes(i);
+const need=()=>N()-2;
+const baseDir=()=>unit(sub(S.pts[S.base[1]],S.pts[S.base[0]]));
+const centroid=()=>mul(S.pts.reduce((a,b)=>add(a,b),{x:0,y:0}),1/N());
+
+const isStar=()=>!!S.cyc;
+function edges(){if(S.cyc){const e=[];S.cyc.forEach(c=>c.forEach((v,i)=>e.push([v,c[(i+1)%c.length]])));return e}const n=N(),e=[];for(let i=0;i<n;i++)e.push([i,(i+1)%n]);return e}
+function nbrs(i){if(S.cyc){const c=S.cyc.find(c=>c.includes(i)),j=c.indexOf(i),m=c.length;return [c[(j+m-1)%m],c[(j+1)%m]]}const n=N();return [(i+n-1)%n,(i+1)%n]}
+function tipAng(i){const [a,b]=nbrs(i),v=S.pts[i];return between(sub(S.pts[a],v),sub(S.pts[b],v))}
+function loadStar(n){
+  const pts=[],rot=-Math.PI/2+0.13;for(let i=0;i<n;i++)pts.push({x:400+205*Math.cos(rot+TAU*i/n),y:282+205*Math.sin(rot+TAU*i/n)});
+  const cyc=n===6?[[0,2,4],[1,3,5]]:[Array.from({length:n},(_,i)=>(2*i)%n)];
+  shape='s'+n;S={pts,base:null,lines:[],cyc};pair=null;hist=[];drawPts=null;
+  setMode('base',true);say(`${n}각별이에요. 기준 선분 도구로 별의 변(선분) 하나를 누르세요.`);render();
+}
+function starOK(np){
+  return S.cyc.every(c=>{const m=c.length;let sg=0,turn=0;
+    for(let j=0;j<m;j++){const a=np[c[j]],b=np[c[(j+1)%m]],cc=np[c[(j+2)%m]],u=sub(b,a),v=sub(cc,b);
+      if(len(u)<70)return false;const cr=crs(u,v),s=Math.sign(cr);if(sg&&s!==sg)return false;sg=s;turn+=Math.atan2(cr,dot(u,v));
+      if(180-between(u,v)<12)return false;}
+    return Math.abs(Math.abs(turn)-TAU*(m===3?1:2))<0.1;});
+}
+function roundTo(raw,total){const fl=raw.map(Math.floor);let rest=total-fl.reduce((a,b)=>a+b,0);raw.map((x,i)=>[x-fl[i],i]).sort((a,b)=>b[0]-a[0]).forEach(([_,i])=>{if(rest>0){fl[i]++;rest--}});return fl}
+function tipRounded(){const r={};S.cyc.forEach(c=>{const raw=c.map(tipAng),tot=Math.round(raw.reduce((a,b)=>a+b,0)/180)*180,v=roundTo(raw,tot);c.forEach((t,j)=>r[t]=v[j])});return r}
+function fanOf(c){
+  const P=S.pts,d=baseDir(),m=c.length;let j=-1;
+  for(let i=0;i<m;i++){const e=[c[i],c[(i+1)%m]];if(S.base&&sameSide(e,S.base)){j=i;break}}
+  if(j<0)for(let i=0;i<m;i++){if(Math.abs(crs(unit(sub(P[c[(i+1)%m]],P[c[i]])),d))<0.02){j=i;break}}
+  if(j<0)return null;
+  const b=c[(j+1)%m],center=P[b],u0=sub(P[c[j]],center),w0=sub(P[c[(j+2)%m]],center),sg=Math.sign(crs(u0,w0))||1,a=ang(u0);
+  let cum=0;const wedges=[];
+  for(let i=0;i<m;i++){const t=c[(j+1+i)%m],th=tipAng(t)*Math.PI/180;wedges.push({t,i,cum0:cum,sw:th});cum+=th}
+  return {b,center,sg,a,wedges,total:cum};
+}
+function arcPiece(c,a0,sw,sg,r,attr){const a1=a0+sg*sw,p1=at(c,a0,r),p2=at(c,a1,r);return `<path ${attr} d="M${f(c.x)},${f(c.y)} L${f(p1.x)},${f(p1.y)} A${r},${r} 0 0 ${sg>0?1:0} ${f(p2.x)},${f(p2.y)} Z"/>`}
+function renderStarAngles(){
+  let arcs='',extra='',labels='';const P=S.pts,rm=tipRounded();
+  P.forEach((v,i)=>{const [a,b]=nbrs(i);const s=sector(v,sub(P[a],v),sub(P[b],v),26,'tw');arcs+=s.d.replace('<path ',`<path style="--c:var(--t${i})" `);
+    if(window.__sd&&pair!=='fan')labels+=`<text class="wl" style="--c:var(--t${i})" x="${f(at(v,s.mid,44).x)}" y="${f(at(v,s.mid,44).y)}">${rm[i]}°</text>`;});
+  if(pair==='fan'&&S.base){
+    const used=new Set();
+    S.cyc.forEach(c=>{const F=fanOf(c);if(!F)return;const R0=66,PI=Math.PI,laps=Math.round(F.total/PI);
+      // split every wedge at multiples of 180° -> pieces grouped by lap
+      const groups=[...Array(laps)].map(()=>[]);
+      F.wedges.forEach(w=>{let st=w.cum0;const en=w.cum0+w.sw;
+        while(st<en-1e-9){const lap=Math.min(laps-1,Math.floor(st/PI+1e-9)),se=Math.min(en,(lap+1)*PI);groups[lap].push({t:w.t,i:w.i,st,se,whole:Math.abs(se-st-w.sw)<1e-6});st=se}});
+      groups.forEach((G,L)=>{
+        // place this straight angle at a tip whose own angle (or part of it) sits there unrotated
+        let pick=G.find(q=>q.i%2===0&&!used.has(q.t))||G.find(q=>!used.has(q.t))||G[0];used.add(pick.t);
+        const C=S.pts[pick.t],degs=roundTo(G.map(q=>(q.se-q.st)*180/PI),180);
+        G.forEach((q,k)=>{extra+=arcPiece(C,F.a+F.sg*q.st,q.se-q.st,F.sg,R0,`class="tw" style="--c:var(--t${q.t})"`);
+          const lp=at(C,F.a+F.sg*(q.st+q.se)/2,R0+14);
+          labels+=`<text class="wl" style="--c:var(--t${q.t})" x="${f(lp.x)}" y="${f(lp.y)}">${nm(q.t)}${q.whole?'':'′'}${window.__sd?' '+degs[k]+'°':''}</text>`});
+        const r=R0+5,a0=F.a+F.sg*L*PI,p1=at(C,a0,r),p2=at(C,a0+F.sg*PI,r);
+        extra+=`<path class="semi" d="M${f(p1.x)},${f(p1.y)} A${r},${r} 0 0 ${F.sg>0?1:0} ${f(p2.x)},${f(p2.y)}"/>`;
+        labels+=txt('lapt',at(C,a0+F.sg*PI/2,-22),`평각 ${L+1}`);
+      });
+    });
+  }
+  return {arcs,extra,labels};
+}
+function starName(n){return n+'각별'}
+function say(t,k){msgEl.textContent=t;msgEl.className=k||''}
+function snap(){hist.push(JSON.stringify(S));if(hist.length>100)hist.shift()}
+
+function loadShape(k){
+  shape=k;S={pts:PRESETS[k].map(p=>({x:p[0],y:p[1]})),base:null,lines:[]};pair=null;hist=[];drawPts=null;
+  setMode('base',true);say(`${nameOf(k)}이에요. 기준 선분 도구로 기준이 될 변 하나를 누르세요.`);render();
+}
+function setMode(m,quiet){
+  mode=m;pair=(m==='flat'||m==='par')?pair:null;
+  document.querySelectorAll('.tool[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===m));
+  if(!quiet){
+    if(m==='move')say('꼭짓점을 끌어서 모양을 바꿔 보세요. 각의 크기는 바뀌어도 평행선의 개수와 내각의 합은 그대로예요.');
+    if(m==='base')say(S.base?'다른 변을 누르면 기준 선분이 바뀌고, 그어 둔 평행선은 지워져요.':'기준이 될 변 하나를 누르세요.');
+    if(m==='par')say(S.base?`평행선이 지날 꼭짓점을 누르세요. 기준 선분 ${segName(S.base)} 위에 있지 않은 꼭짓점이어야 해요.`:'먼저 기준 선분을 정해야 해요. 변 하나를 누르면 기준이 돼요.');
+    if(m==='flat')say('평행선(또는 그 평행선이 지나는 꼭짓점)을 누르면, 엇각으로 옮긴 각이 모여 평각 180°가 되는 모습을 보여 줘요.');
+  }
+  render();
+}
+document.querySelectorAll('.shapes button').forEach(b=>b.addEventListener('click',()=>{
+  if(b.dataset.n==='draw'){shape='draw';drawPts=[];S={pts:[],base:null,lines:[]};pair=null;hist=[];mode='draw';
+    document.querySelectorAll('.tool[data-mode]').forEach(x=>x.setAttribute('aria-pressed','false'));
+    say('작도판을 눌러 꼭짓점을 찍으세요(3~8개). 마지막에 첫 꼭짓점을 다시 누르면 다각형이 닫혀요.');render();}
+  else if(b.dataset.n[0]==='s')loadStar(+b.dataset.n.slice(1));
+  else loadShape(+b.dataset.n);
+}));
+document.querySelectorAll('.tool[data-mode]').forEach(b=>b.addEventListener('click',()=>{if(drawPts){say('먼저 다각형을 닫아 주세요. 첫 꼭짓점을 다시 누르면 돼요.','warn');return}setMode(b.dataset.mode)}));
+document.getElementById('t-deg').addEventListener('click',e=>{showDeg=!showDeg;window.__sd=showDeg;e.currentTarget.setAttribute('aria-pressed',showDeg);render()});
+document.getElementById('t-undo').addEventListener('click',()=>{
+  if(drawPts){drawPts.pop();render();return}
+  if(pair!==null){pair=null;render();return}
+  const h=hist.pop();if(h){S=JSON.parse(h);say('한 단계 되돌렸어요.');render()}else say('더 되돌릴 작도가 없어요.');
+});
+document.getElementById('t-clear').addEventListener('click',()=>{if(drawPts||(!S.base&&!S.lines.length))return;snap();S.base=null;S.lines=[];pair=null;setMode('base',true);say('기준 선분과 평행선을 지웠어요. 기준이 될 변을 다시 골라 보세요.');render()});
+
+/* pointer */
+function toSvg(e){const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q=pt.matrixTransform(svg.getScreenCTM().inverse());return {x:q.x,y:q.y}}
+function tol(){return Math.max(16,22*W/(svg.clientWidth||W))}
+function hitVertex(p){let best=-1,bd=1e9;S.pts.forEach((v,i)=>{const d=len(sub(v,p));if(d<bd){bd=d;best=i}});return bd<tol()?best:-1}
+function segDist(p,a,b){const ab=sub(b,a),t=dot(sub(p,a),ab)/dot(ab,ab);if(t<0.06||t>0.94)return 1e9;return len(sub(p,add(a,mul(ab,t))))}
+function hitSide(p){let best=null,bd=1e9;edges().forEach(s=>{const d=segDist(p,S.pts[s[0]],S.pts[s[1]]);if(d<bd){bd=d;best=s}});return bd<tol()?best:null}
+function sameSide(s,t){return t&&((s[0]===t[0]&&s[1]===t[1])||(s[0]===t[1]&&s[1]===t[0]))}
+
+function setBase(s){
+  if(sameSide(s,S.base)){say(`이미 기준 선분이 ${segName(s)}예요.`);return}
+  snap();S.base=s;S.lines=[];pair=null;
+  setMode('par',true);
+  say(`기준 선분은 ${segName(s)}예요. 이제 평행선 도구로 나머지 꼭짓점 ${need()}개를 하나씩 눌러 평행선을 그어 보세요.`,'ok');render();
+}
+svg.addEventListener('pointerdown',e=>{
+  const p=toSvg(e);
+  if(mode==='draw'){
+    if(drawPts.length>=3&&len(sub(drawPts[0],p))<tol()){
+      if(convex(drawPts)){S={pts:drawPts.slice(),base:null,lines:[]};drawPts=null;hist=[];shape=N();
+        setMode('base',true);say(`${nameOf(N())}을 그렸어요. 기준 선분 도구로 기준이 될 변을 누르세요.`,'ok');}
+      else say('볼록한 다각형이 아니거나 꼭짓점이 너무 가까워요. 되돌리기로 점을 지우고 다시 찍어 보세요.','warn');
+      render();return;
+    }
+    if(drawPts.length>=8){say('꼭짓점은 8개까지 찍을 수 있어요. 첫 꼭짓점을 눌러 닫아 주세요.','warn');return}
+    drawPts.push({x:Math.max(20,Math.min(W-20,p.x)),y:Math.max(20,Math.min(H-20,p.y))});render();return;
+  }
+  const v=hitVertex(p);
+  if(mode==='move'){if(v>=0){if(isStar()&&S.cyc.length>1){say('6각별은 두 정삼각형의 변이 서로 평행해야 해서 모양을 바꿀 수 없어요.','warn');return}snap();dragI=v;svg.setPointerCapture(e.pointerId)}return}
+  if(mode==='base'){const s=v<0?hitSide(p):null;if(s)setBase(s);else if(v>=0)say('꼭짓점이 아니라 변(선분)의 가운데 쪽을 눌러 주세요.','warn');return}
+  if(mode==='par'){
+    if(!S.base){const s=v<0?hitSide(p):null;if(s)setBase(s);else say('먼저 기준 선분을 정해야 해요. 변 하나를 누르세요.','warn');return}
+    if(v<0)return;
+    if(isBaseV(v)){say(`꼭짓점 ${nm(v)}는 기준 선분 ${segName(S.base)} 위에 있어요. 기준선이 이미 지나가요.`,'warn');return}
+    if(S.lines.includes(v)){say(`꼭짓점 ${nm(v)}에는 이미 평행선을 그었어요.`,'warn');return}
+    snap();S.lines.push(v);
+    const k=S.lines.length;
+    if(isStar()){const n=N();
+      if(k>=need()){records['s'+n]=true;pair='fan';say(`평행선 ${k}개를 모두 그었어요. 꼭짓점의 각을 평행선 위로 옮겨 이어 붙였더니 평각이 ${n-4}군데 생겼어요! 꼭짓점의 각의 합 = 180° × ${n-4} = ${180*(n-4)}°`,'ok')}
+      else say(`꼭짓점 ${nm(v)}를 지나고 ${segName(S.base)}에 평행한 선을 그었어요. (${k}/${need()})`,'ok');
+      render();return;}
+    if(k>=need()){records[N()]=true;say(`나머지 꼭짓점에 평행선을 모두 그었어요! 평행선 ${k}개 → 내각의 합 = 180° × ${k} = ${180*k}°. 평각 확인 도구로 평행선을 하나씩 눌러 180°인지 확인해 보세요.`,'ok')}
+    else say(`꼭짓점 ${nm(v)}를 지나고 ${segName(S.base)}에 평행한 선을 그었어요. (${k}/${need()})`+(flatAt(v).missing.length?'':' '+flatText(v)),'ok');
+    pair=flatAt(v).missing.length?null:v;
+    render();return;
+  }
+  if(mode==='flat'){
+    if(isStar()){
+      if(!S.base||S.lines.length<need()){say(`먼저 기준 선분을 정하고, 나머지 꼭짓점 ${need()}개에 평행선을 모두 그어 주세요.`,'warn');return}
+      pair=pair==='fan'?null:'fan';
+      if(pair)say(`꼭짓점의 각 ${N()}개를 동위각·엇각과 맞꼭지각으로 평행선 위에 옮겨 이어 붙였어요. 평각 ${N()-4}군데 → 180° × ${N()-4} = ${180*(N()-4)}°`,'ok');else say('모은 각을 숨겼어요. 다시 누르면 보여요.');
+      render();return;}
+    if(!S.base||!S.lines.length){say('먼저 기준 선분을 정하고 평행선을 그어 주세요.','warn');return}
+    let t=(v>=0&&S.lines.includes(v))?v:-1;
+    if(t<0&&v>=0&&isBaseV(v)){say('기준 선분 위의 꼭짓점이에요. 이 각들은 위쪽 평행선으로 옮겨져요. 평행선을 눌러 보세요.','warn');return}
+    if(t<0){const d=baseDir();let bd=1e9;S.lines.forEach(i=>{const dd=Math.abs(crs(d,sub(p,S.pts[i])));if(dd<bd){bd=dd;t=i}});if(bd>tol())t=-1}
+    if(t<0){if(v>=0)say(`꼭짓점 ${nm(v)}에는 아직 평행선이 없어요.`,'warn');return}
+    const F=flatAt(t);
+    if(F.missing.length){say(`꼭짓점 ${F.missing.map(nm).join(', ')}에도 평행선을 그어야 엇각으로 옮길 각이 정해져요.`,'warn');pair=null;render();return}
+    pair=t;say(flatText(t),'ok');render();
+  }
+});
+svg.addEventListener('pointermove',e=>{
+  if(dragI<0)return;const p=toSvg(e);
+  const np=S.pts.map((q,i)=>i===dragI?{x:Math.max(20,Math.min(W-20,p.x)),y:Math.max(20,Math.min(H-20,p.y))}:q);
+  if(isStar()?starOK(np):convex(np)){S.pts=np;render()}
+});
+const endDrag=()=>{if(dragI>=0){dragI=-1;render()}};
+svg.addEventListener('pointerup',endDrag);svg.addEventListener('pointercancel',endDrag);
+
+/* geometry for drawing */
+function sector(c,u,v,r,cls){
+  let a1=ang(u),a2=ang(v),sw=((a2-a1)%TAU+TAU)%TAU;
+  if(sw>Math.PI){a1=a2;sw=TAU-sw}
+  const p1={x:c.x+r*Math.cos(a1),y:c.y+r*Math.sin(a1)},p2={x:c.x+r*Math.cos(a1+sw),y:c.y+r*Math.sin(a1+sw)};
+  return {d:`<path class="${cls}" d="M${f(c.x)},${f(c.y)} L${f(p1.x)},${f(p1.y)} A${r},${r} 0 0 1 ${f(p2.x)},${f(p2.y)} Z"/>`,mid:a1+sw/2};
+}
+function at(c,a,r){return {x:c.x+r*Math.cos(a),y:c.y+r*Math.sin(a)}}
+function txt(cls,p,s){return `<text class="${cls}" x="${f(p.x)}" y="${f(p.y)}">${s}</text>`}
+function chev(m,d,cls){const nx=-d.y,ny=d.x,s=7;return `<polyline class="chev ${cls||''}" points="${f(m.x-d.x*s+nx*s)},${f(m.y-d.y*s+ny*s)} ${f(m.x)},${f(m.y)} ${f(m.x-d.x*s-nx*s)},${f(m.y-d.y*s-ny*s)}"/>`}
+function inside(x,r1,r2){return Math.abs(between(r1,x)+between(x,r2)-between(r1,r2))<0.01&&between(r1,x)>0.5&&between(x,r2)>0.5}
+function height(i){const d=baseDir(),o=S.pts[S.base[0]],c=centroid(),sg=Math.sign(crs(d,sub(c,o)))||1;return sg*crs(d,sub(S.pts[i],o))}
+// the piece of U's angle next to side UV, measured from the line through U
+function upDir(U){
+  if(isBaseV(U)){const o=S.base[0]===U?S.base[1]:S.base[0];return unit(sub(S.pts[o],S.pts[U]))}
+  if(!S.lines.includes(U))return null;
+  const n=N(),P=S.pts,r1=sub(P[(U+n-1)%n],P[U]),r2=sub(P[(U+1)%n],P[U]),d=baseDir();
+  return inside(d,r1,r2)?d:mul(d,-1);
+}
+function flatAt(V){
+  const n=N(),P=S.pts,v=P[V],d=baseDir(),hv=height(V),nb=[(V+n-1)%n,(V+1)%n];
+  const downs=nb.filter(u=>height(u)<hv-0.5),missing=[],copies=[];
+  downs.forEach(U=>{const e=upDir(U);if(!e){missing.push(U);return}copies.push({U,e,deg:Math.round(between(sub(v,P[U]),e))})});
+  const r1=sub(P[nb[0]],v),r2=sub(P[nb[1]],v);let own;
+  if(downs.length!==1)own=[r1,r2];
+  else{const rd=sub(P[downs[0]],v),ro=downs[0]===nb[0]?r2:r1;const g=Math.abs(between(rd,d)+between(d,ro)-between(rd,ro))<0.5?d:mul(d,-1);own=[rd,g]}
+  const ownDeg=180-copies.reduce((a,c)=>a+c.deg,0);
+  return {downs,missing,copies,own,ownDeg,whole:downs.length!==1};
+}
+function flatText(V){
+  const F=flatAt(V),k=S.lines.indexOf(V)+1;
+  const parts=F.copies.map(c=>`∠${nm(c.U)}에서 엇각으로 옮긴 ${c.deg}°`);
+  const own=`∠${nm(V)}${F.whole?'':' 중 기준선 쪽 부분'} ${F.ownDeg}°`;
+  const list=F.copies.length===2?[parts[0],own,parts[1]]:[...parts,own];
+  return `평행선 ${k} 위: ${list.join(' + ')} = 180° (평각 1개)`;
+}
+function interiorRounded(){
+  const P=S.pts,n=N(),raw=P.map((v,i)=>between(sub(P[(i+n-1)%n],v),sub(P[(i+1)%n],v)));
+  const total=180*(n-2),fl=raw.map(Math.floor);let rest=total-fl.reduce((a,b)=>a+b,0);
+  raw.map((x,i)=>[x-fl[i],i]).sort((a,b)=>b[0]-a[0]).forEach(([_,i])=>{if(rest>0){fl[i]++;rest--}});
+  return fl;
+}
+
+function render(){
+  let g='';
+  for(let x=40;x<W;x+=40)g+=`<line class="gridline" x1="${x}" y1="0" x2="${x}" y2="${H}"/>`;
+  for(let y=40;y<H;y+=40)g+=`<line class="gridline" x1="0" y1="${y}" x2="${W}" y2="${y}"/>`;
+  if(drawPts){
+    if(drawPts.length>1)g+=`<polyline class="dpl" points="${drawPts.map(p=>f(p.x)+','+f(p.y)).join(' ')}"/>`;
+    drawPts.forEach((p,i)=>{if(i===0&&drawPts.length>=3)g+=`<circle class="ring" cx="${f(p.x)}" cy="${f(p.y)}" r="16"/>`;g+=`<circle class="dp" cx="${f(p.x)}" cy="${f(p.y)}" r="6"/>`+txt('lab',{x:p.x+18,y:p.y-18},L[i])});
+    svg.innerHTML=g;updatePanel();return;
+  }
+  const P=S.pts,n=N(),cen=centroid();
+  let hl='',lines='',arcs='',labels='',extra='';
+  const d=S.base?baseDir():null;
+  if(S.base){
+    const a=P[S.base[0]],b=P[S.base[1]];
+    hl+=`<line class="hl" x1="${f(a.x)}" y1="${f(a.y)}" x2="${f(b.x)}" y2="${f(b.y)}"/>`;
+    const A=add(a,mul(d,-2000)),B=add(a,mul(d,2000));
+    lines+=`<line class="bline" x1="${f(A.x)}" y1="${f(A.y)}" x2="${f(B.x)}" y2="${f(B.y)}"/>`;
+    lines+=chev(add(mul(add(a,b),.5),mul(d,6)),d,'b');
+    let out={x:-d.y,y:d.x};const m=mul(add(a,b),.5);if(dot(out,sub(cen,m))>0)out=mul(out,-1);
+    labels+=txt('btag',add(m,mul(out,26)),'기준');
+    S.lines.forEach((vi,k)=>{
+      const v=P[vi],A=add(v,mul(d,-2000)),B=add(v,mul(d,2000));
+      lines+=`<line class="pline" x1="${f(A.x)}" y1="${f(A.y)}" x2="${f(B.x)}" y2="${f(B.y)}"/>`;
+      // number badge on the line, outside the polygon
+      let side=dot(sub(v,cen),d)>0?1:-1;const bp=add(v,mul(d,side*70));
+      lines+=chev(add(v,mul(d,side*42)),d)+`<circle class="lno-c" cx="${f(bp.x)}" cy="${f(bp.y)}" r="12"/>`+txt('lno',bp,k+1);
+    });
+  }
+  // interior angle pieces
+  const flatOk=pair!==null&&S.base&&S.lines.includes(pair)&&!flatAt(pair).missing.length;
+  const inv=flatOk?[pair,...flatAt(pair).downs]:[];
+  const R=26;
+  if(isStar()){const o=renderStarAngles();arcs+=o.arcs;extra+=o.extra;labels+=o.labels;} else P.forEach((v,i)=>{
+    const r1=sub(P[(i+n-1)%n],v),r2=sub(P[(i+1)%n],v);
+    const showDeg=window.__sd&&!inv.includes(i);
+    if(d&&S.lines.includes(i)){
+      const x=inside(d,r1,r2)?d:(inside(mul(d,-1),r1,r2)?mul(d,-1):null);
+      if(x){
+        const towardBase=dot(r1,{x:-d.y,y:d.x})*dot(sub(P[S.base[0]],v),{x:-d.y,y:d.x})>0;
+        let s1=sector(v,r1,x,R,towardBase?'p-a':'p-b'),s2=sector(v,x,r2,R,towardBase?'p-b':'p-a');
+        arcs+=s1.d+s2.d;
+        if(showDeg){labels+=txt('deg',at(v,s1.mid,R+16),Math.round(between(r1,x))+'°')+txt('deg',at(v,s2.mid,R+16),Math.round(between(x,r2))+'°')}
+        return;
+      }
+      const s=sector(v,r1,r2,R,'p-a');arcs+=s.d;if(showDeg)labels+=txt('deg',at(v,s.mid,R+16),Math.round(between(r1,r2))+'°');return;
+    }
+    const s=sector(v,r1,r2,R,isBaseV(i)?'p-b':'p-idle');arcs+=s.d;
+    if(showDeg)labels+=txt('deg',at(v,s.mid,R+16),Math.round(between(r1,r2))+'°');
+  });
+  // straight angle on one parallel line
+  if(flatOk){
+    const F=flatAt(pair),v=P[pair],RR=46,cols=['red','am'];
+    F.copies.forEach((c,k)=>{const U=P[c.U],cl=cols[k];
+      extra+=`<line class="tside" x1="${f(U.x)}" y1="${f(U.y)}" x2="${f(v.x)}" y2="${f(v.y)}"/>`;
+      const s1=sector(U,sub(v,U),c.e,RR,'p-'+cl),s2=sector(v,sub(U,v),mul(c.e,-1),RR,'p-'+cl);
+      extra+=s1.d+s2.d;labels+=txt('deg '+(cl==='red'?'r':'am'),at(U,s1.mid,RR+17),c.deg+'°')+txt('deg '+(cl==='red'?'r':'am'),at(v,s2.mid,RR+17),c.deg+'°');
+    });
+    const so=sector(v,F.own[0],F.own[1],RR,'p-g');extra+=so.d;labels+=txt('deg',at(v,so.mid,RR+17),F.ownDeg+'°');
+    let nr={x:-d.y,y:d.x};if(dot(nr,sub(P[S.base[0]],v))<0)nr=mul(nr,-1);
+    const ro=RR+5,s1=add(v,mul(d,-ro)),s2=add(v,mul(d,ro)),sw=dot({x:d.y,y:-d.x},nr)>0?1:0;
+    extra+=`<path class="semi" d="M${f(s1.x)},${f(s1.y)} A${ro},${ro} 0 0 ${sw} ${f(s2.x)},${f(s2.y)}"/>`;
+    const side=dot(sub(v,cen),d)>0?1:-1;
+    labels+=txt('tag',add(add(v,mul(d,-side*(RR+40))),mul(nr,-16)),'180°');
+  }
+  // polygon & vertices
+  let shp=(S.cyc||[P.map((_,i)=>i)]).map(c=>`<polygon class="side" points="${c.map(i=>f(P[i].x)+','+f(P[i].y)).join(' ')}"/>`).join('');
+  let vt='';P.forEach((p,i)=>{
+    const cls=isBaseV(i)?'bv':(S.lines.includes(i)?'on':'');
+    vt+=`<circle class="vtx ${cls}" cx="${f(p.x)}" cy="${f(p.y)}" r="${mode==='move'?8:6}"/>`;
+    if(mode==='move'||(mode==='par'&&S.base&&!hasLine(i)))vt+=`<circle class="ring" cx="${f(p.x)}" cy="${f(p.y)}" r="15"/>`;
+    vt+=txt('lab',add(p,mul(unit(sub(p,cen)),32)),L[i]);
+  });
+  svg.innerHTML=g+hl+lines+arcs+extra+shp+vt+labels;
+  updatePanel();
+}
+
+function shapeAria(n){document.querySelectorAll('.shapes button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.n==='draw'?(shape==='draw'||!!drawPts):(b.dataset.n===String(shape)&&!drawPts))))}
+function recRows(cur){
+  const ns=[3,4,5,6,...Object.keys(records).filter(x=>x[0]!=='s').map(Number).filter(x=>x>6)].filter((x,i,a)=>a.indexOf(x)===i).sort((a,b)=>a-b);
+  let rows=ns.map(m=>{const r=records[m];return `<tr class="${m===cur?'cur':''}"><td>${nameOf(m)}</td><td>${m}</td><td>${r?m-2:'?'}</td><td>${r?`180°×${m-2} = ${180*(m-2)}°`:'?'}</td></tr>`}).join('');
+  const cnt=ns.filter(m=>records[m]).length;
+  rows+=`<tr class="gen"><td>n각형</td><td>n</td><td>${cnt>=3?'n − 2':'?'}</td><td>${cnt>=3?'180° × (n − 2)':'180° × ( ? )'}</td></tr>`;
+  const sc=[5,6,7].filter(m=>records['s'+m]).length;
+  rows+=[5,6,7].map(m=>{const r=records['s'+m];return `<tr class="${'s'+m===cur?'cur':''}"><td>${starName(m)}</td><td>${m}</td><td>${r?m-4:'?'}</td><td>${r?`180°×${m-4} = ${180*(m-4)}°`:'?'}</td></tr>`}).join('');
+  rows+=`<tr class="gen"><td>n각별</td><td>n</td><td>${sc>=2?'n − 4':'?'}</td><td>${sc>=2?'180° × (n − 4)':'180° × ( ? )'}</td></tr>`;
+  return rows;
+}
+function starPanel(){
+  const n=N(),nd=n-2,k=S.lines.length,complete=S.base&&k>=nd,shown=pair==='fan';
+  document.getElementById('found').textContent=k;document.getElementById('need').textContent=`/ ${nd}개`;
+  document.getElementById('formula').innerHTML=complete&&shown?`평각 <span class="box">${n-4}</span>개 → 180° × ${n-4} = ${180*(n-4)}°<div style="font-size:1rem;color:var(--ok);margin-top:4px">${starName(n)}의 꼭짓점의 각의 합 = ${180*(n-4)}°</div>`:`평각 <span class="box">?</span>개`;
+  const ang=document.getElementById('angles');
+  if(showDeg){const r=tipRounded();ang.innerHTML=S.pts.map((_,i)=>`∠${L[i]} = ${r[i]}°`).join(', ')+`<br>꼭짓점의 각을 모두 더하면 <b>${Object.values(r).reduce((a,b)=>a+b,0)}°</b>`}else ang.innerHTML='';
+  const steps=[
+    {t:'<b>별다각형 고르기</b>',st:'done'},
+    {t:'<b>기준 선분 고르기</b>: 별의 변 하나를 누르기'+(S.base?` (${segName(S.base)})`:''),st:S.base?'done':'now'},
+    {t:`<b>평행선 긋기</b>: 기준 선분 위에 없는 꼭짓점 ${nd}개마다 하나씩`,st:!S.base?'':(complete?'done':'now')},
+    {t:'<b>각 모으기</b>: 평각 확인을 눌러 꼭짓점의 각을 평행선 위에 이어 붙이기',st:complete?(shown?'done':'now'):''},
+    {t:'<b>꼭짓점의 각의 합</b> = 180° × (평각의 개수)',st:complete&&shown?'done':''}
+  ];
+  document.getElementById('steps').innerHTML=steps.map((s,i)=>`<li class="${s.st}"><span class="no">${s.st==='done'?'✓':i+1}</span><span>${s.t}</span></li>`).join('');
+  shapeAria();document.getElementById('rec').innerHTML=recRows('s'+n);
+}
+function updatePanel(){
+  if(!drawPts&&isStar()){starPanel();return}
+  const n=drawPts?0:N(),nd=Math.max(1,n-2),k=drawPts?0:S.lines.length,complete=!drawPts&&S.base&&k>=nd;
+  document.getElementById('found').textContent=k;
+  document.getElementById('need').textContent=drawPts?'/ ?개':`/ ${nd}개`;
+  document.getElementById('formula').innerHTML=drawPts?'다각형을 먼저 완성하세요':
+    `180° × <span class="box">${k}</span> = ${180*k}°`+(complete?`<div style="font-size:1rem;color:var(--ok);margin-top:4px">${nameOf(n)}의 내각의 합 = ${180*nd}°</div>`:'');
+  const ang=document.getElementById('angles');
+  if(!drawPts&&showDeg){const r=interiorRounded();ang.innerHTML=r.map((x,i)=>`∠${L[i]} = ${x}°`).join(', ')+`<br>내각을 모두 더하면 <b>${r.reduce((a,b)=>a+b,0)}°</b>`}else ang.innerHTML='';
+  const steps=[
+    {t:'<b>다각형 고르기</b> 또는 직접 그리기',st:drawPts?'now':'done'},
+    {t:'<b>기준 선분 고르기</b>: 변 하나를 누르기'+(S.base&&!drawPts?` (${segName(S.base)})`:''),st:drawPts?'':(S.base?'done':'now')},
+    {t:`<b>평행선 긋기</b>: 기준 선분 위에 없는 꼭짓점 ${drawPts?'':nd+'개'}마다 하나씩`,st:drawPts||!S.base?'':(complete?'done':'now')},
+    {t:'<b>평각 확인</b>: 평행선을 눌러 엇각으로 옮긴 각과 꼭짓점의 각이 모여 180°가 되는지 보기',st:complete?'now':''},
+    {t:'<b>내각의 합</b> = 180° × (평행선의 개수)',st:complete?'done':''}
+  ];
+  document.getElementById('steps').innerHTML=steps.map((s,i)=>`<li class="${s.st}"><span class="no">${s.st==='done'?'✓':i+1}</span><span>${s.t}</span></li>`).join('');
+  shapeAria();document.getElementById('rec').innerHTML=recRows(drawPts?0:n);
+}
+
+document.getElementById('t-deg').setAttribute('aria-pressed','false');
+loadShape(3);
+})();
+</script>
+
+<a href="../index.html" id="home-btn" aria-label="수학 활동실로 돌아가기" style="position:fixed;left:12px;bottom:12px;z-index:99999;background:#24303a;color:#fff;font:600 13px 'Noto Sans KR',sans-serif;padding:7px 12px;border-radius:999px;text-decoration:none;opacity:.85;box-shadow:0 2px 8px rgba(0,0,0,.2)">⌂ 활동실</a>
+</body></html>

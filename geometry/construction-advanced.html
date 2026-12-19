@@ -1,0 +1,1169 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>중1 작도 심화 시뮬레이션</title>
+<style>
+  :root {
+    --bg: #f7f8fa;
+    --card: #ffffff;
+    --text: #1f2937;
+    --text-secondary: #5b6472;
+    --border: #dfe3e8;
+    --accent: #1f4e79;
+    --accent-bg: #eaf1fb;
+    --success: #1a7f4b;
+    --success-bg: #e6f6ec;
+    --danger: #b3261e;
+    --danger-bg: #fdecea;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #14171c; --card: #1d2127; --text: #eef1f5; --text-secondary: #a3acb8;
+      --border: #333a44; --accent: #7fb2e8; --accent-bg: #1c2c3d;
+      --success: #6fd39a; --success-bg: #16301f; --danger: #f28b85; --danger-bg: #3a1e1c;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #14171c; --card: #1d2127; --text: #eef1f5; --text-secondary: #a3acb8;
+    --border: #333a44; --accent: #7fb2e8; --accent-bg: #1c2c3d;
+    --success: #6fd39a; --success-bg: #16301f; --danger: #f28b85; --danger-bg: #3a1e1c;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    line-height: 1.6;
+  }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 20px 14px 60px; }
+  h1 { font-size: 20px; margin: 0 0 4px; text-align: center; }
+  .sub { text-align: center; color: var(--text-secondary); font-size: 13px; margin: 0 0 16px; }
+  .progress-track { display: flex; gap: 6px; margin-bottom: 16px; }
+  .progress-seg { flex: 1; height: 6px; border-radius: 3px; background: var(--border); transition: background .3s; }
+  .progress-seg.done { background: var(--success); }
+  .progress-seg.current { background: var(--accent); }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px 16px 18px; }
+  .stage-tag { display:inline-block; font-size:12px; font-weight:600; color:var(--accent); background:var(--accent-bg); padding:3px 10px; border-radius:999px; margin-bottom:8px; }
+  .stage-title { font-size:16px; font-weight:700; margin:0 0 4px; }
+  .stage-desc { font-size:13.5px; color:var(--text-secondary); margin:0 0 10px; }
+  .toolbar { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px; }
+  .tool-btn {
+    font-size:13px; padding:8px 10px; border-radius:8px; border:1px solid var(--border);
+    background:var(--card); color:var(--text); cursor:pointer;
+  }
+  .tool-btn.active { background:var(--accent); color:#fff; border-color:var(--accent); }
+  .tool-btn.wide { flex:1; }
+  .status-line { font-size:13px; color:var(--accent); min-height:18px; margin-bottom:6px; font-weight:600; }
+  svg { width:100%; height:auto; background:var(--card); border:1px solid var(--border); border-radius:10px; touch-action:none; display:block; }
+  .feedback { min-height:20px; margin-top:10px; font-size:14px; font-weight:600; text-align:center; }
+  .feedback.ok { color:var(--success); }
+  .feedback.bad { color:var(--danger); }
+  .actions { display:flex; gap:8px; margin-top:10px; }
+  button.main-btn {
+    flex:1; font-size:14px; font-weight:600; padding:10px; border-radius:10px; border:1px solid var(--border);
+    background:var(--card); color:var(--text); cursor:pointer;
+  }
+  button.main-btn.primary { background:var(--accent); color:#fff; border-color:var(--accent); }
+  button.main-btn:disabled { opacity:.45; cursor:not-allowed; }
+  details { margin-top:10px; font-size:13px; color:var(--text-secondary); }
+  details summary { cursor:pointer; color:var(--accent); font-weight:600; }
+  .done-screen { text-align:center; padding:26px 10px; }
+  .done-screen .emoji { font-size:40px; margin-bottom:6px; }
+  .done-screen h2 { font-size:18px; margin:0 0 6px; }
+  .done-screen p { color:var(--text-secondary); font-size:14px; margin:0 0 16px; }
+  .hint-list { margin:6px 0 0; padding-left:18px; }
+  .hint-list li { margin-bottom:4px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>중1 작도 심화</h1>
+  <p class="sub">눈금 없는 자와 컴퍼스만 사용해서 일곱 가지 심화 작도를 연습해 보세요</p>
+
+  <div class="card" id="startCard">
+    <h2 class="stage-title" style="margin-bottom:10px;">시작하기 전에</h2>
+    <p class="stage-desc">학번과 이름을 입력하고 시작하세요.</p>
+    <input type="text" id="studentIdInput" placeholder="학번" style="width:100%; padding:10px; margin-bottom:8px; border-radius:8px; border:1px solid var(--border); background:var(--card); color:var(--text); font-size:14px; box-sizing:border-box;">
+    <input type="text" id="studentNameInput" placeholder="이름" style="width:100%; padding:10px; margin-bottom:12px; border-radius:8px; border:1px solid var(--border); background:var(--card); color:var(--text); font-size:14px; box-sizing:border-box;">
+    <button class="main-btn primary" id="startBtn" style="width:100%;">시작하기</button>
+  </div>
+
+  <div class="progress-track" id="progressTrack" style="display:none;"></div>
+
+  <div class="card" id="stageCard" style="display:none;">
+    <span class="stage-tag" id="stageTag"></span>
+    <h2 class="stage-title" id="stageTitle"></h2>
+    <p class="stage-desc" id="stageDesc"></p>
+
+    <div class="toolbar">
+      <button class="tool-btn" data-tool="point">① 자유점 찍기</button>
+      <button class="tool-btn" data-tool="line">② 직선(자)</button>
+      <button class="tool-btn" data-tool="ray">③ 반직선 그리기</button>
+      <button class="tool-btn" data-tool="segment">④ 선분(변) 그리기</button>
+      <button class="tool-btn" data-tool="compass">⑤ 컴퍼스</button>
+      <button class="tool-btn" data-tool="intersect">⑥ 교점 찍기</button>
+      <button class="tool-btn" data-tool="hidecircle">⑦ 원 숨기기</button>
+      <button class="tool-btn" data-tool="hidepoint">⑧ 점 숨기기</button>
+    </div>
+    <div class="status-line" id="statusLine">도구를 선택하세요.</div>
+
+    <svg id="board" viewBox="0 0 700 470" xmlns="http://www.w3.org/2000/svg"></svg>
+
+    <div class="actions">
+      <button class="main-btn" id="undoBtn" disabled>↺ 되돌리기</button>
+      <button class="main-btn" id="cancelBtn">선택 취소</button>
+      <button class="main-btn" id="resetBtn">지우기</button>
+      <button class="main-btn primary" id="checkBtn">작도 확인</button>
+    </div>
+    <div class="feedback" id="feedback"></div>
+    <div class="actions">
+      <button class="main-btn primary" id="nextBtn" disabled>다음 작도 →</button>
+    </div>
+
+    <details>
+      <summary>작도 순서가 기억나지 않으면 (참고)</summary>
+      <ul class="hint-list" id="hintList"></ul>
+    </details>
+  </div>
+
+  <div class="card done-screen" id="doneCard" style="display:none;">
+    <div class="emoji">🎉</div>
+    <h2>일곱 가지 심화 작도를 모두 완성했어요!</h2>
+    <p>각의 이등분선, 직각의 삼등분선, 평행선, 수직이등분선, 정삼각형, 정사각형, 정육각형 작도를 모두 익혔습니다.</p>
+    <div class="feedback" id="submitStatus"></div>
+    <button class="main-btn" id="retrySubmitBtn" style="display:none; margin-bottom:10px;">다시 제출하기</button>
+    <button class="main-btn" id="restartBtn">처음부터 다시 하기</button>
+  </div>
+</div>
+
+<script>
+var SCALE = 26;
+function cm(v){ return v*SCALE; }
+function deg2rad(d){ return d*Math.PI/180; }
+
+function mkGivenSegment(x, y, lenCm, label){
+  var p1 = {x:x, y:y};
+  var p2 = {x:x+cm(lenCm), y:y};
+  return {p1:p1, p2:p2, label:label, labelPos:{x:(p1.x+p2.x)/2, y:y-10}};
+}
+function mkGivenAngle(x, y, arm1deg, arm2deg, armLen, label){
+  var v = {x:x, y:y};
+  var m = {x:x+armLen*Math.cos(deg2rad(arm1deg)), y:y+armLen*Math.sin(deg2rad(arm1deg))};
+  var n = {x:x+armLen*Math.cos(deg2rad(arm2deg)), y:y+armLen*Math.sin(deg2rad(arm2deg))};
+  return {v:v, m:m, n:n, label:label, labelPos:{x:x-14, y:y-8}};
+}
+function mkGivenPoint(x, y, label){
+  return {x:x, y:y, label:label};
+}
+
+function dist(p,q){ return Math.hypot(p.x-q.x, p.y-q.y); }
+function angleAt(v,p1,p2){
+  var v1 = {x:p1.x-v.x, y:p1.y-v.y};
+  var v2 = {x:p2.x-v.x, y:p2.y-v.y};
+  var dot = v1.x*v2.x+v1.y*v2.y;
+  var m1 = Math.hypot(v1.x,v1.y), m2 = Math.hypot(v2.x,v2.y);
+  if (m1<1e-6 || m2<1e-6) return 0;
+  var c = Math.max(-1, Math.min(1, dot/(m1*m2)));
+  return Math.acos(c)*180/Math.PI;
+}
+
+function lineDir(p1,p2){
+  var dx=p2.x-p1.x, dy=p2.y-p1.y;
+  var len=Math.hypot(dx,dy)||1;
+  return {x:dx/len, y:dy/len};
+}
+function pointLineDist(pt, p1, p2){
+  var dx=p2.x-p1.x, dy=p2.y-p1.y;
+  var len=Math.hypot(dx,dy)||1;
+  var cross=(pt.x-p1.x)*dy-(pt.y-p1.y)*dx;
+  return Math.abs(cross)/len;
+}
+function angleBetweenDirs(d1,d2){
+  var dot=d1.x*d2.x+d1.y*d2.y;
+  dot=Math.max(-1,Math.min(1,dot));
+  return Math.acos(Math.abs(dot))*180/Math.PI;
+}
+function pointAt(p1,p2,t){
+  return {x:p1.x+(p2.x-p1.x)*t, y:p1.y+(p2.y-p1.y)*t};
+}
+function kCombinations(arr, k){
+  var results = [];
+  function helper(start, combo){
+    if (combo.length === k){ results.push(combo.slice()); return; }
+    for (var i=start; i<arr.length; i++){
+      combo.push(arr[i]);
+      helper(i+1, combo);
+      combo.pop();
+    }
+  }
+  helper(0, []);
+  return results;
+}
+function checkSquare(pts, side, tol){
+  var diag = side*Math.SQRT2;
+  var dpairs = [[0,1],[0,2],[0,3],[1,2],[1,3],[2,3]];
+  for (var a=0;a<pts.length;a++) for (var b=a+1;b<pts.length;b++) for (var c=b+1;c<pts.length;c++) for (var d=c+1;d<pts.length;d++){
+    var group = [pts[a],pts[b],pts[c],pts[d]];
+    var interCount = group.filter(function(p){ return p.source==='intersect'; }).length;
+    if (interCount < 3) continue;
+    var dd = dpairs.map(function(pr){ return dist(group[pr[0]],group[pr[1]]); }).sort(function(x,y){ return x-y; });
+    var ok = Math.abs(dd[0]-side)<tol && Math.abs(dd[1]-side)<tol && Math.abs(dd[2]-side)<tol && Math.abs(dd[3]-side)<tol &&
+             Math.abs(dd[4]-diag)<tol*1.5 && Math.abs(dd[5]-diag)<tol*1.5;
+    if (ok){
+      var cx = (group[0].x+group[1].x+group[2].x+group[3].x)/4;
+      var cy = (group[0].y+group[1].y+group[2].y+group[3].y)/4;
+      group.sort(function(p,q){ return Math.atan2(p.y-cy,p.x-cx) - Math.atan2(q.y-cy,q.x-cx); });
+      return group;
+    }
+  }
+  return null;
+}
+function checkHexagon(pts, side, tol, tolA){
+  for (var ci=0; ci<pts.length; ci++){
+    var O = pts[ci];
+    var cands = [];
+    for (var i=0;i<pts.length;i++){
+      if (i===ci) continue;
+      if (Math.abs(dist(O,pts[i])-side) < tol && pts[i].source==='intersect'){
+        cands.push(pts[i]);
+      }
+    }
+    if (cands.length < 6) continue;
+    var idxs = cands.map(function(_,i){ return i; });
+    var combos = kCombinations(idxs, 6);
+    for (var ki=0; ki<combos.length; ki++){
+      var group = combos[ki].map(function(i){ return cands[i]; });
+      var angles = group.map(function(p){ return Math.atan2(p.y-O.y, p.x-O.x); }).sort(function(x,y){ return x-y; });
+      var gaps = [];
+      for (var g=0; g<6; g++){
+        var diff = (g<5) ? (angles[g+1]-angles[g]) : (angles[0]+2*Math.PI-angles[5]);
+        gaps.push(diff*180/Math.PI);
+      }
+      var okAll = gaps.every(function(gap){ return Math.abs(gap-60) < tolA; });
+      if (okAll){
+        return group.slice().sort(function(p,q){ return Math.atan2(p.y-O.y,p.x-O.x) - Math.atan2(q.y-O.y,q.x-O.x); });
+      }
+    }
+  }
+  return null;
+}
+
+var stages = [
+  (function(){
+    var angX = mkGivenAngle(280, 235, 35, -35, 100, 'X');
+    return {
+      tag: '작도 1',
+      title: '각의 이등분선의 작도',
+      desc: '주어진 각 X의 이등분선을 작도하세요.',
+      givenSegments: [],
+      givenAngles: [angX],
+      givenPoints: [],
+      hints: [
+        '각 X의 꼭짓점을 중심으로 원을 그려 두 변과 만나는 두 점을 찾는다.',
+        '그 두 점을 각각 중심으로 같은 반지름의 호를 그려 교점을 찾는다.',
+        '꼭짓점과 그 교점을 잇는 반직선이 각 X의 이등분선이다.'
+      ],
+      check: function(pts){
+        var V = angX.v, tolA = 6, half = 35;
+        for (var i=0;i<lines.length;i++){
+          var ln = lines[i];
+          if (ln.p1===ln.p2) continue;
+          if (Math.min(dist(ln.p1,V), dist(ln.p2,V)) < 12){
+            var other = (dist(ln.p1,V) < 1e-6) ? ln.p2 : ln.p1;
+            if (other.source==='intersect'){
+              var ang = angleAt(V, angX.m, other);
+              if (Math.abs(ang-half) < tolA) return [V, other];
+            }
+          }
+        }
+        return null;
+      }
+    };
+  })(),
+  (function(){
+    var angY = mkGivenAngle(280, 320, 0, -90, 100, 'Y');
+    angY.rightAngle = true;
+    return {
+      tag: '작도 2',
+      title: '직각의 삼등분선의 작도',
+      desc: '주어진 직각 Y를 크기가 같은 세 각으로 나누는 삼등분선을 작도하세요.',
+      givenSegments: [],
+      givenAngles: [angY],
+      givenPoints: [],
+      hints: [
+        '변 위에 임의의 반지름으로 원을 그려 두 변과 만나는 두 점을 찾는다 (한 점은 변 위의 점 P).',
+        'P를 중심으로 같은 반지름의 호를 그려 앞의 원과 만나는 점을 찾는다 — 꼭짓점에서 이 점까지가 60°이다.',
+        '변과 60° 반직선 사이의 각을 다시 이등분하면 30° 반직선을 얻는다.',
+        '이 두 반직선이 직각을 30°씩 세 부분으로 나눈다.'
+      ],
+      check: function(pts){
+        var V = angY.v, tolA = 7;
+        var found30 = null, found60 = null;
+        for (var i=0;i<lines.length;i++){
+          var ln = lines[i];
+          if (ln.p1===ln.p2) continue;
+          if (Math.min(dist(ln.p1,V), dist(ln.p2,V)) < 12){
+            var other = (dist(ln.p1,V) < 1e-6) ? ln.p2 : ln.p1;
+            if (other.source==='intersect'){
+              var ang = angleAt(V, angY.m, other);
+              if (!found30 && Math.abs(ang-30) < tolA) found30 = other;
+              if (!found60 && Math.abs(ang-60) < tolA) found60 = other;
+            }
+          }
+        }
+        if (found30 && found60) return [V, found30, found60];
+        return null;
+      }
+    };
+  })(),
+  (function(){
+    var segL = mkGivenSegment(60, 90, 12, 'l');
+    var ptP = mkGivenPoint(500, 250, 'P');
+    return {
+      tag: '작도 3',
+      title: '평행선의 작도',
+      desc: '직선 l 위에 있지 않은 점 P를 지나고 직선 l에 평행한 직선을 작도하세요.',
+      givenSegments: [segL],
+      givenAngles: [],
+      givenPoints: [ptP],
+      hints: [
+        '직선 l 위의 한 점 A를 정하고, A와 P를 잇는 직선(엇각을 만들 기준선)을 긋는다.',
+        '그 직선이 l과 이루는 각을 컴퍼스로 재어, P에서 같은 크기의 엇각을 옮겨 그린다.',
+        'P에서 그은 그 반직선이 l에 대한 평행선이다.'
+      ],
+      check: function(pts){
+        var lDir = lineDir(segL.p1, segL.p2), tolA = 6;
+        for (var i=0;i<lines.length;i++){
+          var ln = lines[i];
+          if (ln.p1===ln.p2) continue;
+          if (Math.min(dist(ln.p1,ptP), dist(ln.p2,ptP)) < 12){
+            var other = (dist(ln.p1,ptP) < 1e-6) ? ln.p2 : ln.p1;
+            if (other.source==='intersect'){
+              var ang = angleBetweenDirs(lDir, lineDir(ln.p1, ln.p2));
+              if (ang < tolA) return [ptP, other];
+            }
+          }
+        }
+        return null;
+      }
+    };
+  })(),
+  (function(){
+    var segAB = mkGivenSegment(246, 235, 8, 'AB');
+    return {
+      tag: '작도 4',
+      title: '선분의 수직이등분선의 작도',
+      desc: '선분 AB의 수직이등분선을 작도하세요.',
+      givenSegments: [segAB],
+      givenAngles: [],
+      givenPoints: [],
+      hints: [
+        '점 A를 중심으로, AB 길이의 절반보다 큰 반지름의 호를 그린다.',
+        '점 B를 중심으로 같은 반지름의 호를 그려, 앞의 호와 만나는 두 점을 찾는다.',
+        '그 두 교점을 잇는 직선이 선분 AB의 수직이등분선이다.'
+      ],
+      check: function(pts, givenPointObjs, userLines){
+        var mid = pointAt(segAB.p1, segAB.p2, 0.5);
+        var abDir = lineDir(segAB.p1, segAB.p2);
+        for (var i=0;i<userLines.length;i++){
+          var ln = userLines[i];
+          if (ln.p1===ln.p2) continue;
+          if (pointLineDist(mid, ln.p1, ln.p2) < 8){
+            var ang = angleBetweenDirs(abDir, lineDir(ln.p1, ln.p2));
+            if (Math.abs(ang-90) < 6 && ln.p1.source==='intersect' && ln.p2.source==='intersect'){
+              return [ln.p1, ln.p2];
+            }
+          }
+        }
+        return null;
+      }
+    };
+  })(),
+  (function(){
+    var segAB = mkGivenSegment(285, 235, 5, 'AB');
+    return {
+      tag: '작도 5',
+      title: '정삼각형의 작도',
+      desc: '주어진 선분 AB를 한 변으로 하는 정삼각형을 작도하세요.',
+      givenSegments: [segAB],
+      givenAngles: [],
+      givenPoints: [],
+      hints: [
+        'A를 중심으로 반지름이 AB인 호를 그린다.',
+        'B를 중심으로 반지름이 AB인 호를 그려 앞의 호와 만나는 점 C를 찾는다.',
+        'A, B, C를 연결하면 세 변의 길이가 모두 AB와 같은 정삼각형이 된다.'
+      ],
+      check: function(pts){
+        var A = segAB.p1, B = segAB.p2;
+        var La = dist(A,B), tol = 9;
+        for (var i=0;i<pts.length;i++){
+          if (pts[i].source!=='intersect') continue;
+          if (Math.abs(dist(A,pts[i])-La)<tol && Math.abs(dist(B,pts[i])-La)<tol){
+            return [A, B, pts[i]];
+          }
+        }
+        return null;
+      }
+    };
+  })(),
+  (function(){
+    var segAB = mkGivenSegment(285, 235, 5, 'AB');
+    return {
+      tag: '작도 6',
+      title: '정사각형의 작도',
+      desc: '주어진 선분 AB를 한 변으로 하는 정사각형을 작도하세요.',
+      givenSegments: [segAB],
+      givenAngles: [],
+      givenPoints: [],
+      hints: [
+        '점 A와 점 B에서 각각 선분 AB에 대한 수선을 작도한다.',
+        '그 두 수선 위에 컴퍼스로 AB의 길이를 옮겨 점 D, C를 각각 찾는다 (AD = BC = AB).',
+        'A, B, C, D를 순서대로 연결하면 정사각형이 된다.'
+      ],
+      check: function(pts){
+        var A = segAB.p1, B = segAB.p2, side = dist(A,B), tol = 9, diag = side*Math.SQRT2;
+        var dpairs = [[0,1],[0,2],[0,3],[1,2],[1,3],[2,3]];
+        for (var i=0;i<pts.length;i++) for (var j=i+1;j<pts.length;j++){
+          if (pts[i].source!=='intersect' || pts[j].source!=='intersect') continue;
+          var group = [A,B,pts[i],pts[j]];
+          var dd = dpairs.map(function(pr){ return dist(group[pr[0]],group[pr[1]]); }).sort(function(x,y){ return x-y; });
+          var ok = Math.abs(dd[0]-side)<tol && Math.abs(dd[1]-side)<tol && Math.abs(dd[2]-side)<tol && Math.abs(dd[3]-side)<tol &&
+                   Math.abs(dd[4]-diag)<tol*1.5 && Math.abs(dd[5]-diag)<tol*1.5;
+          if (ok){
+            var cx = (group[0].x+group[1].x+group[2].x+group[3].x)/4;
+            var cy = (group[0].y+group[1].y+group[2].y+group[3].y)/4;
+            group.sort(function(p,q){ return Math.atan2(p.y-cy,p.x-cx) - Math.atan2(q.y-cy,q.x-cx); });
+            return group;
+          }
+        }
+        return null;
+      }
+    };
+  })(),
+  (function(){
+    var segAB = mkGivenSegment(285, 235, 4, 'AB');
+    return {
+      tag: '작도 7',
+      title: '정육각형의 작도',
+      desc: '주어진 선분 AB를 한 변으로 하는 정육각형을 작도하세요. (점 A를 중심, 점 B를 첫 꼭짓점으로 하세요.)',
+      givenSegments: [segAB],
+      givenAngles: [],
+      givenPoints: [],
+      hints: [
+        '점 A를 중심으로, 반지름이 AB인 원을 그린다 (점 B는 이 원 위의 첫 번째 꼭짓점이다).',
+        '컴퍼스 폭을 AB로 유지한 채, B에서 시작해 원을 따라 차례로 점을 옮겨 찍는다 (반지름 = 변의 길이이므로 6번 만에 한 바퀴를 돈다).',
+        '원 위에 찍은 점(B 포함) 여섯 개를 순서대로 연결하면 정육각형이 된다.'
+      ],
+      check: function(pts){
+        var A = segAB.p1, B = segAB.p2, radius = dist(A,B), tol = 9, tolA = 8;
+        var candidates = [B];
+        pts.forEach(function(p){
+          if (p.source==='intersect' && Math.abs(dist(A,p)-radius) < tol) candidates.push(p);
+        });
+        if (candidates.length < 6) return null;
+        var idxs = candidates.map(function(_,i){ return i; });
+        var combos = kCombinations(idxs, 6);
+        for (var ki=0; ki<combos.length; ki++){
+          var group = combos[ki].map(function(i){ return candidates[i]; });
+          var angles = group.map(function(p){ return Math.atan2(p.y-A.y, p.x-A.x); }).sort(function(x,y){ return x-y; });
+          var gaps = [];
+          for (var g=0; g<6; g++){
+            var diff = (g<5) ? (angles[g+1]-angles[g]) : (angles[0]+2*Math.PI-angles[5]);
+            gaps.push(diff*180/Math.PI);
+          }
+          if (gaps.every(function(gap){ return Math.abs(gap-60) < tolA; })){
+            return group.slice().sort(function(p,q){ return Math.atan2(p.y-A.y,p.x-A.x) - Math.atan2(q.y-A.y,q.x-A.x); });
+          }
+        }
+        return null;
+      }
+    };
+  })()
+];
+
+var current = 0;
+var points = [];
+var lines = [];
+var circles = [];
+var nextLabelIndex = 0;
+var LABELS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+var mode = null;
+var pending = [];
+var solvedResult = null;
+var actionLog = [];
+var startTime = Date.now();
+var totalAttempts = 0;
+var stageAttempted = false;
+var stageFirstAttemptCorrect = [];
+var studentId = '';
+var studentName = '';
+var lastSubmitPayload = null;
+var SCRIPT_URL = 'https://script.google.com/macros/s/AKfycby6ccIgnxJJAhDAcZaL8nMWDttV0Vjf8Jgs91PKGwdnJ-bAt_ZhjFSMIRKoBZnxaGbpUQ/exec';
+var ACTIVITY_NAME = '작도심화';
+var COMPLETION_CODE = 'JAKDOSIMHWA7';
+
+var svg = document.getElementById('board');
+var startCard = document.getElementById('startCard');
+var studentIdInput = document.getElementById('studentIdInput');
+var studentNameInput = document.getElementById('studentNameInput');
+var startBtn = document.getElementById('startBtn');
+var progressTrack = document.getElementById('progressTrack');
+var stageCard = document.getElementById('stageCard');
+var doneCard = document.getElementById('doneCard');
+var stageTag = document.getElementById('stageTag');
+var stageTitle = document.getElementById('stageTitle');
+var stageDesc = document.getElementById('stageDesc');
+var statusLine = document.getElementById('statusLine');
+var feedback = document.getElementById('feedback');
+var checkBtn = document.getElementById('checkBtn');
+var undoBtn = document.getElementById('undoBtn');
+var cancelBtn = document.getElementById('cancelBtn');
+var resetBtn = document.getElementById('resetBtn');
+var nextBtn = document.getElementById('nextBtn');
+var restartBtn = document.getElementById('restartBtn');
+var submitStatus = document.getElementById('submitStatus');
+var retrySubmitBtn = document.getElementById('retrySubmitBtn');
+var hintList = document.getElementById('hintList');
+var toolBtns = Array.prototype.slice.call(document.querySelectorAll('.tool-btn'));
+
+function buildProgress(){
+  progressTrack.innerHTML = '';
+  for (var i=0;i<stages.length;i++){
+    var seg = document.createElement('div');
+    seg.className = 'progress-seg';
+    if (i<current) seg.className += ' done';
+    else if (i===current) seg.className += ' current';
+    progressTrack.appendChild(seg);
+  }
+}
+
+function givenCurves(stage){
+  var curves = [];
+  stage.givenAngles.forEach(function(a){
+    curves.push({type:'line', p1:a.v, p2:a.m, ray:true});
+    curves.push({type:'line', p1:a.v, p2:a.n, ray:true});
+  });
+  stage.givenSegments.forEach(function(s){
+    curves.push({type:'line', p1:s.p1, p2:s.p2, ray:false});
+  });
+  lines.forEach(function(l){ curves.push({type:'line', p1:l.p1, p2:l.p2, ray:l.ray===true}); });
+  circles.forEach(function(c){ curves.push({type:'circle', center:c.center, r:c.r}); });
+  return curves;
+}
+
+function lineLineIntersect(l1,l2){
+  var x1=l1.p1.x,y1=l1.p1.y,x2=l1.p2.x,y2=l1.p2.y;
+  var x3=l2.p1.x,y3=l2.p1.y,x4=l2.p2.x,y4=l2.p2.y;
+  var denom = (x1-x2)*(y3-y4)-(y1-y2)*(x3-x4);
+  if (Math.abs(denom) < 1e-9) return [];
+  var px = ((x1*y2-y1*x2)*(x3-x4)-(x1-x2)*(x3*y4-y3*x4))/denom;
+  var py = ((x1*y2-y1*x2)*(y3-y4)-(y1-y2)*(x3*y4-y3*x4))/denom;
+  return [{x:px,y:py}];
+}
+function lineCircleIntersect(l, c){
+  var dx=l.p2.x-l.p1.x, dy=l.p2.y-l.p1.y;
+  var fx=l.p1.x-c.center.x, fy=l.p1.y-c.center.y;
+  var a = dx*dx+dy*dy;
+  var b = 2*(fx*dx+fy*dy);
+  var cc = fx*fx+fy*fy-c.r*c.r;
+  var disc = b*b-4*a*cc;
+  if (disc < 0 || a < 1e-9) return [];
+  disc = Math.sqrt(disc);
+  var t1 = (-b-disc)/(2*a), t2 = (-b+disc)/(2*a);
+  var out = [];
+  [t1,t2].forEach(function(t){
+    out.push({x:l.p1.x+t*dx, y:l.p1.y+t*dy});
+  });
+  return out;
+}
+function circleCircleIntersect(c1,c2){
+  var dx = c2.center.x-c1.center.x, dy = c2.center.y-c1.center.y;
+  var d = Math.hypot(dx,dy);
+  if (d < 1e-9 || d > c1.r+c2.r+1e-6 || d < Math.abs(c1.r-c2.r)-1e-6) return [];
+  var a = (c1.r*c1.r - c2.r*c2.r + d*d)/(2*d);
+  var hh = c1.r*c1.r - a*a;
+  if (hh < 0) hh = 0;
+  var h = Math.sqrt(hh);
+  var xm = c1.center.x + a*dx/d, ym = c1.center.y + a*dy/d;
+  var xs1 = xm + h*dy/d, ys1 = ym - h*dx/d;
+  var xs2 = xm - h*dy/d, ys2 = ym + h*dx/d;
+  return [{x:xs1,y:ys1},{x:xs2,y:ys2}];
+}
+function onForwardSide(p1, p2, point){
+  var dx = p2.x-p1.x, dy = p2.y-p1.y;
+  var vx = point.x-p1.x, vy = point.y-p1.y;
+  return (dx*vx + dy*vy) >= -1e-6;
+}
+function allIntersections(curves){
+  var out = [];
+  for (var i=0;i<curves.length;i++){
+    for (var j=i+1;j<curves.length;j++){
+      var a = curves[i], b = curves[j];
+      var res;
+      if (a.type==='line' && b.type==='line') res = lineLineIntersect(a,b);
+      else if (a.type==='line' && b.type==='circle') res = lineCircleIntersect(a,b);
+      else if (a.type==='circle' && b.type==='line') res = lineCircleIntersect(b,a);
+      else res = circleCircleIntersect(a,b);
+      res = res.filter(function(p){
+        if (a.type==='line' && a.ray && !onForwardSide(a.p1,a.p2,p)) return false;
+        if (b.type==='line' && b.ray && !onForwardSide(b.p1,b.p2,p)) return false;
+        return true;
+      });
+      res.forEach(function(p){ out.push(p); });
+    }
+  }
+  return out;
+}
+
+function findNearestPoint(pt, tol){
+  var best = null, bestD = tol;
+  points.forEach(function(p){
+    var d = dist(p, pt);
+    if (d < bestD){ bestD = d; best = p; }
+  });
+  return best;
+}
+
+function svgCoords(evt){
+  var rect = svg.getBoundingClientRect();
+  var vb = svg.viewBox.baseVal;
+  var t = (evt.touches && evt.touches[0]) || (evt.changedTouches && evt.changedTouches[0]);
+  var clientX = t ? t.clientX : evt.clientX;
+  var clientY = t ? t.clientY : evt.clientY;
+  var x = (clientX-rect.left)/rect.width*vb.width + vb.x;
+  var y = (clientY-rect.top)/rect.height*vb.height + vb.y;
+  return {x:x,y:y};
+}
+
+function initStage(){
+  var st = stages[current];
+  points = [];
+  lines = [];
+  circles = [];
+  nextLabelIndex = 0;
+  mode = null;
+  pending = [];
+  solvedResult = null;
+  actionLog = [];
+  stageAttempted = false;
+  undoBtn.disabled = true;
+  st.givenSegments.forEach(function(s){
+    s.p1.given = true; s.p2.given = true;
+    points.push(s.p1); points.push(s.p2);
+  });
+  st.givenAngles.forEach(function(a){
+    a.v.given = true; a.m.given = true; a.n.given = true;
+    points.push(a.v); points.push(a.m); points.push(a.n);
+  });
+  st.givenPoints.forEach(function(p){
+    p.given = true;
+    points.push(p);
+  });
+  stageTag.textContent = st.tag;
+  stageTitle.textContent = st.title;
+  stageDesc.textContent = st.desc;
+  hintList.innerHTML = '';
+  st.hints.forEach(function(h){
+    var li = document.createElement('li');
+    li.textContent = h;
+    hintList.appendChild(li);
+  });
+  feedback.textContent = '';
+  feedback.className = 'feedback';
+  nextBtn.disabled = true;
+  checkBtn.disabled = false;
+  setMode(null);
+  buildProgress();
+  render();
+}
+
+function setMode(m){
+  mode = m;
+  pending = [];
+  toolBtns.forEach(function(b){
+    b.classList.toggle('active', b.dataset.tool===m);
+  });
+  updateStatus();
+}
+function refreshUndo(){ undoBtn.disabled = actionLog.length===0; }
+function updateStatus(){
+  if (!mode){ statusLine.textContent = '도구를 선택하세요.'; return; }
+  if (mode==='point') statusLine.textContent = '캔버스를 클릭해서 자유점을 찍으세요.';
+  if (mode==='line'){
+    statusLine.textContent = pending.length===0 ? '직선이 지날 첫 번째 점을 클릭하세요.' : '직선이 지날 두 번째 점을 클릭하세요.';
+  }
+  if (mode==='ray'){
+    statusLine.textContent = pending.length===0 ? '반직선의 시작점(꼭짓점)을 클릭하세요.' : '반직선이 지나갈 방향의 점을 클릭하세요.';
+  }
+  if (mode==='segment'){
+    statusLine.textContent = pending.length===0 ? '선분의 첫 번째 점을 클릭하세요.' : '선분의 두 번째 점을 클릭하세요.';
+  }
+  if (mode==='compass'){
+    var msgs = ['컴퍼스 폭의 시작점을 클릭하세요.', '컴퍼스 폭의 끝점을 클릭하세요.', '컴퍼스 중심이 될 점을 클릭하세요.'];
+    statusLine.textContent = msgs[pending.length] || '';
+  }
+  if (mode==='intersect') statusLine.textContent = '두 선/호가 만나는 지점 근처를 클릭하면 교점이 찍힙니다.';
+  if (mode==='hidecircle') statusLine.textContent = '숨기거나 다시 보이게 할 원의 테두리를 클릭하세요.';
+  if (mode==='hidepoint') statusLine.textContent = '숨기거나 다시 보이게 할 점을 클릭하세요.';
+}
+
+function projectOntoLine(pt, p1, p2, isRay){
+  var dx=p2.x-p1.x, dy=p2.y-p1.y;
+  var len2 = dx*dx+dy*dy || 1;
+  var t = ((pt.x-p1.x)*dx + (pt.y-p1.y)*dy)/len2;
+  if (isRay && t<0) t=0;
+  return {x:p1.x+t*dx, y:p1.y+t*dy};
+}
+function projectOntoCircle(pt, center, r){
+  var dx=pt.x-center.x, dy=pt.y-center.y;
+  var len=Math.hypot(dx,dy)||1;
+  return {x:center.x+dx/len*r, y:center.y+dy/len*r};
+}
+function snapToCurve(pt, stage, tol){
+  var curves = givenCurves(stage);
+  var best = null, bestD = tol;
+  curves.forEach(function(c){
+    var proj = c.type==='line' ? projectOntoLine(pt, c.p1, c.p2, c.ray) : projectOntoCircle(pt, c.center, c.r);
+    var d = dist(pt, proj);
+    if (d < bestD){ bestD = d; best = proj; }
+  });
+  return best;
+}
+
+function handleTap(evt){
+  if (evt.cancelable) evt.preventDefault();
+  if (!mode) return;
+  var pt = svgCoords(evt);
+
+  if (mode==='point'){
+    var near = findNearestPoint(pt, 20);
+    if (!near){
+      var snapped = snapToCurve(pt, stages[current], 16);
+      var target = snapped || pt;
+      addUserPoint(target.x, target.y, 'free');
+    }
+    refreshUndo();
+    render();
+    return;
+  }
+
+  if (mode==='line'){
+    var near2 = findNearestPoint(pt, 20);
+    if (!near2) return;
+    pending.push(near2);
+    if (pending.length===2){
+      if (pending[0]!==pending[1]){
+        lines.push({p1:pending[0], p2:pending[1]});
+        actionLog.push({type:'line'});
+      }
+      pending = [];
+    }
+    updateStatus();
+    refreshUndo();
+    render();
+    return;
+  }
+
+  if (mode==='ray'){
+    var nearR = findNearestPoint(pt, 20);
+    if (!nearR) return;
+    pending.push(nearR);
+    if (pending.length===2){
+      if (pending[0]!==pending[1]){
+        lines.push({p1:pending[0], p2:pending[1], ray:true});
+        actionLog.push({type:'line'});
+      }
+      pending = [];
+    }
+    updateStatus();
+    refreshUndo();
+    render();
+    return;
+  }
+
+  if (mode==='segment'){
+    var nearS = findNearestPoint(pt, 20);
+    if (!nearS) return;
+    pending.push(nearS);
+    if (pending.length===2){
+      if (pending[0]!==pending[1]){
+        lines.push({p1:pending[0], p2:pending[1], seg:true});
+        actionLog.push({type:'line'});
+      }
+      pending = [];
+    }
+    updateStatus();
+    refreshUndo();
+    render();
+    return;
+  }
+
+  if (mode==='compass'){
+    var near3 = findNearestPoint(pt, 20);
+    if (!near3) return;
+    pending.push(near3);
+    if (pending.length===3){
+      var r = dist(pending[0], pending[1]);
+      circles.push({center:pending[2], r:r, hidden:false});
+      actionLog.push({type:'circle'});
+      pending = [];
+    }
+    updateStatus();
+    refreshUndo();
+    render();
+    return;
+  }
+
+  if (mode==='intersect'){
+    var curves = givenCurves(stages[current]);
+    var cands = allIntersections(curves);
+    var best = null, bestD = 16;
+    cands.forEach(function(c){
+      var d = dist(c, pt);
+      if (d < bestD){ bestD = d; best = c; }
+    });
+    if (best){
+      var already = findNearestPoint(best, 7);
+      if (!already){
+        addUserPoint(best.x, best.y, 'intersect');
+      }
+    }
+    refreshUndo();
+    render();
+    return;
+  }
+
+  if (mode==='hidecircle'){
+    var bestC = null, bestCD = 14;
+    circles.forEach(function(c){
+      var d = Math.abs(dist(pt, c.center) - c.r);
+      if (d < bestCD){ bestCD = d; bestC = c; }
+    });
+    if (bestC){
+      bestC.hidden = !bestC.hidden;
+      actionLog.push({type:'toggleHidden', obj:bestC});
+      undoBtn.disabled = false;
+    }
+    render();
+    return;
+  }
+
+  if (mode==='hidepoint'){
+    var bestP = null, bestPD = 14;
+    points.forEach(function(p){
+      var d = dist(pt, p);
+      if (d < bestPD){ bestPD = d; bestP = p; }
+    });
+    if (bestP){
+      bestP.hidden = !bestP.hidden;
+      actionLog.push({type:'toggleHidden', obj:bestP});
+      undoBtn.disabled = false;
+    }
+    render();
+    return;
+  }
+}
+svg.addEventListener('pointerup', handleTap);
+svg.style.userSelect = 'none';
+
+function addUserPoint(x,y,source){
+  var label = LABELS[nextLabelIndex] || ('P'+nextLabelIndex);
+  nextLabelIndex++;
+  var pt = {x:x, y:y, given:false, label:label, source: source || 'free'};
+  points.push(pt);
+  actionLog.push({type:'point'});
+  return pt;
+}
+
+toolBtns.forEach(function(b){
+  b.addEventListener('click', function(){
+    setMode(mode===b.dataset.tool ? null : b.dataset.tool);
+  });
+});
+cancelBtn.addEventListener('click', function(){
+  pending = [];
+  updateStatus();
+});
+undoBtn.addEventListener('click', function(){
+  if (actionLog.length===0) return;
+  var last = actionLog.pop();
+  if (last.type==='point'){
+    points.pop();
+    nextLabelIndex--;
+  } else if (last.type==='line'){
+    lines.pop();
+  } else if (last.type==='circle'){
+    circles.pop();
+  } else if (last.type==='toggleHidden'){
+    last.obj.hidden = !last.obj.hidden;
+  }
+  pending = [];
+  undoBtn.disabled = actionLog.length===0;
+  updateStatus();
+  render();
+});
+resetBtn.addEventListener('click', function(){
+  points = points.filter(function(p){ return p.given; });
+  lines = [];
+  circles = [];
+  nextLabelIndex = 0;
+  pending = [];
+  solvedResult = null;
+  actionLog = [];
+  undoBtn.disabled = true;
+  feedback.textContent = '';
+  feedback.className = 'feedback';
+  nextBtn.disabled = true;
+  checkBtn.disabled = false;
+  render();
+});
+checkBtn.addEventListener('click', function(){
+  var userPts = points.filter(function(p){ return !p.given; });
+  var st = stages[current];
+  var result = st.check(userPts, st.givenPoints, lines);
+  totalAttempts++;
+  if (!stageAttempted){
+    stageAttempted = true;
+    stageFirstAttemptCorrect[current] = !!result;
+  }
+  if (result){
+    solvedResult = result;
+    feedback.textContent = '정확해요! 조건에 맞게 작도했습니다.';
+    feedback.className = 'feedback ok';
+    nextBtn.disabled = false;
+    checkBtn.disabled = true;
+  } else {
+    feedback.textContent = '아직 조건에 맞지 않아요. 계속 작도해 보세요.';
+    feedback.className = 'feedback bad';
+  }
+  render();
+});
+function formatElapsed(ms){
+  var totalSec = Math.round(ms/1000);
+  var min = Math.floor(totalSec/60), sec = totalSec%60;
+  return min > 0 ? (min + '분 ' + sec + '초') : (sec + '초');
+}
+function submitResult(){
+  var elapsedStr = formatElapsed(Date.now()-startTime);
+  var allFirstTry = stageFirstAttemptCorrect.length===stages.length && stageFirstAttemptCorrect.every(function(v){return v===true;});
+  var retries = Math.max(0, totalAttempts - stages.length);
+  var payload = {
+    activity: ACTIVITY_NAME,
+    studentId: studentId,
+    name: studentName,
+    code: COMPLETION_CODE,
+    elapsed: elapsedStr,
+    attempts: totalAttempts,
+    firstTry: allFirstTry ? '예' : '아니오',
+    retries: retries
+  };
+  lastSubmitPayload = payload;
+  doSubmit(payload);
+}
+function doSubmit(payload){
+  submitStatus.textContent = '결과를 제출하는 중...';
+  submitStatus.className = 'feedback';
+  retrySubmitBtn.style.display = 'none';
+  fetch(SCRIPT_URL, { method: 'POST', mode: 'no-cors', body: JSON.stringify(payload) })
+    .then(function(){
+      submitStatus.textContent = '결과가 제출되었습니다!';
+      submitStatus.className = 'feedback ok';
+    })
+    .catch(function(){
+      submitStatus.textContent = '제출에 실패했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.';
+      submitStatus.className = 'feedback bad';
+      retrySubmitBtn.style.display = 'block';
+    });
+}
+retrySubmitBtn.addEventListener('click', function(){
+  if (lastSubmitPayload) doSubmit(lastSubmitPayload);
+});
+nextBtn.addEventListener('click', function(){
+  current++;
+  if (current >= stages.length){
+    stageCard.style.display = 'none';
+    doneCard.style.display = 'block';
+    submitResult();
+  } else {
+    initStage();
+  }
+});
+startBtn.addEventListener('click', function(){
+  studentId = studentIdInput.value.trim();
+  studentName = studentNameInput.value.trim();
+  if (!studentId || !studentName){
+    alert('학번과 이름을 입력해 주세요.');
+    return;
+  }
+  startCard.style.display = 'none';
+  progressTrack.style.display = 'flex';
+  stageCard.style.display = 'block';
+  startTime = Date.now();
+  initStage();
+});
+restartBtn.addEventListener('click', function(){
+  current = 0;
+  startTime = Date.now();
+  totalAttempts = 0;
+  stageFirstAttemptCorrect = [];
+  stageCard.style.display = 'block';
+  doneCard.style.display = 'none';
+  initStage();
+});
+
+function extend(p1,p2){
+  var dx = p2.x-p1.x, dy = p2.y-p1.y;
+  var len = Math.hypot(dx,dy) || 1;
+  var ux = dx/len, uy = dy/len;
+  var mx = (p1.x+p2.x)/2, my = (p1.y+p2.y)/2;
+  return {
+    x1: mx-ux*1500, y1: my-uy*1500,
+    x2: mx+ux*1500, y2: my+uy*1500
+  };
+}
+function extendForward(p1,p2){
+  var dx = p2.x-p1.x, dy = p2.y-p1.y;
+  var len = Math.hypot(dx,dy) || 1;
+  var ux = dx/len, uy = dy/len;
+  return { x2: p1.x+ux*1600, y2: p1.y+uy*1600 };
+}
+
+function normalizeDelta(d){
+  while (d > Math.PI) d -= 2*Math.PI;
+  while (d < -Math.PI) d += 2*Math.PI;
+  return d;
+}
+function arcPathD(v, ang1, ang2, r, steps){
+  steps = steps || 24;
+  var delta = normalizeDelta(ang2-ang1);
+  var pts = [];
+  for (var i=0;i<=steps;i++){
+    var t = i/steps;
+    var a = ang1 + delta*t;
+    pts.push((v.x+r*Math.cos(a)).toFixed(2)+','+(v.y+r*Math.sin(a)).toFixed(2));
+  }
+  return 'M'+pts.join(' L ');
+}
+function svgEl(name, attrs){
+  var el = document.createElementNS('http://www.w3.org/2000/svg', name);
+  Object.keys(attrs).forEach(function(k){ el.setAttribute(k, attrs[k]); });
+  return el;
+}
+
+function render(){
+  svg.innerHTML = '';
+  var st = stages[current];
+
+  var clip = svgEl('clipPath', {id:'boardClip'});
+  clip.appendChild(svgEl('rect', {x:0,y:0,width:700,height:470}));
+  svg.appendChild(clip);
+  var g = svgEl('g', {'clip-path':'url(#boardClip)'});
+  svg.appendChild(g);
+
+  st.givenSegments.forEach(function(s){
+    g.appendChild(svgEl('line', {x1:s.p1.x,y1:s.p1.y,x2:s.p2.x,y2:s.p2.y, stroke:'var(--text-secondary)', 'stroke-width':3}));
+    if (s.label.length === 2){
+      g.appendChild(svgEl('text', {x:s.p1.x, y:s.p1.y-10, 'font-size':14, 'text-anchor':'middle', fill:'var(--text-secondary)'})).textContent = s.label[0];
+      g.appendChild(svgEl('text', {x:s.p2.x, y:s.p2.y-10, 'font-size':14, 'text-anchor':'middle', fill:'var(--text-secondary)'})).textContent = s.label[1];
+    } else {
+      g.appendChild(svgEl('text', {x:s.labelPos.x, y:s.labelPos.y, 'font-size':14, 'text-anchor':'middle', fill:'var(--text-secondary)'})).textContent = s.label;
+    }
+  });
+  st.givenAngles.forEach(function(a){
+    g.appendChild(svgEl('line', {x1:a.v.x,y1:a.v.y,x2:a.m.x,y2:a.m.y, stroke:'var(--text-secondary)', 'stroke-width':3}));
+    g.appendChild(svgEl('line', {x1:a.v.x,y1:a.v.y,x2:a.n.x,y2:a.n.y, stroke:'var(--text-secondary)', 'stroke-width':3}));
+    var ang1 = Math.atan2(a.m.y-a.v.y, a.m.x-a.v.x);
+    var ang2 = Math.atan2(a.n.y-a.v.y, a.n.x-a.v.x);
+    if (a.rightAngle){
+      var mk = 16;
+      var d1 = {x:Math.cos(ang1), y:Math.sin(ang1)};
+      var d2 = {x:Math.cos(ang2), y:Math.sin(ang2)};
+      var p1 = {x:a.v.x+d1.x*mk, y:a.v.y+d1.y*mk};
+      var corner = {x:a.v.x+d1.x*mk+d2.x*mk, y:a.v.y+d1.y*mk+d2.y*mk};
+      var p2 = {x:a.v.x+d2.x*mk, y:a.v.y+d2.y*mk};
+      g.appendChild(svgEl('path', {d:'M '+p1.x+','+p1.y+' L '+corner.x+','+corner.y+' L '+p2.x+','+p2.y, fill:'none', stroke:'var(--accent)', 'stroke-width':1.8}));
+    } else {
+      g.appendChild(svgEl('path', {d:arcPathD(a.v, ang1, ang2, 22), fill:'none', stroke:'var(--accent)', 'stroke-width':1.6}));
+    }
+    var bisect = ang1 + normalizeDelta(ang2-ang1)/2;
+    var labelR = 36;
+    var lx = a.v.x + labelR*Math.cos(bisect);
+    var ly = a.v.y + labelR*Math.sin(bisect);
+    g.appendChild(svgEl('text', {x:lx, y:ly, 'font-size':14, 'text-anchor':'middle', 'dominant-baseline':'middle', fill:'var(--accent)'})).textContent = a.label;
+  });
+  st.givenPoints.forEach(function(p){
+    if (p.hidden) return;
+    g.appendChild(svgEl('circle', {cx:p.x, cy:p.y, r:5, fill:'var(--text-secondary)'}));
+    g.appendChild(svgEl('text', {x:p.x+10, y:p.y-8, 'font-size':14, 'font-weight':'700', 'text-anchor':'middle', fill:'var(--text-secondary)'})).textContent = p.label;
+  });
+
+  lines.forEach(function(l){
+    if (l.seg){
+      g.appendChild(svgEl('line', {x1:l.p1.x,y1:l.p1.y,x2:l.p2.x,y2:l.p2.y, stroke:'var(--text)', 'stroke-width':2.2}));
+    } else if (l.ray){
+      var ef = extendForward(l.p1,l.p2);
+      g.appendChild(svgEl('line', {x1:l.p1.x,y1:l.p1.y,x2:ef.x2,y2:ef.y2, stroke:'var(--text)', 'stroke-width':1.6}));
+    } else {
+      var e = extend(l.p1,l.p2);
+      g.appendChild(svgEl('line', {x1:e.x1,y1:e.y1,x2:e.x2,y2:e.y2, stroke:'var(--text)', 'stroke-width':1.6}));
+    }
+  });
+  circles.forEach(function(c, idx){
+    if (c.hidden) return;
+    var isLatest = idx === circles.length - 1;
+    g.appendChild(svgEl('circle', {
+      cx:c.center.x, cy:c.center.y, r:c.r, fill:'none',
+      stroke: isLatest ? 'var(--accent)' : 'var(--text-secondary)',
+      'stroke-width': isLatest ? 2 : 1.3,
+      'stroke-dasharray':'5,4'
+    }));
+  });
+
+  if (solvedResult){
+    for (var i=0;i<solvedResult.length;i++){
+      var p1 = solvedResult[i], p2 = solvedResult[(i+1)%solvedResult.length];
+      if (solvedResult.length < 2) break;
+      g.appendChild(svgEl('line', {x1:p1.x,y1:p1.y,x2:p2.x,y2:p2.y, stroke:'var(--success)', 'stroke-width':3}));
+      if (solvedResult.length === 2) break;
+    }
+  }
+
+  points.forEach(function(p){
+    if (p.hidden) return;
+    if (p.given){
+      var isSolvedGiven = solvedResult && solvedResult.indexOf(p) !== -1;
+      g.appendChild(svgEl('circle', {cx:p.x, cy:p.y, r:4, fill: isSolvedGiven ? 'var(--success)' : 'var(--text-secondary)'}));
+    } else {
+      var isSolved = solvedResult && solvedResult.indexOf(p) !== -1;
+      g.appendChild(svgEl('circle', {cx:p.x, cy:p.y, r:5.5, fill: isSolved ? 'var(--success)' : 'var(--accent)', stroke:'var(--card)', 'stroke-width':1.5}));
+      var t = svgEl('text', {x:p.x+9, y:p.y-8, 'font-size':15, 'font-weight':'700', fill: isSolved ? 'var(--success)' : 'var(--accent)'});
+      t.textContent = p.label;
+      g.appendChild(t);
+    }
+  });
+
+  pending.forEach(function(p){
+    g.appendChild(svgEl('circle', {cx:p.x, cy:p.y, r:8, fill:'none', stroke:'var(--accent)', 'stroke-width':2}));
+  });
+}
+
+(function(){
+  try {
+    var params = new URLSearchParams(window.location.search);
+    var s = parseInt(params.get('stage'), 10);
+    if (!isNaN(s) && s>=1 && s<=stages.length){
+      current = s-1;
+      studentId = studentId || 'TEST';
+      studentName = studentName || 'TEST';
+      startCard.style.display = 'none';
+      progressTrack.style.display = 'flex';
+      stageCard.style.display = 'block';
+      startTime = Date.now();
+      initStage();
+    }
+  } catch(e) {}
+})();
+</script>
+<a href="../index.html" id="home-btn" aria-label="수학 활동실로 돌아가기" style="position:fixed;left:12px;bottom:12px;z-index:99999;background:#24303a;color:#fff;font:600 13px 'Noto Sans KR',sans-serif;padding:7px 12px;border-radius:999px;text-decoration:none;opacity:.85;box-shadow:0 2px 8px rgba(0,0,0,.2)">⌂ 활동실</a>
+</body>
+</html>

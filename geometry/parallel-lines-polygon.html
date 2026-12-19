@@ -1,0 +1,275 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>평행선 긋기 다각형</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Gowun+Dodum&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* 레이아웃: 다각형 고르기 → 큰 작도판 + 오른쪽 계산 칸 → 기록표 → 활동지 */
+:root{
+  --bg:#f6f5f1; --paper:#ffffff; --grid:#e6e4dc; --ink:#23221f; --muted:#67645b; --line:#d6d2c6;
+  --ref:#f2a6a6; --refInk:#d23a3a;
+  --g1:#2f7fd8; --g2:#e0841a; --g3:#2a9d6f; --g4:#a93bc0; --g5:#d43c6a;
+  --display:"Do Hyeon","Gowun Dodum",system-ui,sans-serif;
+  --body:"Gowun Dodum",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#171613; --paper:#201f1b; --grid:#2c2a25; --ink:#eeebe3; --muted:#a8a396; --line:#3a3730;
+  --ref:#7a3a3a; --refInk:#ff7a72;
+  --g1:#62a8ff; --g2:#ffa64a; --g3:#4fd09b; --g4:#d47ae8; --g5:#ff6f97; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#171613; --paper:#201f1b; --grid:#2c2a25; --ink:#eeebe3; --muted:#a8a396; --line:#3a3730;
+  --ref:#7a3a3a; --refInk:#ff7a72;
+  --g1:#62a8ff; --g2:#ffa64a; --g3:#4fd09b; --g4:#d47ae8; --g5:#ff6f97; color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6}
+.wrap{max-width:1100px;margin:0 auto;padding-block:24px 48px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  display:flex;flex-direction:column;gap:20px}
+h1{font-family:var(--display);font-weight:400;font-size:clamp(28px,5vw,40px);margin:0;line-height:1.2;text-wrap:balance}
+.lede{margin:4px 0 0;color:var(--muted);max-width:66ch}
+.picker,.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.picker span{font-family:var(--display);font-size:18px;margin-right:4px}
+button,.tog{font-family:var(--body);font-size:16px;border-radius:8px;border:1.5px solid var(--ink);
+  background:var(--paper);color:var(--ink);padding:8px 16px;cursor:pointer}
+button.primary{background:var(--ink);color:var(--paper)}
+.picker button[aria-pressed="true"]{background:var(--refInk);border-color:var(--refInk);color:#fff}
+.picker .done{font-size:12px;margin-left:4px}
+button:focus-visible,.tog:focus-within{outline:3px solid var(--g1);outline-offset:2px}
+button:disabled{opacity:.4;cursor:default}
+.tog{display:flex;gap:6px;align-items:center;border-style:dashed}
+.tog select{font:inherit;background:var(--paper);color:var(--ink);border:none}
+.main{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:16px}
+@media (max-width:820px){.main{grid-template-columns:1fr}}
+.board{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:12px;min-width:0;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:24px 24px;display:flex;flex-direction:column;gap:6px}
+.board h2,.calc h2{font-family:var(--display);font-weight:400;font-size:20px;margin:0}
+.hint{font-size:13px;color:var(--muted);margin:0}
+svg{width:100%;height:auto;display:block;touch-action:none}
+.calc{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.groups{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.groups li{display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:start;padding:8px 10px;border-radius:8px;background:color-mix(in srgb,var(--c) 10%,transparent)}
+.groups .num{width:28px;height:28px;border-radius:50%;background:var(--c);color:var(--paper);font-family:var(--display);font-size:17px;display:grid;place-items:center}
+.groups .eq{font-family:var(--mono);font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+.groups .eq b{font-family:var(--body);font-weight:400;color:var(--muted)}
+.groups li.empty{background:transparent;border:1.5px dashed var(--line);color:var(--muted);display:block;font-size:14px}
+.sum{font-family:var(--display);font-size:24px;line-height:1.3}
+.sum b{color:var(--g1);font-family:var(--mono);font-weight:500}
+.check{font-size:14px;color:var(--muted);font-family:var(--mono)}
+.tablebox{overflow-x:auto;background:var(--paper);border:1px solid var(--line);border-radius:10px}
+.tablebox h2{font-family:var(--display);font-weight:400;font-size:20px;margin:12px 16px 4px}
+table{border-collapse:collapse;width:100%;min-width:520px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 12px;text-align:center;border-bottom:1px solid var(--line)}
+th{font-weight:400;color:var(--muted);font-size:14px}
+td{font-family:var(--mono)} td.empty{color:var(--muted)}
+tr.cur td{background:color-mix(in srgb,var(--ref) 30%,transparent)}
+.sheet{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media (max-width:760px){.sheet{grid-template-columns:1fr}}
+.task{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.task h3{font-family:var(--display);font-weight:400;font-size:19px;margin:0 0 4px}
+.task p{margin:0;max-width:60ch}
+.task .blank{display:inline-block;min-width:4em;border-bottom:1.5px solid var(--ink);margin:0 4px}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>평행선 긋기로 내각의 합 구하기</h1>
+    <p class="lede">기준 변을 하나 고르고, 나머지 꼭짓점마다 기준 변과 평행한 직선을 긋습니다. 평행선 사이에서 <b>동측내각의 합은 180°</b>이므로, 평행선을 하나 그을 때마다 180°가 하나씩 생깁니다.</p>
+  </header>
+
+  <div class="picker" id="picker"><span>다각형</span></div>
+
+  <div class="controls">
+    <button id="reset" type="button">처음으로</button>
+    <button id="next" class="primary" type="button">평행선 긋기 ▶</button>
+    <button id="all" type="button">모두 긋기</button>
+    <label class="tog">각도 <select id="mode"><option value="num" selected>보이기</option><option value="hide">숨기기</option></select></label>
+  </div>
+
+  <div class="main">
+    <section class="board">
+      <h2 id="boardTitle">작도판</h2>
+      <p class="hint">시작 전에 변을 눌러 기준 변을 바꿀 수 있습니다. 꼭짓점을 끌어 모양도 바꿀 수 있습니다. 같은 화살표 표시가 있는 직선끼리 평행합니다.</p>
+      <svg id="svg" viewBox="0 0 600 520" aria-label="다각형과 평행선"></svg>
+    </section>
+    <section class="calc">
+      <h2>동측내각 모으기</h2>
+      <ul class="groups" id="groups"></ul>
+      <div class="sum" id="sum"></div>
+      <div class="check" id="check"></div>
+    </section>
+  </div>
+
+  <div class="tablebox">
+    <h2>결과 기록표</h2>
+    <table>
+      <thead><tr><th>다각형</th><th>꼭짓점 수</th><th>그은 평행선 수</th><th>180°의 개수</th><th>내각의 합</th></tr></thead>
+      <tbody id="record"></tbody>
+    </table>
+  </div>
+
+  <section class="sheet" aria-label="활동지">
+    <div class="task"><h3>활동 1. 삼각형</h3><p>기준 변과 평행한 직선을 꼭짓점 하나에 긋습니다. 이때 ∠a+∠b와 ∠c는 평행선 사이의 동측내각입니다. 그래서 삼각형 내각의 합은 <span class="blank"></span>°입니다.</p></div>
+    <div class="task"><h3>활동 2. 평행선 수 세기</h3><p>사각형, 오각형, 육각형, 칠각형에서 기준 변 말고 남은 꼭짓점은 몇 개인가요? 평행선은 몇 개 그었나요? n각형이면 평행선은 <span class="blank"></span>개입니다.</p></div>
+    <div class="task"><h3>활동 3. 조각 살펴보기</h3><p>색칠된 조각이 꼭짓점의 내각보다 조금 크거나 작을 때가 있습니다. 넘치거나 모자란 부분은 어떤 평행선 사이의 엇각인가요? 그 두 부분이 서로 같아서 없어진다는 것을 확인해 보세요.</p></div>
+    <div class="task"><h3>활동 4. 기준 변 바꾸기</h3><p>기준 변을 다른 변으로 바꿔도 평행선 수와 내각의 합이 같은가요? n각형 내각의 합을 식으로 써 보세요. 180° × <span class="blank"></span></p></div>
+  </section>
+</div>
+
+<script>
+(function(){
+const NS="http://www.w3.org/2000/svg";
+const svg=document.getElementById("svg");
+const NAMES={3:"삼각형",4:"사각형",5:"오각형",6:"육각형",7:"칠각형"};
+const LET="ABCDEFG";
+const JIT=[[0,0],[0,0],[.06,5],[-.08,-6],[.07,4],[-.05,-5],[.06,6]];
+function makePoly(n){
+  const R=n===3?200:185, cx=300, cy=n===3?250:265, pts=[];
+  for(let i=0;i<n;i++){const j=JIT[i];const a=(-90-180/n+i*360/n+j[1])*Math.PI/180, r=R*(1+j[0]);
+    pts.push([Math.round(cx+r*Math.cos(a)),Math.round(cy+r*Math.sin(a))]);}
+  return pts;
+}
+let N=3, P=makePoly(3), ref=0, step=0;
+const records={};
+const modeOf=()=>document.getElementById("mode").value;
+const col=k=>`var(--g${(k-1)%5+1})`;
+function el(tag,a,parent){const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);if(parent)parent.appendChild(e);return e;}
+const rad=d=>d*Math.PI/180, deg=r=>r*180/Math.PI;
+function norm(d){while(d>180)d-=360;while(d<=-180)d+=360;return d;}
+function fmt(x){return (Math.round(x*10)/10).toFixed(1).replace(/\.0$/,"")+"°";}
+function arcPath(cx,cy,r,a0,d){const a1=a0+d;const x0=cx+r*Math.cos(rad(a0)),y0=cy+r*Math.sin(rad(a0)),x1=cx+r*Math.cos(rad(a1)),y1=cy+r*Math.sin(rad(a1));
+  return `M${x0} ${y0} A${r} ${r} 0 ${Math.abs(d)>180?1:0} ${d>0?1:0} ${x1} ${y1}`;}
+function sector(cx,cy,r,a0,d){return arcPath(cx,cy,r,a0,d)+` L${cx} ${cy} Z`;}
+const V=k=>P[(ref+k)%N], VL=k=>LET[(ref+k)%N];
+
+function geom(){
+  const h=[];for(let i=0;i<N;i++){const a=P[i],b=P[(i+1)%N];h.push(deg(Math.atan2(b[1]-a[1],b[0]-a[0])));}
+  let tot=0;for(let k=1;k<=N;k++)tot+=norm(h[k%N]-h[k-1]);
+  const s=tot<0?-1:1;
+  const inner=[];for(let v=0;v<N;v++)inner.push(180-s*norm(h[v]-h[(v+N-1)%N]));
+  const A=V(0),B=V(1); const phiR=deg(Math.atan2(B[1]-A[1],B[0]-A[0]));
+  // 묶음 k: 변 V_k V_{k+1} 위의 동측내각 (기준 방향 직선 사이)
+  const groups=[];
+  for(let k=1;k<=N-2;k++){
+    const U=V(k),W=V(k+1); const th=deg(Math.atan2(W[1]-U[1],W[0]-U[0]));
+    const inside=th+90*s;
+    const rho=Math.cos(rad(phiR-inside))>0?phiR:phiR+180;
+    const dU=norm(th-rho), dW=norm(th+180-rho);
+    groups.push({k,U,W,uL:VL(k),wL:VL(k+1),rho,dU,dW,th});
+  }
+  return {s,inner,phiR,groups};
+}
+
+function longLine(p,ang,len,attrs){return el("line",Object.assign({x1:p[0]-len*Math.cos(rad(ang)),y1:p[1]-len*Math.sin(rad(ang)),x2:p[0]+len*Math.cos(rad(ang)),y2:p[1]+len*Math.sin(rad(ang))},attrs),svg);}
+function chevron(p,ang,off,color){ // 평행 표시 화살표
+  const x=p[0]+off*Math.cos(rad(ang)), y=p[1]+off*Math.sin(rad(ang));
+  const g=el("g",{transform:`translate(${x} ${y}) rotate(${ang})`},svg);
+  el("path",{d:"M-7 -7 L3 0 L-7 7",fill:"none",stroke:color,"stroke-width":2.5,"stroke-linecap":"round","stroke-linejoin":"round"},g);
+}
+
+function draw(){
+  svg.innerHTML="";
+  const {s,inner,phiR,groups}=geom(); const show=modeOf()!=="hide";
+  // 기준선(형광펜 느낌)
+  longLine(V(0),phiR,700,{stroke:"var(--ref)","stroke-width":16,"stroke-linecap":"round",opacity:.6});
+  chevron(V(0),phiR,-60,"var(--refInk)");
+  const mid=[(V(0)[0]+V(1)[0])/2,(V(0)[1]+V(1)[1])/2];
+  const outN=phiR-90*s;
+  el("text",{x:mid[0]+30*Math.cos(rad(outN)),y:mid[1]+30*Math.sin(rad(outN))+6,"text-anchor":"middle","font-family":"Do Hyeon, sans-serif","font-size":20,fill:"var(--refInk)"},svg).textContent="기준";
+  // 평행선
+  for(let k=1;k<=step;k++){const W=groups[k-1].W;
+    longLine(W,phiR,700,{stroke:col(k),"stroke-width":12,"stroke-linecap":"round",opacity:.18});
+    longLine(W,phiR,700,{stroke:col(k),"stroke-width":2,"stroke-dasharray":"7 6"});
+    chevron(W,phiR,-70,col(k));
+  }
+  // 다각형
+  el("polygon",{points:P.map(p=>p.join(",")).join(" "),fill:"color-mix(in srgb, var(--ink) 4%, transparent)",stroke:"var(--ink)","stroke-width":3,"stroke-linejoin":"round"},svg);
+  // 변 클릭(기준 고르기)
+  for(let i=0;i<N;i++){const a=P[i],b=P[(i+1)%N];
+    const hit=el("line",{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:"transparent","stroke-width":22,style:step===0?"cursor:pointer":""},svg);
+    hit.addEventListener("click",()=>{if(step!==0)return;ref=i;render();});}
+  // 내각(얇은 회색 호)
+  P.forEach((p,i)=>{const hOut=deg(Math.atan2(P[(i+1)%N][1]-p[1],P[(i+1)%N][0]-p[0]));
+    el("path",{d:arcPath(p[0],p[1],18,hOut,s*inner[i]),fill:"none",stroke:"var(--muted)","stroke-width":1.5},svg);});
+  // 동측내각 묶음
+  for(let k=1;k<=step;k++){const g=groups[k-1];const c=col(k);
+    const rU=34+((k-1)%2)*10, rW=40+((k-1)%2)*10;
+    el("path",{d:sector(g.U[0],g.U[1],rU,g.rho,g.dU),fill:c,opacity:.28},svg);
+    el("path",{d:arcPath(g.U[0],g.U[1],rU,g.rho,g.dU),fill:"none",stroke:c,"stroke-width":3},svg);
+    el("path",{d:sector(g.W[0],g.W[1],rW,g.rho,g.dW),fill:c,opacity:.28},svg);
+    el("path",{d:arcPath(g.W[0],g.W[1],rW,g.rho,g.dW),fill:"none",stroke:c,"stroke-width":3},svg);
+    if(show){
+      [[g.U,g.rho+g.dU/2,rU,g.dU],[g.W,g.rho+g.dW/2,rW,g.dW]].forEach(([p,a,r,d])=>{
+        el("text",{x:p[0]+(r+20)*Math.cos(rad(a)),y:p[1]+(r+20)*Math.sin(rad(a))+5,"text-anchor":"middle","font-family":"IBM Plex Mono, monospace","font-size":13,fill:c},svg).textContent=fmt(Math.abs(d));});
+    }
+    // 번호: 변 바깥쪽
+    const m=[(g.U[0]+g.W[0])/2,(g.U[1]+g.W[1])/2], o=g.th-90*s;
+    const bx=m[0]+30*Math.cos(rad(o)), by=m[1]+30*Math.sin(rad(o));
+    el("circle",{cx:bx,cy:by,r:14,fill:"var(--paper)",stroke:c,"stroke-width":2.5},svg);
+    el("text",{x:bx,y:by+6,"text-anchor":"middle","font-family":"Do Hyeon, sans-serif","font-size":18,fill:c},svg).textContent=k;
+  }
+  // 꼭짓점
+  P.forEach((p,i)=>{
+    const cc=el("circle",{cx:p[0],cy:p[1],r:8,fill:"var(--ink)",style:"cursor:grab"},svg);
+    cc.dataset.i=i;cc.addEventListener("pointerdown",startDrag);
+    const pr=P[(i+N-1)%N],nx=P[(i+1)%N];
+    const u1=Math.hypot(pr[0]-p[0],pr[1]-p[1])||1,u2=Math.hypot(nx[0]-p[0],nx[1]-p[1])||1;
+    const bx=(pr[0]-p[0])/u1+(nx[0]-p[0])/u2, by=(pr[1]-p[1])/u1+(nx[1]-p[1])/u2;
+    const L=Math.hypot(bx,by)||1, dir=inner[i]>180?-1:1;
+    el("text",{x:p[0]-dir*bx/L*26,y:p[1]-dir*by/L*26+8,"text-anchor":"middle","font-family":"Do Hyeon, sans-serif","font-size":22,fill:"var(--ink)"},svg).textContent=LET[i];
+  });
+}
+
+function calc(){
+  const {inner,groups}=geom(); const show=modeOf()!=="hide";
+  const ul=document.getElementById("groups");ul.innerHTML="";
+  if(step===0){const li=document.createElement("li");li.className="empty";
+    li.textContent=`기준 변은 ${VL(0)}${VL(1)}입니다. '평행선 긋기'를 누르면 꼭짓점 ${VL(2)}에 첫 평행선이 그어집니다.`;ul.appendChild(li);}
+  for(let k=1;k<=step;k++){const g=groups[k-1];
+    const li=document.createElement("li");li.style.setProperty("--c",col(k));
+    const a=Math.abs(g.dU),b=Math.abs(g.dW);
+    li.innerHTML=`<div class="num">${k}</div><div class="eq"><b>변 ${g.uL}${g.wL} 위의 동측내각 (꼭짓점 ${g.uL}, ${g.wL})</b><br>${show?`${fmt(a)} + ${fmt(b)} = 180°`:"? + ? = 180°"}</div>`;
+    ul.appendChild(li);}
+  if(step>0&&step<N-2){const li=document.createElement("li");li.className="empty";li.textContent=`다음 평행선은 꼭짓점 ${VL(step+2)}에 긋습니다.`;ul.appendChild(li);}
+  const sum=inner.reduce((a,b)=>a+b,0);
+  document.getElementById("sum").innerHTML=step===0?"180° × 0":`180° × ${step} = <b>${step*180}°</b>`;
+  document.getElementById("check").textContent=step===N-2?`평행선을 다 그었습니다. 각도기로 잰 내각의 합: ${show?fmt(sum):"?"}`:`평행선 ${N-2}개 중 ${step}개를 그었습니다.`;
+}
+function drawRecord(){
+  const tb=document.getElementById("record");tb.innerHTML="";
+  for(let n=3;n<=7;n++){const r=records[n];const tr=document.createElement("tr");if(n===N)tr.className="cur";
+    tr.innerHTML=r?`<td>${NAMES[n]}</td><td>${n}</td><td>${n-2}개</td><td>${n-2}개</td><td>${(n-2)*180}°</td>`
+      :`<td>${NAMES[n]}</td><td>${n}</td><td class="empty">?</td><td class="empty">?</td><td class="empty">?</td>`;
+    tb.appendChild(tr);}
+}
+function drawPicker(){
+  const pk=document.getElementById("picker");pk.querySelectorAll("button").forEach(b=>b.remove());
+  for(let n=3;n<=7;n++){const b=document.createElement("button");b.type="button";b.setAttribute("aria-pressed",n===N?"true":"false");
+    b.innerHTML=NAMES[n]+(records[n]?'<span class="done">✓</span>':"");
+    b.onclick=()=>{N=n;P=makePoly(n);ref=0;step=0;render();};pk.appendChild(b);}
+}
+function render(){
+  if(step===N-2)records[N]=true;
+  draw();calc();drawRecord();drawPicker();
+  document.getElementById("boardTitle").textContent=`${NAMES[N]} 작도판`;
+  document.getElementById("next").disabled=step>=N-2;
+  document.getElementById("all").disabled=step>=N-2;
+}
+document.getElementById("next").onclick=()=>{if(step<N-2){step++;render();}};
+document.getElementById("all").onclick=()=>{step=N-2;render();};
+document.getElementById("reset").onclick=()=>{step=0;ref=0;P=makePoly(N);render();};
+document.getElementById("mode").onchange=render;
+
+let drag=null;
+function svgPt(e){const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;return pt.matrixTransform(svg.getScreenCTM().inverse());}
+function startDrag(e){drag=+e.target.dataset.i;svg.setPointerCapture(e.pointerId);e.preventDefault();}
+svg.addEventListener("pointermove",e=>{if(drag===null)return;const p=svgPt(e);P[drag]=[Math.max(20,Math.min(580,p.x)),Math.max(20,Math.min(500,p.y))];
+  draw();calc();});
+svg.addEventListener("pointerup",()=>{drag=null;});
+svg.addEventListener("pointercancel",()=>{drag=null;});
+render();
+})();
+</script>
+
+<a href="../index.html" id="home-btn" aria-label="수학 활동실로 돌아가기" style="position:fixed;left:12px;bottom:12px;z-index:99999;background:#24303a;color:#fff;font:600 13px 'Noto Sans KR',sans-serif;padding:7px 12px;border-radius:999px;text-decoration:none;opacity:.85;box-shadow:0 2px 8px rgba(0,0,0,.2)">⌂ 활동실</a>
+</body></html>

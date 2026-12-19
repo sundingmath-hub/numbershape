@@ -1,0 +1,366 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>삼각형 내각의 합</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Gothic+A1:wght@400;600;800&display=swap">
+<style>
+/* Layout: 모눈종이 위의 활동지 — 한 줄 카드, 위에 진행 막대, 끝에 결과 */
+:root{
+  --bg:#f3f5fb; --grid:#dde3f3; --paper:#ffffff; --ink:#1c2340; --muted:#5d6788;
+  --accent:#2d4bd6; --accent-soft:#e3e8fc; --hi:#e0a51e; --hi-soft:#fdf3d2;
+  --ok:#1e8a5a; --ok-soft:#ddf3e8; --bad:#c2413a; --bad-soft:#fbe3e1; --line:#cfd5ea; --fig:#1c2340;
+  --display:"Do Hyeon","Gothic A1",system-ui,sans-serif;
+  --body:"Gothic A1","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#141829; --grid:#1f2540; --paper:#1c2136; --ink:#e7eaf6; --muted:#9aa3c4;
+  --accent:#8ea2ff; --accent-soft:#283158; --hi:#e8c35a; --hi-soft:#3a3420;
+  --ok:#5fd29b; --ok-soft:#1d3a2e; --bad:#ff8a80; --bad-soft:#3d2224; --line:#343b5c; --fig:#e7eaf6; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#141829; --grid:#1f2540; --paper:#1c2136; --ink:#e7eaf6; --muted:#9aa3c4;
+  --accent:#8ea2ff; --accent-soft:#283158; --hi:#e8c35a; --hi-soft:#3a3420;
+  --ok:#5fd29b; --ok-soft:#1d3a2e; --bad:#ff8a80; --bad-soft:#3d2224; --line:#343b5c; --fig:#e7eaf6; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--paper)}
+.wrap{max-width:760px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 48px}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--paper);border-bottom:1px solid var(--line);margin-bottom:24px}
+header.top .inner{max-width:760px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:12px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.brand{font-family:var(--display);font-size:24px;color:var(--accent);letter-spacing:.02em}
+.prog{flex:1;min-width:160px;display:flex;align-items:center;gap:10px}
+.bar{flex:1;height:10px;border-radius:5px;background:var(--accent-soft);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .35s}
+.prog b{font-variant-numeric:tabular-nums;font-size:14px;color:var(--muted);white-space:nowrap}
+.intro{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin-bottom:20px}
+.intro h1{font-family:var(--display);font-weight:400;font-size:34px;margin:0 0 4px;text-wrap:balance}
+.intro p{margin:0;color:var(--muted)}
+.q{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin-bottom:18px;transition:border-color .2s}
+.q.solved{border-color:var(--ok)}
+.qh{display:flex;gap:12px;align-items:baseline}
+.num{font-family:var(--display);font-size:30px;color:var(--accent);line-height:1;font-variant-numeric:tabular-nums}
+.qt{font-weight:600;font-size:18px;text-wrap:balance;min-width:0}
+.qt u{text-underline-offset:4px}
+.tag{font-size:12px;font-weight:800;letter-spacing:.06em;color:var(--muted);background:var(--accent-soft);border-radius:999px;padding:2px 10px;margin-left:auto;white-space:nowrap}
+.fig{display:flex;justify-content:center;margin:14px 0 6px}
+.fig svg{max-width:100%;height:auto}
+svg text{fill:var(--fig);font-family:"Times New Roman",serif;font-size:16px}
+svg text.it{font-style:italic}
+.box{border:2px solid var(--ink);padding:10px 16px;margin:14px 0 4px;font-size:17px;line-height:1.9}
+.opts{display:grid;gap:8px;margin-top:14px}
+.opts.cols{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.opt{display:flex;gap:10px;align-items:flex-start;text-align:left;font:inherit;font-size:16px;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer;min-width:0}
+.opt:hover{border-color:var(--accent)}
+.opt b{flex:none;min-width:1.4em;color:var(--accent);font-weight:800}
+.opt span{min-width:0}
+.opt[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.opt.right{border-color:var(--ok);background:var(--ok-soft)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.inp{display:flex;align-items:center;gap:6px;border:2px solid var(--line);border-radius:12px;background:var(--paper);padding:0 12px}
+.inp:focus-within{border-color:var(--accent)}
+.inp input{font:inherit;font-size:20px;font-weight:600;border:0;outline:0;background:transparent;color:var(--ink);width:150px;padding:8px 0}
+.inp em{font-style:normal;color:var(--muted);font-size:17px}
+button.go{font:inherit;font-weight:800;font-size:16px;padding:10px 20px;border-radius:12px;border:0;background:var(--accent);color:var(--paper);cursor:pointer}
+button.go:hover{filter:brightness(1.08)}
+button.ghost{font:inherit;font-weight:600;font-size:14px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer}
+button:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+.fb{margin-top:14px;border-radius:12px;padding:12px 16px;font-size:15px}
+.fb[data-s="ok"]{background:var(--ok-soft)}
+.fb[data-s="ok"] strong{color:var(--ok)}
+.fb[data-s="bad"]{background:var(--bad-soft)}
+.fb[data-s="bad"] strong{color:var(--bad)}
+.fb[data-s="hint"]{background:var(--hi-soft)}
+.fb strong{display:block;font-size:16px;margin-bottom:2px}
+.fb ul{margin:4px 0 0;padding-left:20px}
+.result{background:var(--paper);border:2px solid var(--accent);border-radius:14px;padding:22px;text-align:center}
+.result .big{font-family:var(--display);font-size:56px;color:var(--accent);line-height:1.1;font-variant-numeric:tabular-nums}
+.result p{margin:6px 0 14px;color:var(--muted)}
+@media (max-width:480px){.qt{font-size:17px}.intro h1{font-size:28px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* 시작 화면: 학번·이름 입력 */
+body:not(.started) header.top,body:not(.started) .wrap{display:none}
+.gate{display:flex;justify-content:center;align-items:flex-start;min-height:100%;padding-block:40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+body.started .gate{display:none}
+.gate-card{width:100%;max-width:440px;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:28px 24px;display:flex;flex-direction:column;gap:16px;margin-top:6vh}
+.gate-step{align-self:flex-start;font-size:13px;font-weight:800;letter-spacing:.04em;color:var(--paper);background:var(--accent);border-radius:999px;padding:2px 12px}
+.gate-card h1{font-family:var(--display);font-weight:400;font-size:34px;line-height:1.15;margin:0;text-wrap:balance}
+.gate-card p{margin:0;color:var(--muted)}
+.gate-field{display:flex;flex-direction:column;gap:6px}
+.gate-field label{font-weight:800;font-size:15px}
+.gate-field input{font:inherit;font-size:20px;font-weight:600;padding:10px 14px;border:2px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink);outline:0;width:100%}
+.gate-field input:focus{border-color:var(--accent)}
+.gate-err{color:var(--bad,#c2413a);font-size:14px;font-weight:600;min-height:1.2em;margin:-6px 0 0}
+.gate-go{font:inherit;font-weight:800;font-size:18px;padding:12px 20px;border-radius:12px;border:0;background:var(--accent);color:var(--paper);cursor:pointer}
+.gate-go:focus-visible,.who button:focus-visible{outline:3px solid var(--hi,#e0a51e);outline-offset:2px}
+.who{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;white-space:nowrap}
+.who span{background:var(--accent-soft);color:var(--ink);border-radius:999px;padding:3px 12px}
+.who button{font:inherit;font-size:13px;font-weight:600;border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:8px;padding:2px 8px;cursor:pointer}
+.result .who-line{font-weight:800;font-size:18px;margin:0 0 4px;color:var(--ink)}
+
+/* 결과 보내기 */
+.send-box{display:flex;flex-direction:column;align-items:center;gap:8px;margin:4px 0 16px}
+.send-stats{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 16px;font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.send-stats b{color:var(--ink)}
+a.send-btn{display:inline-block;font-weight:800;font-size:17px;padding:12px 22px;border-radius:12px;background:var(--ok,#1e8a5a);color:var(--paper);text-decoration:none}
+a.send-btn:focus-visible{outline:3px solid var(--hi,#e0a51e);outline-offset:2px}
+a.send-btn[aria-disabled="true"]{background:var(--line);color:var(--muted);pointer-events:none}
+.send-note{font-size:13px;color:var(--muted);margin:0;text-align:center;max-width:46ch}
+</style>
+
+<form class="gate" id="gate" novalidate>
+  <div class="gate-card">
+    <span class="gate-step">활동 4</span>
+    <h1>삼각형 내각의 합</h1>
+    <p>세 내각을 더하면 180° · 7문항</p>
+    <div class="gate-field"><label for="g-id">학번</label><input id="g-id" inputmode="numeric" autocomplete="off" placeholder="예: 10101"></div>
+    <div class="gate-field"><label for="g-name">이름</label><input id="g-name" autocomplete="off" placeholder="예: 김넘버"></div>
+    <p class="gate-err" id="g-err" role="alert"></p>
+    <button class="gate-go" type="submit">시작하기</button>
+  </div>
+</form>
+<header class="top"><div class="inner">
+  <div class="brand"><span style="font-family:var(--body);font-size:13px;font-weight:800;color:var(--paper);background:var(--accent);border-radius:999px;padding:2px 10px;margin-right:8px;vertical-align:4px;letter-spacing:.04em">활동 4</span>삼각형 내각의 합</div>
+  <div class="prog"><div class="bar"><i id="barFill"></i></div><b id="progTxt">0 / 7 해결</b></div>
+</div></header>
+
+<div class="wrap">
+  <section class="intro">
+    <h1>세 내각을 더하면 180°</h1>
+    <p>삼각형의 세 내각의 크기의 합이 180°임을 이용해 7문제를 풀어요. 틀리면 어디서 틀렸는지 알려 주니 다시 도전해 보세요.</p>
+  </section>
+  <div id="qs"></div>
+  <section class="result">
+    <div class="big" id="score">0 / 7</div>
+    <p id="resultMsg">아직 푼 문제가 없어요. 01번부터 시작해 보세요.</p>
+    <button class="ghost" id="reset">처음부터 다시 풀기</button>
+  </section>
+</div>
+
+<script>
+const NS="http://www.w3.org/2000/svg";
+const P=(x,y)=>({x,y});
+function el(t,a,txt){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;return e}
+function ln(s,a,b){s.append(el('line',{x1:a.x,y1:a.y,x2:b.x,y2:b.y,stroke:'var(--fig)','stroke-width':2,'stroke-linecap':'round'}))}
+function arc(s,v,p1,p2,r){
+  const a1=Math.atan2(p1.y-v.y,p1.x-v.x),a2=Math.atan2(p2.y-v.y,p2.x-v.x);
+  let d=a2-a1;while(d>Math.PI)d-=2*Math.PI;while(d<=-Math.PI)d+=2*Math.PI;
+  s.append(el('path',{d:`M${v.x+r*Math.cos(a1)} ${v.y+r*Math.sin(a1)}A${r} ${r} 0 0 ${d>0?1:0} ${v.x+r*Math.cos(a2)} ${v.y+r*Math.sin(a2)}`,fill:'none',stroke:'var(--fig)','stroke-width':1.6}));
+}
+function tx(s,x,y,t,anchor,cls){s.append(el('text',{x,y,'text-anchor':anchor||'middle',class:cls||''},t))}
+function poly(s,pts){s.append(el('polygon',{points:pts.map(p=>p.x+','+p.y).join(' '),fill:'none',stroke:'var(--fig)','stroke-width':2,'stroke-linejoin':'round'}))}
+
+function lab(s,v,p1,p2,R,t){
+  const a1=Math.atan2(p1.y-v.y,p1.x-v.x),a2=Math.atan2(p2.y-v.y,p2.x-v.x);
+  let d=a2-a1;while(d>Math.PI)d-=2*Math.PI;while(d<=-Math.PI)d+=2*Math.PI;
+  const m=a1+d/2,x=v.x+R*Math.cos(m),y=v.y+R*Math.sin(m)+5;
+  const e=el('text',{x,y,'text-anchor':'middle'});
+  t.split(/(x)/).forEach(part=>{if(!part)return;const sp=el('tspan',part==='x'?{'font-style':'italic'}:{},part);e.append(sp)});
+  s.append(e);
+}
+const QS=[
+ {tag:'내각의 합',type:'num',unit:'°',title:'다음 그림에서 ∠x의 크기를 구하세요.',
+  fig(s){const A=P(402,205),B=P(572,105),C=P(668,205);poly(s,[A,B,C]);
+    arc(s,A,C,B,30);arc(s,C,B,A,22);arc(s,B,A,C,18);
+    lab(s,A,C,B,58,'30°');lab(s,C,B,A,44,'45°');lab(s,B,A,C,38,'x');},
+  vb:'385 85 300 140',ans:105,
+  hint:'삼각형의 세 내각의 크기의 합은 180°예요.',
+  wrongs:{'75':'75°는 30°와 45°를 더한 값이에요. 180°에서 빼 주세요.'},
+  wrong:'∠x = 180° − (30° + 45°)를 계산해 보세요.',
+  exp:'∠x = 180° − (30° + 45°) = 105°'},
+ {tag:'내각의 합',type:'num',unit:'°',title:'다음 그림에서 ∠x의 크기를 구하세요.',
+  fig(s){const T=P(437,103),B=P(502,288),C=P(655,288);poly(s,[T,B,C]);
+    arc(s,T,B,C,30);arc(s,B,C,T,18);arc(s,C,T,B,22);
+    lab(s,T,B,C,62,'30°');lab(s,B,C,T,40,'110°');lab(s,C,T,B,44,'x');},
+  vb:'415 85 260 220',ans:40,
+  hint:'삼각형의 세 내각의 크기의 합은 180°예요.',
+  wrongs:{'140':'140°는 30°와 110°를 더한 값이에요. 180°에서 빼 주세요.','70':'110°는 외각이 아니라 내각이에요.'},
+  wrong:'∠x = 180° − (30° + 110°)를 계산해 보세요.',
+  exp:'∠x = 180° − (30° + 110°) = 40°'},
+ {tag:'식 세우기',type:'num',unit:'°',title:'다음 그림에서 ∠x의 크기를 구하세요.',
+  fig(s){const T=P(490,105),L=P(423,225),R=P(660,225);poly(s,[T,L,R]);
+    arc(s,T,L,R,22);arc(s,L,R,T,22);arc(s,R,T,L,22);
+    lab(s,T,L,R,46,'85°');lab(s,L,R,T,62,'x + 25°');lab(s,R,T,L,40,'x');},
+  vb:'405 85 275 160',ans:35,
+  hint:'85° + (x + 25°) + x = 180°로 식을 세워 보세요.',
+  wrongs:{'70':'2x = 70까지 잘 구했어요. 양변을 2로 나누어 보세요.','60':'∠x와 x + 25°를 같은 크기로 본 건 아닌지 확인해 보세요.','45':'x + 25°의 크기가 아니라 ∠x를 구하는 문제예요.'},
+  wrong:'85° + (x + 25°) + x = 180°에서 x를 구해 보세요.',
+  exp:'85 + (x + 25) + x = 180 → 2x + 110 = 180 → 2x = 70 → ∠x = 35°'},
+ {tag:'식 세우기',type:'num',title:'다음 그림에서 x의 값을 구하세요.',
+  fig(s){const A=P(556,137),B=P(395,338),C=P(686,222);poly(s,[A,B,C]);
+    arc(s,A,B,C,18);arc(s,C,A,B,20);arc(s,B,C,A,30);
+    tx(s,650,146,'5x° + 20°');s.append(el('path',{d:'M610 152 Q590 170 566 160',fill:'none',stroke:'var(--fig)','stroke-width':1.4}));
+    lab(s,C,A,B,62,'3x° + 10°');lab(s,B,C,A,52,'2x°');
+    tx(s,556,124,'A');tx(s,378,350,'B');tx(s,704,230,'C');},
+  vb:'365 105 360 250',ans:15,
+  hint:'(5x + 20) + (3x + 10) + 2x = 180으로 식을 세워 보세요.',
+  wrongs:{'150':'10x = 150까지 잘 구했어요. 양변을 10으로 나누어 보세요.','18':'20과 10을 180에서 빼는 것을 잊지 않았는지 확인해 보세요.'},
+  wrong:'세 각의 합이 180°가 되도록 식을 세우고 x를 구해 보세요.',
+  exp:'(5x + 20) + (3x + 10) + 2x = 180 → 10x + 30 = 180 → 10x = 150 → x = 15'},
+ {tag:'식 세우기',type:'num',title:'삼각형의 세 내각의 크기가 x°, 2x° + 35°, 2x° + 65°일 때, x의 값을 구하세요.',
+  ans:16,hint:'x + (2x + 35) + (2x + 65) = 180',
+  wrongs:{'80':'5x = 80까지 잘 구했어요. 양변을 5로 나누어 보세요.','36':'x의 계수를 다시 세어 보세요. x + 2x + 2x는 5x예요.','20':'35와 65를 모두 더했는지 확인해 보세요.'},
+  wrong:'세 각을 모두 더한 식을 정리해서 x를 구해 보세요.',
+  exp:'x + (2x + 35) + (2x + 65) = 180 → 5x + 100 = 180 → 5x = 80 → x = 16'},
+ {tag:'비로 나누기',type:'num',unit:'°',title:'삼각형의 세 내각의 크기의 비가 1 : 3 : 5일 때, 가장 큰 내각의 크기를 구하세요.',
+  ans:100,hint:'1 + 3 + 5 = 9이므로 180°를 9로 나눈 것 중 5만큼이 가장 큰 각이에요.',
+  wrongs:{'20':'20°는 가장 작은 내각이에요.','60':'60°는 두 번째 내각이에요.','36':'180°를 5로 나눈 건 아닌지 확인해 보세요. 비의 합은 1 + 3 + 5 = 9예요.'},
+  wrong:'비의 합을 먼저 구해 보세요.',
+  exp:'180° × 5/9 = 100° (세 내각은 20°, 60°, 100°)'},
+ {tag:'비로 나누기',type:'num',unit:'°',title:'삼각형의 세 내각의 크기의 비가 1 : 2 : 3일 때, 가장 큰 내각의 크기와 가장 작은 내각의 크기의 차를 구하세요.',
+  ans:60,hint:'1 + 2 + 3 = 6이므로 세 내각은 180°의 1/6, 2/6, 3/6이에요.',
+  wrongs:{'90':'90°는 가장 큰 내각이에요. 가장 작은 내각을 빼 주세요.','30':'30°는 가장 작은 내각이에요.','120':'두 각의 합이 아니라 차를 구해야 해요.'},
+  wrong:'세 내각을 먼저 구한 뒤 가장 큰 각에서 가장 작은 각을 빼 보세요.',
+  exp:'세 내각은 30°, 60°, 90° → 90° − 30° = 60°'}
+];
+
+/* 다각형 이름 해석 */
+const KN=['','일','이','삼','사','오','육','칠','팔','구'];
+const korNum=n=>n<10?KN[n]:(Math.floor(n/10)===1?'':KN[Math.floor(n/10)])+'십'+(n%10?KN[n%10]:'');
+function parsePoly(v){v=v.replace(/\s/g,'');const m=v.match(/^(정)?(.+)각형$/);if(!m)return null;
+  let n=null;if(/^\d+$/.test(m[2]))n=+m[2];else for(let k=3;k<=99;k++)if(korNum(k)===m[2]){n=k;break}
+  return n?{reg:!!m[1],n}:null}
+
+/* 렌더 */
+const root=document.getElementById('qs'),state={};
+QS.forEach((q,i)=>{
+  const n=i+1,a=document.createElement('article');a.className='q';a.id='q'+n;
+  let h=`<div class="qh"><span class="num">${String(n).padStart(2,'0')}</span><span class="qt">${q.title}</span><span class="tag">${q.tag}</span></div>`;
+  if(q.fig)h+=`<div class="fig"></div>`;
+  if(q.box)h+=`<div class="box">${q.box}</div>`;
+  if(q.opts)h+=`<div class="opts${q.cols?' cols':''}">${q.opts.map(o=>`<button class="opt" type="button" data-v="${o.v}" aria-pressed="false"><b>${o.v}</b><span>${o.t}</span></button>`).join('')}</div>`;
+  h+='<div class="row">';
+  if(q.type==='num')h+=`<label class="inp" for="a${n}"><input id="a${n}" inputmode="numeric" placeholder="숫자 입력" autocomplete="off">${q.unit?`<em>${q.unit}</em>`:''}</label>`;
+  if(q.type==='name')h+=`<label class="inp" for="a${n}"><input id="a${n}" placeholder="예: 정오각형" autocomplete="off"></label>`;
+  h+=`<button class="go" type="button">확인</button>`;
+  if(q.hint)h+=`<button class="ghost hb" type="button">힌트 보기</button>`;
+  h+='</div><div class="fb" hidden></div>';
+  a.innerHTML=h;root.append(a);
+  if(q.fig){const s=el('svg',{viewBox:q.vb,width:q.vb.split(' ')[2],height:q.vb.split(' ')[3],role:'img'});q.fig(s);a.querySelector('.fig').append(s)}
+  a.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+    if(q.type==='single')a.querySelectorAll('.opt').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));
+    else b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')==='true'?'false':'true');
+    a.querySelectorAll('.opt').forEach(x=>x.classList.remove('right'));
+  });
+  a.querySelector('.go').onclick=()=>check(n);
+  const hb=a.querySelector('.hb');if(hb)hb.onclick=()=>fb(n,'hint','힌트',q.hint);
+  const inp=a.querySelector('input');if(inp)inp.addEventListener('keydown',e=>{if(e.key==='Enter')check(n)});
+});
+
+function fb(n,s,t,b){const f=document.querySelector(`#q${n} .fb`);f.hidden=false;f.dataset.s=s;f.innerHTML=`<strong>${t}</strong>${b}`}
+const solved=new Set(),tried=new Set();
+function check(n){
+  const q=QS[n-1],a=document.getElementById('q'+n);let ok=false,msg='';
+  if(q.type==='multi'){
+    const sel=[...a.querySelectorAll('.opt[aria-pressed="true"]')].map(b=>b.dataset.v);
+    if(!sel.length)return fb(n,'hint','답을 먼저 골라 주세요.','답을 고른 뒤 확인을 눌러 주세요.');
+    const wrongSel=sel.filter(v=>!q.ans.includes(v)),missing=q.ans.filter(v=>!sel.includes(v));
+    ok=!wrongSel.length&&!missing.length;
+    if(!ok){
+      if(q.need&&sel.length!==q.need)msg=`정답은 ${q.need}개예요. 지금 ${sel.length}개를 골랐어요.`;
+      const items=wrongSel.map(v=>q.notes&&q.notes[v]).filter(Boolean);
+      if(items.length)msg+=`<ul>${items.map(t=>`<li>${t}</li>`).join('')}</ul>`;
+      if(missing.length&&!(q.need&&sel.length!==q.need))msg+=(items.length?'':'')+`<div>${q.miss||`아직 고르지 않은 정답이 ${missing.length}개 더 있어요.`}</div>`;
+    }
+  }else if(q.type==='single'){
+    const b=a.querySelector('.opt[aria-pressed="true"]');
+    if(!b)return fb(n,'hint','답을 먼저 골라 주세요.','답을 고른 뒤 확인을 눌러 주세요.');
+    ok=b.dataset.v===q.ans;msg=q.wrong;
+  }else if(q.type==='num'){
+    const v=a.querySelector('input').value.replace(/[\s°도개]/g,'');
+    if(!v)return fb(n,'hint','답을 먼저 입력해 주세요.','답을 입력한 뒤 확인을 눌러 주세요.');
+    ok=v===String(q.ans);msg=(q.wrongs&&q.wrongs[v])||q.wrong;
+  }else{
+    const v=a.querySelector('input').value;
+    if(!v.trim())return fb(n,'hint','답을 먼저 입력해 주세요.','답을 입력한 뒤 확인을 눌러 주세요.');
+    const p=parsePoly(v);
+    if(!p)msg='다각형의 이름으로 써 주세요. 예: 정오각형, 정5각형';
+    else if(p.n===q.ans&&!p.reg)msg='거의 다 왔어요! 변의 길이와 내각의 크기가 모두 같은 다각형은 이름 앞에 무엇이 붙을까요?';
+    else if(p.n!==q.ans)msg=q.hint?`${korNum(p.n)}각형은 조건에 맞지 않아요. ${q.hint}`:'선분의 개수와 다각형 이름을 다시 연결해 보세요.';
+    ok=!!p&&p.reg&&p.n===q.ans;
+  }
+  tried.add(n);
+  if(ok){solved.add(n);a.classList.add('solved');fb(n,'ok','정답이에요!',q.exp);
+    if(q.opts)a.querySelectorAll('.opt').forEach(b=>{const r=Array.isArray(q.ans)?q.ans.includes(b.dataset.v):b.dataset.v===q.ans;b.classList.toggle('right',r)})}
+  else{solved.delete(n);a.classList.remove('solved');fb(n,'bad','다시 생각해 보세요.',msg)}
+  update();
+}
+const T=QS.length;
+function update(){const k=solved.size;
+  document.getElementById('barFill').style.width=(k/T*100)+'%';
+  document.getElementById('progTxt').textContent=`${k} / ${T} 해결`;
+  document.getElementById('score').textContent=`${k} / ${T}`;
+  document.getElementById('resultMsg').textContent=k===T?'7문제를 모두 해결했어요! 세 내각의 합 180°를 자유롭게 쓸 수 있게 됐네요.':
+    tried.size===0?'아직 푼 문제가 없어요. 01번부터 시작해 보세요.':`${T-k}문제 남았어요. 초록 테두리가 없는 문제를 다시 확인해 보세요.`}
+document.getElementById('reset').onclick=()=>{solved.clear();tried.clear();
+  document.querySelectorAll('.q').forEach(q=>q.classList.remove('solved'));
+  document.querySelectorAll('.opt').forEach(b=>{b.setAttribute('aria-pressed','false');b.classList.remove('right')});
+  document.querySelectorAll('.fb').forEach(f=>f.hidden=true);
+  document.querySelectorAll('.q input').forEach(i=>i.value='');
+  update();window.scrollTo({top:0,behavior:'smooth'})};
+</script>
+<script>
+(function(){
+  const KEY='numbertalk-student';
+  const gate=document.getElementById('gate'),fId=document.getElementById('g-id'),fName=document.getElementById('g-name'),err=document.getElementById('g-err');
+  let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+  if(saved){fId.value=saved.id||'';fName.value=saved.name||''}
+  const inner=document.querySelector('header.top .inner');
+  const who=document.createElement('div');who.className='who';who.innerHTML='<span id="who-txt"></span><button type="button" id="who-edit">바꾸기</button>';
+  inner.insertBefore(who,inner.children[1]||null);
+  const res=document.querySelector('.result');const line=document.createElement('p');line.className='who-line';res.insertBefore(line,res.firstChild);
+  function start(e){
+    e.preventDefault();
+    const id=fId.value.trim(),name=fName.value.trim();
+    if(!id){err.textContent='학번을 입력해 주세요.';fId.focus();return}
+    if(!/^\d{3,6}$/.test(id)){err.textContent='학번은 숫자로만 입력해 주세요. 예: 10101';fId.focus();return}
+    if(!name){err.textContent='이름을 입력해 주세요.';fName.focus();return}
+    err.textContent='';
+    try{localStorage.setItem(KEY,JSON.stringify({id,name}))}catch(e){}
+    document.getElementById('who-txt').textContent=id+' '+name;line.textContent=id+' '+name;
+    document.body.classList.add('started');window.scrollTo(0,0);
+  }
+  gate.addEventListener('submit',start);
+  document.getElementById('who-edit').onclick=()=>{document.body.classList.remove('started');window.scrollTo(0,0);fId.focus()};
+})();
+</script>
+<script>
+(function(){
+  /* 결과를 받을 Google Apps Script 웹 앱 주소 */
+  const SEND_URL = 'https://script.google.com/macros/s/AKfycbx8g66a3W9ROcyNmIaaNl7wHjVYdP0vUFdnJSltnQ1nPy-SuEil-r_JR3DuoUzjyj41OQ/exec';
+  const act = document.querySelector('.gate-step').textContent.replace(/[^0-9]/g,'');
+  const title = document.querySelector('.gate-card h1').textContent.trim();
+  const qs = [...document.querySelectorAll('article.q')];
+  let t0 = null, tries = {};
+  const res = document.querySelector('.result');
+  const box = document.createElement('div'); box.className = 'send-box';
+  box.innerHTML = '<div class="send-stats"><span>걸린 시간 <b id="st-time">0:00</b></span><span>시도 <b id="st-tries">0</b>번</span></div>'+
+    '<a class="send-btn" id="send-btn" target="_blank" rel="noopener" href="#">결과 보내기</a>'+
+    '<p class="send-note" id="send-note">다 풀었으면 결과 보내기를 눌러요. 새 창에 \u2018제출 완료\u2019가 보이면 끝이에요.</p>';
+  const reset = document.getElementById('reset'); res.insertBefore(box, reset);
+  const btn = document.getElementById('send-btn');
+  if(!SEND_URL || SEND_URL.indexOf('%%')===0){ btn.setAttribute('aria-disabled','true'); document.getElementById('send-note').textContent='선생님이 결과 받는 곳을 아직 연결하지 않았어요.'; }
+  const fmt = s => Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+  const sec = () => t0 ? Math.round((Date.now()-t0)/1000) : 0;
+  const total = () => Object.values(tries).reduce((a,b)=>a+b,0);
+  function stats(){ document.getElementById('st-time').textContent = fmt(sec()); document.getElementById('st-tries').textContent = total(); }
+  setInterval(stats, 1000);
+  /* 시작하기를 누른 순간부터 시간 재기 */
+  new MutationObserver(()=>{ if(document.body.classList.contains('started') && !t0){ t0 = Date.now(); stats(); } }).observe(document.body,{attributes:true,attributeFilter:['class']});
+  /* 확인을 눌러 채점될 때마다 시도 1번 */
+  qs.forEach((q,i)=>{ const fb=q.querySelector('.fb'); if(!fb) return;
+    new MutationObserver(()=>{ const s=fb.dataset.s; if(!fb.hidden && (s==='ok'||s==='bad')){ tries[i+1]=(tries[i+1]||0)+1; stats(); } }).observe(fb,{childList:true}); });
+  reset.addEventListener('click',()=>{ tries={}; t0=Date.now(); stats(); });
+  btn.addEventListener('click',()=>{
+    const who=(document.getElementById('who-txt').textContent||'').trim().split(' ');
+    const solved=qs.filter(q=>q.classList.contains('solved')).length;
+    const detail=qs.map((q,i)=>(i+1)+'번:'+(tries[i+1]||0)+(q.classList.contains('solved')?'':'(미해결)')).join(', ');
+    const p=new URLSearchParams({act, title, id:who[0]||'', name:who.slice(1).join(' '), solved, total:qs.length, sec:sec(), time:fmt(sec()), tries:total(), detail});
+    btn.href = SEND_URL + (SEND_URL.includes('?')?'&':'?') + p.toString();
+  });
+})();
+</script>
+
+<a href="../index.html" id="home-btn" aria-label="수학 활동실로 돌아가기" style="position:fixed;left:12px;bottom:12px;z-index:99999;background:#24303a;color:#fff;font:600 13px 'Noto Sans KR',sans-serif;padding:7px 12px;border-radius:999px;text-decoration:none;opacity:.85;box-shadow:0 2px 8px rgba(0,0,0,.2)">⌂ 활동실</a>
+</body></html>

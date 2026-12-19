@@ -1,0 +1,417 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>다각형 탐험 활동지</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Gothic+A1:wght@400;600;800&display=swap">
+<style>
+/* Layout: 모눈종이 위의 활동지 — 한 줄 카드, 위에 진행 막대, 끝에 결과 */
+:root{
+  --bg:#f3f5fb; --grid:#dde3f3; --paper:#ffffff; --ink:#1c2340; --muted:#5d6788;
+  --accent:#2d4bd6; --accent-soft:#e3e8fc; --hi:#f6d36b; --hi-soft:#fdf3d2;
+  --ok:#1e8a5a; --ok-soft:#ddf3e8; --bad:#c2413a; --bad-soft:#fbe3e1; --line:#cfd5ea;
+  --fig:#1c2340;
+  --display:"Do Hyeon","Gothic A1",system-ui,sans-serif;
+  --body:"Gothic A1","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#141829; --grid:#1f2540; --paper:#1c2136; --ink:#e7eaf6; --muted:#9aa3c4;
+  --accent:#8ea2ff; --accent-soft:#283158; --hi:#e8c35a; --hi-soft:#3a3420;
+  --ok:#5fd29b; --ok-soft:#1d3a2e; --bad:#ff8a80; --bad-soft:#3d2224; --line:#343b5c; --fig:#e7eaf6; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#141829; --grid:#1f2540; --paper:#1c2136; --ink:#e7eaf6; --muted:#9aa3c4;
+  --accent:#8ea2ff; --accent-soft:#283158; --hi:#e8c35a; --hi-soft:#3a3420;
+  --ok:#5fd29b; --ok-soft:#1d3a2e; --bad:#ff8a80; --bad-soft:#3d2224; --line:#343b5c; --fig:#e7eaf6; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:24px 24px;}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--paper)}
+.wrap{max-width:760px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 48px}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--paper);border-bottom:1px solid var(--line);margin-bottom:24px}
+header.top .inner{max-width:760px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:12px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.brand{font-family:var(--display);font-size:24px;color:var(--accent);letter-spacing:.02em}
+.prog{flex:1;min-width:160px;display:flex;align-items:center;gap:10px}
+.bar{flex:1;height:10px;border-radius:5px;background:var(--accent-soft);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .35s}
+.prog b{font-variant-numeric:tabular-nums;font-size:14px;color:var(--muted);white-space:nowrap}
+.intro{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin-bottom:20px}
+.intro h1{font-family:var(--display);font-weight:400;font-size:34px;margin:0 0 4px;text-wrap:balance}
+.intro p{margin:0;color:var(--muted)}
+.q{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin-bottom:18px;transition:border-color .2s}
+.q.solved{border-color:var(--ok)}
+.qh{display:flex;gap:12px;align-items:baseline}
+.num{font-family:var(--display);font-size:30px;color:var(--accent);line-height:1}
+.qt{font-weight:600;font-size:18px;text-wrap:balance;min-width:0}
+.tag{font-size:12px;font-weight:800;letter-spacing:.06em;color:var(--muted);background:var(--accent-soft);border-radius:999px;padding:2px 10px;margin-left:auto;white-space:nowrap}
+.fig{display:flex;justify-content:center;margin:14px 0 6px;overflow-x:auto}
+.fig svg{max-width:100%;height:auto}
+svg text{fill:var(--fig);font-family:"Times New Roman",serif;font-size:16px}
+svg .lbl{font-family:var(--body);font-size:15px;font-weight:600}
+.shapes{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px;margin:16px 0 4px}
+.shape{position:relative;border:2px solid var(--line);border-radius:12px;background:var(--paper);padding:8px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--ink);font:inherit}
+.shape:hover{border-color:var(--accent)}
+.shape[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.shape svg{width:96px;height:96px}
+.shape span{font-size:15px;font-weight:600}
+.box{border:2px solid var(--ink);padding:10px 16px;margin:14px 0 4px;font-size:17px;line-height:1.9}
+.choices{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.chip{font:inherit;font-weight:800;font-size:20px;min-width:56px;padding:8px 18px;border-radius:12px;border:2px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+.chip:hover{border-color:var(--accent)}
+.chip[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.inp{display:flex;align-items:center;border:2px solid var(--line);border-radius:12px;background:var(--paper);padding:0 12px}
+.inp:focus-within{border-color:var(--accent)}
+.inp input{font:inherit;font-size:20px;font-weight:600;border:0;outline:0;background:transparent;color:var(--ink);width:150px;padding:8px 0}
+.inp em{font-style:normal;color:var(--muted);font-size:18px}
+button.go{font:inherit;font-weight:800;font-size:16px;padding:10px 20px;border-radius:12px;border:0;background:var(--accent);color:var(--paper);cursor:pointer}
+button.go:hover{filter:brightness(1.08)}
+button.ghost{font:inherit;font-weight:600;font-size:14px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer}
+button:focus-visible,.shape:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+.fb{margin-top:14px;border-radius:12px;padding:12px 16px;font-size:15px}
+.fb[data-s="ok"]{background:var(--ok-soft);color:var(--ink)}
+.fb[data-s="ok"] strong{color:var(--ok)}
+.fb[data-s="bad"]{background:var(--bad-soft)}
+.fb[data-s="bad"] strong{color:var(--bad)}
+.fb[data-s="hint"]{background:var(--hi-soft)}
+.fb strong{display:block;font-size:16px;margin-bottom:2px}
+.sel-hl{stroke:var(--hi)!important;stroke-width:6!important}
+.result{background:var(--paper);border:2px solid var(--accent);border-radius:14px;padding:22px;text-align:center}
+.result .big{font-family:var(--display);font-size:56px;color:var(--accent);line-height:1.1;font-variant-numeric:tabular-nums}
+.result p{margin:6px 0 14px;color:var(--muted)}
+@media (max-width:480px){.qt{font-size:17px}.intro h1{font-size:28px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* 시작 화면: 학번·이름 입력 */
+body:not(.started) header.top,body:not(.started) .wrap{display:none}
+.gate{display:flex;justify-content:center;align-items:flex-start;min-height:100%;padding-block:40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+body.started .gate{display:none}
+.gate-card{width:100%;max-width:440px;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:28px 24px;display:flex;flex-direction:column;gap:16px;margin-top:6vh}
+.gate-step{align-self:flex-start;font-size:13px;font-weight:800;letter-spacing:.04em;color:var(--paper);background:var(--accent);border-radius:999px;padding:2px 12px}
+.gate-card h1{font-family:var(--display);font-weight:400;font-size:34px;line-height:1.15;margin:0;text-wrap:balance}
+.gate-card p{margin:0;color:var(--muted)}
+.gate-field{display:flex;flex-direction:column;gap:6px}
+.gate-field label{font-weight:800;font-size:15px}
+.gate-field input{font:inherit;font-size:20px;font-weight:600;padding:10px 14px;border:2px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink);outline:0;width:100%}
+.gate-field input:focus{border-color:var(--accent)}
+.gate-err{color:var(--bad,#c2413a);font-size:14px;font-weight:600;min-height:1.2em;margin:-6px 0 0}
+.gate-go{font:inherit;font-weight:800;font-size:18px;padding:12px 20px;border-radius:12px;border:0;background:var(--accent);color:var(--paper);cursor:pointer}
+.gate-go:focus-visible,.who button:focus-visible{outline:3px solid var(--hi,#e0a51e);outline-offset:2px}
+.who{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;white-space:nowrap}
+.who span{background:var(--accent-soft);color:var(--ink);border-radius:999px;padding:3px 12px}
+.who button{font:inherit;font-size:13px;font-weight:600;border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:8px;padding:2px 8px;cursor:pointer}
+.result .who-line{font-weight:800;font-size:18px;margin:0 0 4px;color:var(--ink)}
+
+/* 결과 보내기 */
+.send-box{display:flex;flex-direction:column;align-items:center;gap:8px;margin:4px 0 16px}
+.send-stats{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 16px;font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.send-stats b{color:var(--ink)}
+a.send-btn{display:inline-block;font-weight:800;font-size:17px;padding:12px 22px;border-radius:12px;background:var(--ok,#1e8a5a);color:var(--paper);text-decoration:none}
+a.send-btn:focus-visible{outline:3px solid var(--hi,#e0a51e);outline-offset:2px}
+a.send-btn[aria-disabled="true"]{background:var(--line);color:var(--muted);pointer-events:none}
+.send-note{font-size:13px;color:var(--muted);margin:0;text-align:center;max-width:46ch}
+</style>
+
+<form class="gate" id="gate" novalidate>
+  <div class="gate-card">
+    <span class="gate-step">활동 1</span>
+    <h1>다각형 탐험</h1>
+    <p>다각형의 뜻과 내각·외각 · 7문항</p>
+    <div class="gate-field"><label for="g-id">학번</label><input id="g-id" inputmode="numeric" autocomplete="off" placeholder="예: 10101"></div>
+    <div class="gate-field"><label for="g-name">이름</label><input id="g-name" autocomplete="off" placeholder="예: 김넘버"></div>
+    <p class="gate-err" id="g-err" role="alert"></p>
+    <button class="gate-go" type="submit">시작하기</button>
+  </div>
+</form>
+<header class="top"><div class="inner">
+  <div class="brand"><span style="font-family:var(--body);font-size:13px;font-weight:800;color:var(--paper);background:var(--accent);border-radius:999px;padding:2px 10px;margin-right:8px;vertical-align:4px;letter-spacing:.04em">활동 1</span>다각형 탐험</div>
+  <div class="prog"><div class="bar"><i id="barFill"></i></div><b id="progTxt">0 / 7 해결</b></div>
+</div></header>
+
+<div class="wrap">
+  <section class="intro">
+    <h1>다각형의 뜻과 내각·외각</h1>
+    <p>문제를 풀고 <b>확인</b>을 누르세요. 틀리면 힌트를 보고 다시 도전할 수 있어요.</p>
+  </section>
+
+  <!-- 01 -->
+  <article class="q" id="q1">
+    <div class="qh"><span class="num">01</span><span class="qt">다음 중 다각형인 것을 모두 고르세요. (정답 2개)</span><span class="tag">다각형의 뜻</span></div>
+    <div class="shapes" id="q1shapes"></div>
+    <div class="row"><button class="go" data-check="1">확인</button></div>
+    <div class="fb" hidden></div>
+  </article>
+
+  <!-- 02 -->
+  <article class="q" id="q2">
+    <div class="qh"><span class="num">02</span><span class="qt">다음 설명이 옳으면 O, 옳지 않으면 X를 고르세요.</span><span class="tag">구성 요소</span></div>
+    <div class="box">오각형의 변의 개수는 5이다.</div>
+    <div class="choices" data-group="2"><button class="chip" data-v="O" aria-pressed="false">O</button><button class="chip" data-v="X" aria-pressed="false">X</button></div>
+    <div class="row"><button class="go" data-check="2">확인</button></div>
+    <div class="fb" hidden></div>
+  </article>
+
+  <!-- 03 -->
+  <article class="q" id="q3">
+    <div class="qh"><span class="num">03</span><span class="qt">사각형 ABCD에서 <b>변</b>에 해당하는 부분을 찾아 기호를 고르세요.</span><span class="tag">구성 요소</span></div>
+    <div class="fig" id="fig3"></div>
+    <div class="choices" data-group="3">
+      <button class="chip" data-v="ㄱ" aria-pressed="false">ㄱ</button><button class="chip" data-v="ㄴ" aria-pressed="false">ㄴ</button><button class="chip" data-v="ㄷ" aria-pressed="false">ㄷ</button><button class="chip" data-v="ㄹ" aria-pressed="false">ㄹ</button><button class="chip" data-v="ㅁ" aria-pressed="false">ㅁ</button>
+    </div>
+    <div class="row"><button class="go" data-check="3">확인</button></div>
+    <div class="fb" hidden></div>
+  </article>
+
+  <!-- 04 -->
+  <article class="q" id="q4">
+    <div class="qh"><span class="num">04</span><span class="qt">사각형 ABCD에서 꼭짓점 B에서의 내각의 크기를 구하세요.</span><span class="tag">내각과 외각</span></div>
+    <div class="fig" id="fig4"></div>
+    <div class="row"><label class="inp" for="a4"><input id="a4" inputmode="numeric" placeholder="숫자 입력" autocomplete="off"><em>°</em></label><button class="go" data-check="4">확인</button></div>
+    <div class="fb" hidden></div>
+  </article>
+
+  <!-- 05 -->
+  <article class="q" id="q5">
+    <div class="qh"><span class="num">05</span><span class="qt">오각형 ABCDE에서 ∠A의 외각의 크기를 구하세요.</span><span class="tag">내각과 외각</span></div>
+    <div class="fig" id="fig5"></div>
+    <div class="row"><label class="inp" for="a5"><input id="a5" inputmode="numeric" placeholder="숫자 입력" autocomplete="off"><em>°</em></label><button class="go" data-check="5">확인</button><button class="ghost" data-hint="5">힌트 보기</button></div>
+    <div class="fb" hidden></div>
+  </article>
+
+  <!-- 06 -->
+  <article class="q" id="q6">
+    <div class="qh"><span class="num">06</span><span class="qt">다음 조건을 모두 만족시키는 다각형을 구하세요.</span><span class="tag">정다각형</span></div>
+    <div class="box">가. 모든 변의 길이가 같다.<br>나. 모든 내각의 크기가 같다.<br>다. 8개의 선분으로 둘러싸여 있다.</div>
+    <div class="row"><label class="inp" for="a6"><input id="a6" placeholder="예: 정삼각형" autocomplete="off"></label><button class="go" data-check="6">확인</button></div>
+    <div class="fb" hidden></div>
+  </article>
+
+  <!-- 07 -->
+  <article class="q" id="q7">
+    <div class="qh"><span class="num">07</span><span class="qt">다음 조건을 모두 만족시키는 다각형을 구하세요.</span><span class="tag">정다각형</span></div>
+    <div class="box">가. 꼭짓점의 개수와 변의 개수의 합이 20이다.<br>나. 모든 변의 길이가 같고 모든 내각의 크기가 같다.</div>
+    <div class="row"><label class="inp" for="a7"><input id="a7" placeholder="예: 정삼각형" autocomplete="off"></label><button class="go" data-check="7">확인</button><button class="ghost" data-hint="7">힌트 보기</button></div>
+    <div class="fb" hidden></div>
+  </article>
+
+  <section class="result" id="result">
+    <div class="big" id="score">0 / 7</div>
+    <p id="resultMsg">아직 푼 문제가 없어요. 01번부터 시작해 보세요.</p>
+    <button class="ghost" id="reset">처음부터 다시 풀기</button>
+  </section>
+</div>
+
+<script>
+const NS="http://www.w3.org/2000/svg";
+const P=(x,y)=>({x,y});
+function el(tag,attrs,text){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(text!=null)e.textContent=text;return e}
+const S='var(--fig)';
+function line(a,b,extra={}){return el('line',Object.assign({x1:a.x,y1:a.y,x2:b.x,y2:b.y,stroke:S,'stroke-width':2,'stroke-linecap':'round'},extra))}
+function arcPath(v,p1,p2,r){
+  const a1=Math.atan2(p1.y-v.y,p1.x-v.x),a2=Math.atan2(p2.y-v.y,p2.x-v.x);
+  let d=a2-a1;while(d>Math.PI)d-=2*Math.PI;while(d<=-Math.PI)d+=2*Math.PI;
+  const s=P(v.x+r*Math.cos(a1),v.y+r*Math.sin(a1)),e=P(v.x+r*Math.cos(a2),v.y+r*Math.sin(a2));
+  return {d:`M${s.x} ${s.y}A${r} ${r} 0 0 ${d>0?1:0} ${e.x} ${e.y}`,mid:a1+d/2};
+}
+function arc(svg,v,p1,p2,r,label,lr,cls){
+  const a=arcPath(v,p1,p2,r);svg.append(el('path',{d:a.d,fill:'none',stroke:S,'stroke-width':1.6,class:cls||''}));
+  if(label){const R=lr||r+16;svg.append(el('text',{x:v.x+R*Math.cos(a.mid),y:v.y+R*Math.sin(a.mid)+5,'text-anchor':'middle',class:label.length<3?'lbl':''},label))}
+}
+function txt(svg,x,y,t,cls){svg.append(el('text',{x,y,'text-anchor':'middle',class:cls||''},t))}
+function mk(w,h,vb){return el('svg',{viewBox:vb||`0 0 ${w} ${h}`,width:w,height:h,role:'img'})}
+
+/* ---------- Q1 도형 ---------- */
+const shapes=[
+  `<polygon points="60,12 108,100 12,100" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>`,
+  `<circle cx="60" cy="58" r="44" fill="none" stroke="currentColor" stroke-width="3"/>`,
+  `<polygon points="72,8 91,41 72,60 91,80 58,111 28,80 46,60 28,41" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>`,
+  `<g stroke-linejoin="round"><polygon points="20,42 48,8 100,42" fill="var(--hi-soft)" stroke="currentColor" stroke-width="2.5"/><rect x="20" y="42" width="80" height="74" fill="var(--hi-soft)" stroke="currentColor" stroke-width="2.5"/><g stroke="currentColor" stroke-width="1.4" stroke-dasharray="4 3" fill="none"><line x1="48" y1="8" x2="48" y2="82"/><line x1="48" y1="82" x2="20" y2="116"/><line x1="48" y1="82" x2="100" y2="116"/></g></g>`,
+  `<polyline points="55,16 16,58 60,102 104,58 68,22" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`
+];
+const q1box=document.getElementById('q1shapes');
+shapes.forEach((s,i)=>{const b=document.createElement('button');b.className='shape';b.type='button';b.dataset.v=i+1;b.setAttribute('aria-pressed','false');
+  b.innerHTML=`<svg viewBox="0 0 120 124" aria-hidden="true">${s}</svg><span>${'①②③④⑤'[i]}</span>`;
+  b.onclick=()=>{b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')==='true'?'false':'true')};q1box.append(b)});
+
+/* ---------- Q3 그림 ---------- */
+(function(){
+  const s=mk(380,250,'340 150 380 250');
+  const A=P(545,190),B=P(410,340),C=P(635,340),D=P(685,255),L=P(355,340);
+  s.append(line(L,C),line(B,A),line(A,C),line(C,D));
+  s.append(line(A,D,{id:'seg-r'}));
+  arc(s,B,L,A,18);arc(s,B,A,C,14);
+  txt(s,393,312,'ㄱ','lbl');txt(s,444,328,'ㄴ','lbl');
+  txt(s,585,282,'ㄷ','lbl');
+  txt(s,660,183,'ㄹ','lbl');
+  s.append(el('path',{d:'M650 192 Q630 200 618 214',fill:'none',stroke:S,'stroke-width':1.4,'marker-end':'url(#ar)'}));
+  txt(s,580,392,'ㅁ','lbl');
+  s.append(el('path',{d:'M592 385 Q615 378 628 352',fill:'none',stroke:S,'stroke-width':1.4,'marker-end':'url(#ar)'}));
+  const defs=el('defs',{});const m=el('marker',{id:'ar',viewBox:'0 0 10 10',refX:8,refY:5,markerWidth:7,markerHeight:7,orient:'auto-start-reverse'});m.append(el('path',{d:'M0 0L10 5L0 10z',fill:S}));defs.append(m);s.prepend(defs);
+  txt(s,545,178,'A');txt(s,410,370,'B');txt(s,650,368,'C');txt(s,703,262,'D');
+  document.getElementById('fig3').append(s);
+})();
+
+/* ---------- Q4 그림 ---------- */
+(function(){
+  const s=mk(380,300,'350 140 380 300');
+  const A=P(465,220),B=P(440,370),C=P(598,370),D=P(648,220);
+  s.append(line(P(478,150),B),line(A,P(718,220)),line(P(360,370),C),line(D,P(568,436)));
+  arc(s,B,P(360,370),A,18,'100°',40);
+  arc(s,D,A,C,16,'70°',38);
+  txt(s,446,230,'A');txt(s,652,206,'D');txt(s,440,398,'B');txt(s,614,382,'C');
+  document.getElementById('fig4').append(s);
+})();
+
+/* ---------- Q5 그림 ---------- */
+(function(){
+  const s=mk(420,270,'330 145 420 270');
+  const A=P(575,213),B=P(400,330),C=P(565,380),D=P(675,365),E=P(685,295);
+  const Aext=P(505,163),Bext=P(340,370),Cext=P(625,400),Dext=P(738,357),Eext=P(690,245);
+  s.append(line(Aext,E),line(A,Bext),line(B,Cext),line(C,Dext),line(D,Eext));
+  arc(s,A,Aext,B,16,'?',34);
+  arc(s,B,Bext,C,18,'130°',40);
+  arc(s,C,D,B,16,'155°',36);
+  arc(s,D,E,C,14,'105°',36);
+  arc(s,E,A,D,14,'120°',38);
+  txt(s,598,212,'A');txt(s,392,318,'B');txt(s,563,410,'C');txt(s,672,396,'D');txt(s,708,306,'E');
+  document.getElementById('fig5').append(s);
+})();
+
+/* ---------- 채점 ---------- */
+const solved=new Set(), tried=new Set();
+const norm=v=>v.replace(/\s/g,'').replace(/[°도]/g,'');
+const Q={
+  1:{get:()=>[...q1box.querySelectorAll('[aria-pressed="true"]')].map(b=>+b.dataset.v).sort().join(','),
+     ok:v=>v==='1,3',
+     empty:v=>!v,
+     wrong:v=>{const n=v.split(',').filter(Boolean).length;
+       if(n!==2)return '정답은 2개예요. 고른 개수를 다시 확인해 보세요.';
+       if(v.includes('2'))return '원은 곡선으로 둘러싸여 있어요. 다각형은 <b>선분</b>으로만 둘러싸인 도형이에요.';
+       if(v.includes('4'))return '삼각기둥은 입체도형이에요. 다각형은 <b>평면도형</b>이에요.';
+       if(v.includes('5'))return '⑤는 선분이 끊어져 있어서 <b>둘러싸여</b> 있지 않아요.';
+       return '다각형의 뜻을 다시 떠올려 보세요.'},
+     exp:'①은 3개, ③은 8개의 선분으로 둘러싸인 평면도형이므로 다각형이에요. ②는 곡선, ④는 입체도형, ⑤는 열려 있는 도형이에요.'},
+  2:{get:()=>pick(2),ok:v=>v==='O',empty:v=>!v,
+     wrong:()=>'오각형의 "오"는 5를 뜻해요. 변을 하나씩 세어 보세요.',
+     exp:'오각형은 5개의 선분(변)으로 둘러싸인 다각형이에요. 꼭짓점도 5개, 변도 5개예요.'},
+  3:{get:()=>pick(3),ok:v=>v==='ㄹ',empty:v=>!v,
+     wrong:v=>({'ㄱ':'ㄱ은 꼭짓점 B의 <b>외각</b>이에요.','ㄴ':'ㄴ은 각이에요. 그것도 사각형의 내각 전체가 아니라 일부예요.','ㄷ':'선분 AC는 이웃하지 않는 두 꼭짓점을 이은 <b>대각선</b>이에요.','ㅁ':'ㅁ은 꼭짓점 C를 가리켜요.'})[v],
+     exp:'변은 다각형을 이루는 각 선분이에요. 선분 AD(ㄹ)가 사각형 ABCD의 변이에요.'},
+  4:{get:()=>norm(document.getElementById('a4').value),ok:v=>v==='80',empty:v=>!v,
+     wrong:()=>'100°는 B의 <b>외각</b>이에요. 한 꼭짓점에서 (내각) + (외각) = 180°예요.',
+     exp:'∠B의 내각 = 180° − 100° = 80°'},
+  5:{get:()=>norm(document.getElementById('a5').value),ok:v=>v==='70',empty:v=>!v,
+     wrong:()=>'오각형의 내각의 크기의 합은 540°예요. 먼저 ∠B의 내각을 구한 뒤 ∠A의 내각을 구해 보세요.',
+     hint:'① ∠B의 내각 = 180° − 130° = 50°<br>② 오각형의 내각의 합 = 180° × (5 − 2) = 540°',
+     exp:'∠A의 내각 = 540° − (50° + 155° + 105° + 120°) = 110°<br>∠A의 외각 = 180° − 110° = 70°'},
+  6:{get:()=>norm(document.getElementById('a6').value),ok:v=>['정팔각형','정8각형'].includes(v),empty:v=>!v,
+     wrong:v=>v==='팔각형'||v==='8각형'?'거의 다 왔어요! 변의 길이와 내각의 크기가 모두 같으면 무엇이라고 부를까요?':'선분 8개로 둘러싸인 다각형은 몇 각형일까요? 조건 가, 나도 함께 생각해 보세요.',
+     exp:'8개의 선분 → 팔각형, 변의 길이와 내각의 크기가 모두 같음 → 정다각형. 따라서 정팔각형이에요.'},
+  7:{get:()=>norm(document.getElementById('a7').value),ok:v=>['정십각형','정10각형'].includes(v),empty:v=>!v,
+     wrong:v=>v==='십각형'||v==='10각형'?'조건 나를 다시 읽어 보세요. 이름 앞에 붙는 글자가 있어요.':'n각형은 꼭짓점이 n개, 변이 n개예요. n + n = 20을 생각해 보세요.',
+     hint:'n각형의 꼭짓점의 개수와 변의 개수는 둘 다 n이에요.',
+     exp:'n + n = 20이므로 n = 10 → 십각형. 조건 나에 의해 정십각형이에요.'}
+};
+function pick(g){const b=document.querySelector(`[data-group="${g}"] [aria-pressed="true"]`);return b?b.dataset.v:''}
+document.querySelectorAll('.choices').forEach(c=>c.addEventListener('click',e=>{
+  const b=e.target.closest('.chip');if(!b)return;
+  c.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));
+  if(c.dataset.group==='3'){const seg=document.getElementById('seg-r');seg&&seg.classList.toggle('sel-hl',b.dataset.v==='ㄹ'&&false)}
+}));
+function fb(n,state,title,body){const f=document.querySelector(`#q${n} .fb`);f.hidden=false;f.dataset.s=state;f.innerHTML=`<strong>${title}</strong>${body}`}
+function check(n){
+  const q=Q[n],v=q.get();
+  if(q.empty(v)){fb(n,'hint','답을 먼저 골라 주세요.','답을 고르거나 입력한 뒤 확인을 눌러 주세요.');return}
+  tried.add(n);
+  if(q.ok(v)){solved.add(n);document.getElementById('q'+n).classList.add('solved');fb(n,'ok','정답이에요!',q.exp);
+    if(n===3)document.getElementById('seg-r').classList.add('sel-hl');}
+  else{solved.delete(n);document.getElementById('q'+n).classList.remove('solved');fb(n,'bad','다시 생각해 보세요.',q.wrong(v))}
+  update();
+}
+document.querySelectorAll('[data-check]').forEach(b=>b.onclick=()=>check(+b.dataset.check));
+document.querySelectorAll('[data-hint]').forEach(b=>b.onclick=()=>{const n=+b.dataset.hint;fb(n,'hint','힌트',Q[n].hint)});
+['a4','a5','a6','a7'].forEach(id=>document.getElementById(id).addEventListener('keydown',e=>{if(e.key==='Enter')check(+id.slice(1))}));
+function update(){
+  const k=solved.size;
+  document.getElementById('barFill').style.width=(k/7*100)+'%';
+  document.getElementById('progTxt').textContent=`${k} / 7 해결`;
+  document.getElementById('score').textContent=`${k} / 7`;
+  document.getElementById('resultMsg').textContent=
+    k===7?'모든 문제를 해결했어요! 다각형의 뜻, 내각과 외각, 정다각형을 완벽하게 정리했네요.':
+    tried.size===0?'아직 푼 문제가 없어요. 01번부터 시작해 보세요.':
+    `${7-k}문제 남았어요. 초록 테두리가 없는 문제를 다시 확인해 보세요.`;
+}
+document.getElementById('reset').onclick=()=>{
+  solved.clear();tried.clear();
+  document.querySelectorAll('[aria-pressed]').forEach(b=>b.setAttribute('aria-pressed','false'));
+  document.querySelectorAll('.q').forEach(q=>q.classList.remove('solved'));
+  document.querySelectorAll('.fb').forEach(f=>f.hidden=true);
+  ['a4','a5','a6','a7'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('seg-r').classList.remove('sel-hl');
+  update();window.scrollTo({top:0,behavior:'smooth'});
+};
+</script>
+<script>
+(function(){
+  const KEY='numbertalk-student';
+  const gate=document.getElementById('gate'),fId=document.getElementById('g-id'),fName=document.getElementById('g-name'),err=document.getElementById('g-err');
+  let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+  if(saved){fId.value=saved.id||'';fName.value=saved.name||''}
+  const inner=document.querySelector('header.top .inner');
+  const who=document.createElement('div');who.className='who';who.innerHTML='<span id="who-txt"></span><button type="button" id="who-edit">바꾸기</button>';
+  inner.insertBefore(who,inner.children[1]||null);
+  const res=document.querySelector('.result');const line=document.createElement('p');line.className='who-line';res.insertBefore(line,res.firstChild);
+  function start(e){
+    e.preventDefault();
+    const id=fId.value.trim(),name=fName.value.trim();
+    if(!id){err.textContent='학번을 입력해 주세요.';fId.focus();return}
+    if(!/^\d{3,6}$/.test(id)){err.textContent='학번은 숫자로만 입력해 주세요. 예: 10101';fId.focus();return}
+    if(!name){err.textContent='이름을 입력해 주세요.';fName.focus();return}
+    err.textContent='';
+    try{localStorage.setItem(KEY,JSON.stringify({id,name}))}catch(e){}
+    document.getElementById('who-txt').textContent=id+' '+name;line.textContent=id+' '+name;
+    document.body.classList.add('started');window.scrollTo(0,0);
+  }
+  gate.addEventListener('submit',start);
+  document.getElementById('who-edit').onclick=()=>{document.body.classList.remove('started');window.scrollTo(0,0);fId.focus()};
+})();
+</script>
+<script>
+(function(){
+  /* 결과를 받을 Google Apps Script 웹 앱 주소 */
+  const SEND_URL = 'https://script.google.com/macros/s/AKfycbx8g66a3W9ROcyNmIaaNl7wHjVYdP0vUFdnJSltnQ1nPy-SuEil-r_JR3DuoUzjyj41OQ/exec';
+  const act = document.querySelector('.gate-step').textContent.replace(/[^0-9]/g,'');
+  const title = document.querySelector('.gate-card h1').textContent.trim();
+  const qs = [...document.querySelectorAll('article.q')];
+  let t0 = null, tries = {};
+  const res = document.querySelector('.result');
+  const box = document.createElement('div'); box.className = 'send-box';
+  box.innerHTML = '<div class="send-stats"><span>걸린 시간 <b id="st-time">0:00</b></span><span>시도 <b id="st-tries">0</b>번</span></div>'+
+    '<a class="send-btn" id="send-btn" target="_blank" rel="noopener" href="#">결과 보내기</a>'+
+    '<p class="send-note" id="send-note">다 풀었으면 결과 보내기를 눌러요. 새 창에 \u2018제출 완료\u2019가 보이면 끝이에요.</p>';
+  const reset = document.getElementById('reset'); res.insertBefore(box, reset);
+  const btn = document.getElementById('send-btn');
+  if(!SEND_URL || SEND_URL.indexOf('%%')===0){ btn.setAttribute('aria-disabled','true'); document.getElementById('send-note').textContent='선생님이 결과 받는 곳을 아직 연결하지 않았어요.'; }
+  const fmt = s => Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+  const sec = () => t0 ? Math.round((Date.now()-t0)/1000) : 0;
+  const total = () => Object.values(tries).reduce((a,b)=>a+b,0);
+  function stats(){ document.getElementById('st-time').textContent = fmt(sec()); document.getElementById('st-tries').textContent = total(); }
+  setInterval(stats, 1000);
+  /* 시작하기를 누른 순간부터 시간 재기 */
+  new MutationObserver(()=>{ if(document.body.classList.contains('started') && !t0){ t0 = Date.now(); stats(); } }).observe(document.body,{attributes:true,attributeFilter:['class']});
+  /* 확인을 눌러 채점될 때마다 시도 1번 */
+  qs.forEach((q,i)=>{ const fb=q.querySelector('.fb'); if(!fb) return;
+    new MutationObserver(()=>{ const s=fb.dataset.s; if(!fb.hidden && (s==='ok'||s==='bad')){ tries[i+1]=(tries[i+1]||0)+1; stats(); } }).observe(fb,{childList:true}); });
+  reset.addEventListener('click',()=>{ tries={}; t0=Date.now(); stats(); });
+  btn.addEventListener('click',()=>{
+    const who=(document.getElementById('who-txt').textContent||'').trim().split(' ');
+    const solved=qs.filter(q=>q.classList.contains('solved')).length;
+    const detail=qs.map((q,i)=>(i+1)+'번:'+(tries[i+1]||0)+(q.classList.contains('solved')?'':'(미해결)')).join(', ');
+    const p=new URLSearchParams({act, title, id:who[0]||'', name:who.slice(1).join(' '), solved, total:qs.length, sec:sec(), time:fmt(sec()), tries:total(), detail});
+    btn.href = SEND_URL + (SEND_URL.includes('?')?'&':'?') + p.toString();
+  });
+})();
+</script>
+
+<a href="../index.html" id="home-btn" aria-label="수학 활동실로 돌아가기" style="position:fixed;left:12px;bottom:12px;z-index:99999;background:#24303a;color:#fff;font:600 13px 'Noto Sans KR',sans-serif;padding:7px 12px;border-radius:999px;text-decoration:none;opacity:.85;box-shadow:0 2px 8px rgba(0,0,0,.2)">⌂ 활동실</a>
+</body></html>

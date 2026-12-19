@@ -1,0 +1,352 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>7. 작도와 삼각형 마무리</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&family=Jua&display=swap">
+<style>
+:root{
+  --bg:#EEF1F8; --card:#FFFFFF; --ink:#1A2133; --muted:#5B6479; --line:#D5DAE7;
+  --accent:#3B55D9; --accent-soft:#E3E8FB; --ok:#1C8657; --ok-soft:#DDF3E8;
+  --bad:#C8412F; --bad-soft:#FBE5E1; --chip:#F5F7FC; --figure:#FFFFFF;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#121624; --card:#1B2032; --ink:#E7EAF3; --muted:#9AA3BA; --line:#2E3550;
+    --accent:#8497FF; --accent-soft:#262E55; --ok:#4CC98E; --ok-soft:#173528;
+    --bad:#FF8574; --bad-soft:#3C1F1B; --chip:#232A40; --figure:#FFFFFF;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#121624; --card:#1B2032; --ink:#E7EAF3; --muted:#9AA3BA; --line:#2E3550;
+  --accent:#8497FF; --accent-soft:#262E55; --ok:#4CC98E; --ok-soft:#173528;
+  --bad:#FF8574; --bad-soft:#3C1F1B; --chip:#232A40; --figure:#FFFFFF;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:16px;line-height:1.6;padding-inline:16px;padding-block:24px 48px;margin:0}
+.wrap{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+header{display:flex;flex-direction:column;gap:6px}
+.eyebrow{font-size:13px;letter-spacing:.06em;color:var(--muted);font-weight:500}
+h1{font-family:"Jua","IBM Plex Sans KR",sans-serif;font-weight:400;font-size:clamp(26px,5vw,34px);line-height:1.2;margin:0;text-wrap:balance}
+.progress{display:flex;gap:6px}
+.progress span{flex:1;height:8px;border-radius:4px;background:var(--line);transition:background .3s}
+.progress span.now{background:var(--accent)}
+.progress span.ok{background:var(--ok)}
+.progress span.retry{background:#E0A131}
+.meta{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:18px}
+.figure{background:var(--figure);border-radius:10px;padding:8px;border:1px solid var(--line)}
+.figure img{display:block;width:100%;height:auto}
+.ask{font-weight:700;font-size:17px;margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:inherit;font-size:18px;min-width:52px;padding:8px 12px;border-radius:10px;border:2px solid var(--line);background:var(--chip);color:var(--ink);cursor:pointer;transition:all .15s;text-align:left}
+.chip small{font-size:15px;margin-left:6px;color:var(--muted)}
+.chip:hover{border-color:var(--accent)}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.chip[aria-pressed="true"] small{color:#fff}
+.chip:disabled{cursor:default;opacity:.85}
+.chips.col{flex-direction:column;align-items:stretch}
+.numrow{display:flex;align-items:center;gap:10px;font-size:18px;flex-wrap:wrap}
+.numrow input{font:inherit;font-size:22px;width:180px;padding:8px 12px;border-radius:10px;border:2px solid var(--line);background:var(--chip);color:var(--ink);text-align:center}
+.numrow input:focus{outline:none;border-color:var(--accent)}
+.blanks{display:flex;flex-direction:column;gap:12px}
+.blankrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:17px}
+.bl{font:inherit;font-size:20px;width:84px;padding:6px 10px;border-radius:10px;border:2px solid var(--line);background:var(--chip);color:var(--ink);text-align:center}
+.bl:focus{outline:none;border-color:var(--accent)}
+.bl.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.bl.right{border-color:var(--ok)}
+.fixed{width:22px;height:48px;font-size:20px!important;display:grid;place-items:center;font-size:24px;font-weight:700;color:var(--muted)}
+.slots{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.slot{width:42px;height:48px;font-size:20px!important;border-radius:10px;border:2px dashed var(--line);display:grid;place-items:center;font-size:24px;font-weight:700;background:var(--chip)}
+.slot.fill{border-style:solid;border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.arrow{font-size:15px;color:var(--muted)}
+.hint{font-size:14px;color:var(--muted);margin:0}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.btn{font:inherit;font-weight:700;font-size:16px;padding:12px 22px;border-radius:10px;border:none;cursor:pointer}
+.btn.primary{background:var(--accent);color:#fff}
+.btn.primary:disabled{opacity:.4;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.fb{border-radius:10px;padding:14px 16px;font-size:15px}
+.fb b{display:block;font-size:17px;margin-bottom:2px}
+.fb.ok{background:var(--ok-soft);color:var(--ok)}
+.fb.bad{background:var(--bad-soft);color:var(--bad)}
+.fb p{margin:0;color:var(--ink)}
+.done{text-align:center;align-items:center}
+.score{font-family:"Jua",sans-serif;font-size:56px;line-height:1;color:var(--accent);font-variant-numeric:tabular-nums}
+.code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:24px;letter-spacing:.15em;background:var(--accent-soft);color:var(--accent);padding:10px 18px;border-radius:10px;font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td,th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--muted);font-weight:500;font-size:13px;white-space:nowrap}
+.tag{font-size:13px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.tag.ok{background:var(--ok-soft);color:var(--ok)}
+.tag.retry{background:#FBEFD6;color:#8A5A00}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+.ink-wrap{position:relative;padding:0;overflow:hidden}
+.ink-wrap img{padding:8px}
+.ink-space{height:200px;border-top:1px dashed #C9CFDD;color:#A3AABB;font-size:13px;padding:8px 12px;user-select:none}
+.ink-wrap canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.ink-wrap.off canvas{pointer-events:none;touch-action:auto}
+.ink-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tool{font:inherit;font-size:14px;font-weight:500;padding:7px 12px;border-radius:999px;border:2px solid var(--line);background:var(--chip);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.tool[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.tool .dot{width:12px;height:12px;border-radius:50%}
+.tool.toggle{margin-left:auto}
+.ink-label{font-size:13px;color:var(--muted);font-weight:500}
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">중학교 1학년 · 작도와 합동</div>
+    <h1>7. 작도와 삼각형 마무리 문제</h1>
+  </header>
+  <div class="progress" id="progress"></div>
+  <div class="meta"><span id="qlabel"></span><span id="timelabel">풀이 시간 0초</span><span id="scorelabel"></span></div>
+  <main id="stage"></main>
+</div>
+
+<script>
+(function(){
+const OL=t=>`<span style="text-decoration:overline;font-family:'Times New Roman',Georgia,serif;font-size:1.1em">${t}</span>`;
+const AN=t=>`<span style="font-family:'Times New Roman',Georgia,serif;font-size:1.1em">${t}</span>`;
+const N=["①","②","③","④","⑤"];
+const MC=(img,ask,answer,extra,miss,explain)=>({img,ask,type:"pick",options:N,answer,extra,miss,explain});
+const Q = [
+  MC("q1.png","작도에 대한 설명으로 옳지 않은 것을 모두 골라요. (정답 2개)",["②","④"],
+    "옳은 설명이 섞여 있어요. 작도에서는 눈금 없는 자와 컴퍼스만 사용한다는 것을 떠올려 보세요.",
+    "하나를 더 골라야 해요. 작도에서 쓰지 않는 도구가 나온 설명을 찾아보세요.",
+    "② 두 선분의 길이를 비교할 때는 컴퍼스를 사용해요. ④ 작도에서는 각도기를 사용하지 않아요."),
+  { img:"q2.png", ask:"□ 안에 알맞은 말을 써요.", type:"blanks",
+    blanks:[{pre:"삼각형 ABC는", post:"이(가) 된다.", accept:["정삼각형"]}],
+    hint:"반지름이 AB인 원을 그렸으니 AC와 BC의 길이는 얼마일까요? 세 변의 길이를 비교해 보세요.",
+    show:"정삼각형", explain:"AB = AC = BC로 세 변의 길이가 모두 같으므로 삼각형 ABC는 정삼각형이에요." },
+  MC("q3.png","선분 OA와 길이가 같은 선분이 아닌 것을 모두 골라요. (정답 2개)",["②","③"],
+    "OA와 길이가 같은 선분이 섞여 있어요. 점 O와 점 P를 중심으로 같은 반지름의 원을 그렸어요.",
+    "하나를 더 골라야 해요. 원의 반지름이 아닌 선분을 찾아보세요.",
+    "OA = OB = PC = PD예요. AB와 CD는 두 교점 사이의 거리라서 OA와 길이가 달라요."),
+  MC("q4.png","옳지 않은 것을 골라요.",["④"],
+    "그 설명은 옳아요. 같은 반지름으로 그린 원과 옮긴 길이를 다시 확인해 보세요.","하나를 골라 보세요.",
+    "AB = AC = PQ = PR, BC = QR이에요. AB와 BC는 길이가 같지 않아요. ⑤ ∠BAC = ∠QPR(동위각)이고 ∠QPR = ∠DPB(맞꼭지각)이에요."),
+  MC("q5.png","옳지 않은 것을 골라요.",["④"],
+    "그 설명은 옳아요. 같은 반지름으로 그린 원과 옮긴 길이를 다시 확인해 보세요.","하나를 골라 보세요.",
+    "QC = QD = PA = PB이고 CD = AB예요. QC와 CD는 길이가 같지 않아요."),
+  MC("q6.png","세 변의 길이로 삼각형을 그릴 수 없는 것을 골라요.",["④"],
+    "그 길이로는 삼각형을 그릴 수 있어요. 가장 긴 변과 나머지 두 변의 합을 비교해 보세요.","하나를 골라 보세요.",
+    "④ 9 = 3 + 6이에요. 가장 긴 변이 나머지 두 변의 합과 같으면 삼각형을 그릴 수 없어요."),
+  MC("q7.png","x의 값이 될 수 있는 것을 골라요.",["⑤"],
+    "그 값을 넣어 세 변의 길이를 구해 보세요. 가장 긴 변 x + 8이 나머지 두 변의 합보다 작아야 해요.","하나를 골라 보세요.",
+    "x + 8 < (x − 1) + (x + 3) = 2x + 2 이므로 x > 6이에요. 보기 중에서는 7이에요. (x = 7이면 6, 10, 15 → 15 < 16)"),
+  MC("q8.png","만들 수 있는 서로 다른 삼각형의 개수를 골라요.",["③"],
+    "3개를 고르는 방법을 모두 써 보고, 각각 삼각형이 되는지 확인해 보세요.","하나를 골라 보세요.",
+    "(4, 6, 7), (4, 6, 8), (4, 7, 8), (6, 7, 8) 네 가지 모두 가장 긴 변 < 나머지 두 변의 합이에요. 그래서 4개예요."),
+  MC("q9.png","△ABC가 하나로 정해지는 것을 모두 골라요. (정답 2개)",["②","④"],
+    "하나로 정해지지 않는 것이 섞여 있어요. 주어진 각이 두 변의 끼인각인지, 세 변이 삼각형이 되는지 확인해 보세요.",
+    "하나를 더 골라야 해요. 두 각이 주어지면 나머지 한 각도 구할 수 있어요.",
+    "② 두 변과 그 끼인각 ∠B ④ ∠B = 40°를 구할 수 있어 한 변 AB와 양 끝 각 → 하나로 정해져요. ①은 14 = 6 + 8, ③⑤는 끼인각이 아니에요."),
+  MC("q10.png","∠A = 60°일 때, 필요한 조건이 아닌 것을 모두 골라요. (정답 2개)",["①","⑤"],
+    "필요한 조건이 섞여 있어요. ∠A와 함께 주어지면 '두 변과 끼인각'이나 '한 변과 양 끝 각'이 되는지 확인해 보세요.",
+    "하나를 더 골라야 해요. ∠A가 끼인각이 아닌 경우와 세 각만 주어지는 경우를 찾아보세요.",
+    "① ∠A는 AB와 BC의 끼인각이 아니에요. ⑤ 세 각만 알면 크기가 다른 삼각형이 무수히 많아요. ②는 두 변과 끼인각, ③④는 한 변과 양 끝 각이 돼요.")
+];
+
+const state = Q.map(()=>({tries:0, solved:false, ms:0}));
+let cur = 0, order = [];
+let startAll = Date.now(), qStart = Date.now(), endAll = null;
+function fmt(ms){const t=Math.round(ms/1000),m=Math.floor(t/60),s=t%60;return m?`${m}분 ${s}초`:`${s}초`;}
+setInterval(()=>{const el=document.getElementById('timelabel'); if(el) el.textContent='풀이 시간 '+fmt((endAll||Date.now())-startAll);},1000);
+const stage = document.getElementById('stage');
+
+function renderProgress(){
+  const p = document.getElementById('progress'); p.innerHTML='';
+  Q.forEach((_,i)=>{
+    const s=document.createElement('span');
+    if(state[i].solved) s.className = state[i].tries===1?'ok':'retry';
+    else if(i===cur) s.className='now';
+    p.appendChild(s);
+  });
+  const first = state.filter(s=>s.solved&&s.tries===1).length;
+  document.getElementById('qlabel').textContent = cur<Q.length?`문제 ${cur+1} / ${Q.length}`:'완료';
+  document.getElementById('scorelabel').textContent = `한 번에 맞힌 문제 ${first}개`;
+}
+
+function answerArea(q){
+  if(q.type==='pick') return `<div class="chips" id="chips">${q.options.map(o=>`<button class="chip" data-v="${o}" aria-pressed="false">${q.seg?OL(o):o}</button>`).join('')}</div><p class="hint">${q.answer.length>1?'맞는 것을 모두 눌러 고르세요.':'맞는 것을 눌러 고르세요.'} 다시 누르면 선택이 풀려요.</p>`;
+  if(q.type==='blanks') return `<div class="blanks">${q.blanks.map((b,i)=>`<label class="blankrow"><span>${b.pre}</span><input class="bl" data-i="${i}" type="text" autocomplete="off" autocapitalize="characters" aria-label="${i+1}번째 빈칸">${b.post?`<span>${b.post}</span>`:''}</label>`).join('')}</div>`;
+  const pat=q.pattern||q.answer.map(()=>null);
+  return `<div class="slots" id="slots">${pat.map((f,i)=>`${i?'<span class="arrow">➡</span>':''}${f?`<div class="fixed">${f}</div>`:'<div class="slot"></div>'}`).join('')}</div>
+    <div class="chips" id="chips">${q.options.map(o=>`<button class="chip" data-v="${o}" aria-pressed="false">${o}</button>`).join('')}<button class="btn ghost" id="reset" type="button">다시 놓기</button></div>
+    <p class="hint">먼저 하는 것부터 차례대로 누르세요.</p>`;
+}
+
+function render(){
+  renderProgress();
+  if(cur>=Q.length) return renderDone();
+  const q=Q[cur]; order=[];
+  stage.innerHTML=`
+  <section class="card">
+    <div class="ink-tools" id="inktools">
+      <span class="ink-label">손글씨</span>
+      <button class="tool" data-pen="#1A2133" aria-pressed="true"><span class="dot" style="background:#1A2133"></span>검정</button>
+      <button class="tool" data-pen="#D93A2B" aria-pressed="false"><span class="dot" style="background:#D93A2B"></span>빨강</button>
+      <button class="tool" data-pen="#2F55D4" aria-pressed="false"><span class="dot" style="background:#2F55D4"></span>파랑</button>
+      <button class="tool" data-eraser="1" aria-pressed="false">지우개</button>
+      <button class="tool" id="inkclear">모두 지우기</button>
+      <button class="tool toggle" id="inktoggle" aria-pressed="true">쓰기 켜짐</button>
+    </div>
+    <div class="figure ink-wrap" id="inkwrap"><img src="${q.img}" alt="${cur+1}번 문제"><div class="ink-space">여기에 풀이를 써 보세요</div><canvas id="ink" aria-label="손글씨 풀이 공간"></canvas></div>
+    <p class="ask">${q.ask}</p>
+    ${answerArea(q)}
+    <div id="fb"></div>
+    <div class="actions"><button class="btn primary" id="check" disabled>정답 확인</button></div>
+  </section>`;
+  setupInk();
+  const check=document.getElementById('check');
+  if(q.type==='pick'){
+    stage.querySelectorAll('.chip').forEach(b=>b.addEventListener('click',()=>{
+      const on=b.getAttribute('aria-pressed')!=='true';
+      if(q.answer.length===1) stage.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed','false'));
+      b.setAttribute('aria-pressed', on?'true':'false');
+      check.disabled = !stage.querySelector('.chip[aria-pressed="true"]');
+      clearFb();
+    }));
+  } else if(q.type==='blanks'){
+    const ins=[...stage.querySelectorAll('.bl')];
+    ins.forEach((n,i)=>{
+      n.addEventListener('input',()=>{n.classList.remove('wrong'); check.disabled = ins.some(x=>x.value.trim()===''); clearFb();});
+      n.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault(); if(i<ins.length-1&&ins[i+1].value.trim()==='') ins[i+1].focus(); else if(!check.disabled) grade();}});
+    });
+  } else {
+    const drawSlots=()=>{
+      stage.querySelectorAll('.slot').forEach((s,i)=>{s.textContent=order[i]||''; s.classList.toggle('fill',!!order[i]);});
+      stage.querySelectorAll('.chip').forEach(b=>{const used=order.includes(b.dataset.v); b.setAttribute('aria-pressed',used?'true':'false');});
+      check.disabled = order.length<q.answer.length;
+    };
+    stage.querySelectorAll('.chip').forEach(b=>b.addEventListener('click',()=>{
+      if(state[cur].solved) return;
+      const v=b.dataset.v;
+      if(order.includes(v)) order=order.filter(x=>x!==v);
+      else if(order.length<q.answer.length) order.push(v);
+      drawSlots(); clearFb();
+    }));
+    document.getElementById('reset').addEventListener('click',()=>{ if(state[cur].solved) return; order=[]; drawSlots(); clearFb(); });
+    drawSlots();
+  }
+  check.addEventListener('click',grade);
+}
+
+function clearFb(){ const f=document.getElementById('fb'); if(f && !state[cur].solved) f.innerHTML=''; }
+const norm=s=>s.replace(/\s+/g,'').replace(/[.。∠]/g,'').replace(/선분/g,'').replace(/[\u0305\u203E¯]/g,'').toUpperCase();
+
+function grade(){
+  const q=Q[cur], st=state[cur]; st.tries++;
+  let ok=false, msg='';
+  if(q.type==='pick'){
+    const sel=[...stage.querySelectorAll('.chip[aria-pressed="true"]')].map(b=>b.dataset.v);
+    const hasExtra = sel.some(v=>!q.answer.includes(v));
+    const hasMiss = q.answer.some(v=>!sel.includes(v));
+    ok = !hasExtra && !hasMiss;
+    msg = hasExtra ? q.extra : q.miss;
+  } else if(q.type==='blanks'){
+    ok=true;
+    stage.querySelectorAll('.bl').forEach((n,i)=>{const good=q.blanks[i].accept.includes(norm(n.value)); n.classList.toggle('wrong',!good); n.classList.toggle('right',good); if(!good) ok=false;});
+    msg = q.hint;
+  } else {
+    ok = order.join('')===q.answer.join('');
+    msg = q.hint;
+  }
+  const fb=document.getElementById('fb');
+  if(ok){
+    st.solved=true; st.ms = Date.now()-qStart;
+    if(cur===Q.length-1) endAll = Date.now();
+    fb.innerHTML=`<div class="fb ok"><b>정답이에요!</b><p>${q.explain}</p></div>`;
+    stage.querySelectorAll('.chip,#reset').forEach(b=>b.disabled=true);
+    stage.querySelectorAll('.bl').forEach(n=>n.disabled=true);
+    const act=stage.querySelector('.actions');
+    act.innerHTML=`<button class="btn primary" id="next">${cur===Q.length-1?'결과 보기':'다음 문제'}</button>`;
+    const nx=document.getElementById('next'); nx.focus();
+    nx.addEventListener('click',()=>{cur++; qStart=Date.now(); render(); window.scrollTo({top:0,behavior:'smooth'});});
+    renderProgress();
+  } else {
+    fb.innerHTML=`<div class="fb bad"><b>다시 생각해 봐요</b><p>${msg}</p></div>`;
+  }
+}
+
+function showAns(q){
+  if(q.type==='blanks') return q.show;
+  if(q.seg) return q.answer.map(OL).join(', ');
+  if(q.type==='order') return (q.pattern?q.pattern.map((f,i,a)=>f||q.answer[a.slice(0,i).filter(x=>!x).length]):q.answer).join(' → ');
+  return q.answer.join(', ');
+}
+
+function renderDone(){
+  const first = state.filter(s=>s.tries===1).length;
+  const code = 'MR-' + first + state.map(s=>s.tries).join('');
+  stage.innerHTML=`
+  <section class="card done">
+    <div class="eyebrow">모든 문제를 풀었어요</div>
+    <div class="score">${first} / ${Q.length}</div>
+    <p style="margin:0">한 번에 맞힌 문제 수예요. 선생님께 아래 완료 코드를 보여 주세요.</p>
+    <p style="margin:0;font-size:18px">걸린 시간 <b style="font-variant-numeric:tabular-nums">${fmt(endAll-startAll)}</b></p>
+    <div class="code">${code}</div>
+    <table>
+      <thead><tr><th>문제</th><th>정답</th><th>시도</th><th>시간</th><th>결과</th></tr></thead>
+      <tbody>${Q.map((q,i)=>`<tr><td>${i+1}번</td><td>${showAns(q)}</td><td>${state[i].tries}회</td><td style="font-variant-numeric:tabular-nums">${fmt(state[i].ms)}</td><td><span class="tag ${state[i].tries===1?'ok':'retry'}">${state[i].tries===1?'한 번에':'다시 풀어 맞힘'}</span></td></tr>`).join('')}</tbody>
+    </table>
+    <div class="actions"><button class="btn ghost" id="again">처음부터 다시 풀기</button></div>
+  </section>`;
+  document.getElementById('again').addEventListener('click',()=>{
+    state.forEach(s=>{s.tries=0;s.solved=false;s.ms=0}); cur=0; startAll=qStart=Date.now(); endAll=null; render();
+  });
+}
+
+let inkOn = true;
+function setupInk(){
+  const wrap=document.getElementById('inkwrap'), cv=document.getElementById('ink');
+  if(!wrap||!cv) return;
+  const ctx=cv.getContext('2d');
+  let pen={color:'#1A2133', eraser:false}, drawing=false, last=null, dpr=1, e_type='mouse';
+  function size(){
+    const r=wrap.getBoundingClientRect(); dpr=window.devicePixelRatio||1;
+    const w=Math.round(r.width*dpr), h=Math.round(r.height*dpr);
+    if(!w||!h||(cv.width===w&&cv.height===h)) return;
+    const old=document.createElement('canvas'); old.width=cv.width; old.height=cv.height;
+    if(cv.width&&cv.height) old.getContext('2d').drawImage(cv,0,0);
+    cv.width=w; cv.height=h;
+    if(old.width&&old.height) ctx.drawImage(old,0,0,w,h);
+  }
+  const img=wrap.querySelector('img');
+  if(img.complete) size(); else img.addEventListener('load',size);
+  size();
+  if(window.ResizeObserver) new ResizeObserver(size).observe(wrap);
+  wrap.classList.toggle('off',!inkOn);
+  const pos=e=>{const r=cv.getBoundingClientRect();return {x:(e.clientX-r.left)*dpr,y:(e.clientY-r.top)*dpr,p:e.pressure||0.5};};
+  function line(a,b){
+    ctx.save();
+    ctx.globalCompositeOperation=pen.eraser?'destination-out':'source-over';
+    ctx.strokeStyle=pen.color; ctx.lineCap='round'; ctx.lineJoin='round';
+    ctx.lineWidth=(pen.eraser?22:(e_type==='pen'?1.6+b.p*2.4:3))*dpr;
+    ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke(); ctx.restore();
+  }
+  cv.addEventListener('pointerdown',e=>{ if(!inkOn) return; e.preventDefault(); cv.setPointerCapture(e.pointerId); e_type=e.pointerType; drawing=true; last=pos(e); line(last,{...last,x:last.x+0.01}); });
+  cv.addEventListener('pointermove',e=>{ if(!drawing) return; e.preventDefault(); const pts=e.getCoalescedEvents?e.getCoalescedEvents():[e]; for(const pe of pts){const p=pos(pe); line(last,p); last=p;} });
+  const stop=()=>{drawing=false; last=null;};
+  cv.addEventListener('pointerup',stop); cv.addEventListener('pointercancel',stop); cv.addEventListener('pointerleave',stop);
+  const tools=document.getElementById('inktools');
+  tools.querySelectorAll('[data-pen],[data-eraser]').forEach(b=>b.addEventListener('click',()=>{
+    tools.querySelectorAll('[data-pen],[data-eraser]').forEach(x=>x.setAttribute('aria-pressed','false'));
+    b.setAttribute('aria-pressed','true');
+    pen = b.dataset.eraser ? {color:'#000',eraser:true} : {color:b.dataset.pen,eraser:false};
+    if(!inkOn) document.getElementById('inktoggle').click();
+  }));
+  document.getElementById('inkclear').addEventListener('click',()=>ctx.clearRect(0,0,cv.width,cv.height));
+  const tg=document.getElementById('inktoggle');
+  const syncTg=()=>{tg.setAttribute('aria-pressed',inkOn?'true':'false'); tg.textContent=inkOn?'쓰기 켜짐':'쓰기 꺼짐 (스크롤)'; wrap.classList.toggle('off',!inkOn);};
+  syncTg();
+  tg.addEventListener('click',()=>{inkOn=!inkOn; syncTg();});
+}
+render();
+})();
+</script>
+
+<a href="../../index.html" id="home-btn" aria-label="수학 활동실로 돌아가기" style="position:fixed;left:12px;bottom:12px;z-index:99999;background:#24303a;color:#fff;font:600 13px 'Noto Sans KR',sans-serif;padding:7px 12px;border-radius:999px;text-decoration:none;opacity:.85;box-shadow:0 2px 8px rgba(0,0,0,.2)">⌂ 활동실</a>
+</body></html>
