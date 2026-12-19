@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>[활동1] 입체도형 회전체 탐구실</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 교실 칠판 옆 실험대 — 친절하고 또렷하게, 중1 눈높이
+   IDEA: 도자기 물레 — 평면도형을 축에 걸고 한 바퀴 돌리면 입체가 생긴다
+   PICTURE: 손으로 돌려 볼 수 있는 3D 입체 + 평면도형이 축을 따라 쓸고 지나가는 애니메이션
+   COLOUR and TYPE: 교과서 파랑이 주인, 하늘색 보조, 회전축·정답은 주황 / Do Hyeon 제목 + Noto Sans KR 본문
+   LAYOUT: 왼쪽 3D 실험대(크게), 오른쪽 탭(개념 확인 · 예제 01), 600px 아래에서는 위아래로 */
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#0f1729);--ink:light-dark(#14213d,#e8eefc);--sub:light-dark(#51607e,#a9b7d6);
+ --blue:#2f63e6;--sky:light-dark(#e8f0ff,#18264a);--line:light-dark(#d5e0f7,#2a3b66);
+ --acc:#ff7a1a;--ok:light-dark(#0f8a4c,#4ad68f);--bad:light-dark(#d4342b,#ff7b72);--card:light-dark(#ffffff,#14203b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Do Hyeon","Noto Sans KR",sans-serif;font-weight:400;line-height:1.1;margin:0}
+.top{background:var(--blue);color:#fff;padding:22px max(4vw,16px) 20px}
+.top h1{font-size:clamp(32px,5vw,46px)}
+.top p{margin:6px 0 0;opacity:.9;max-width:60ch}
+.lab{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:0;max-width:1240px;margin:0 auto}
+.stage{position:relative;background:var(--sky);min-height:560px;border-right:1px solid var(--line)}
+.fig{position:absolute;inset:0;touch-action:none;cursor:grab}.fig:active{cursor:grabbing}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.tag{position:absolute;left:18px;top:16px;pointer-events:none}
+.tag b{display:block;font:400 34px/1.1 "Do Hyeon",sans-serif}
+.tag span{color:var(--sub);font-size:14px}
+.legend{position:absolute;left:12px;bottom:66px;display:flex;gap:8px;flex-wrap:wrap}
+.legend[hidden]{display:none}
+.legend button{font-size:14px;min-height:40px;padding:6px 12px;color:var(--sub);background:var(--card)}
+.legend button[aria-pressed=true]{border-color:var(--acc);color:var(--ink);font-weight:700}
+.legend button[aria-pressed=false] i,.legend button[aria-pressed=false] em{opacity:.25}
+.legend i{display:inline-block;width:22px;border-top:3px dashed var(--acc);vertical-align:middle;margin-right:6px}
+.legend em{font-style:normal;display:inline-block;width:14px;height:14px;background:var(--acc);opacity:.6;vertical-align:-2px;margin-right:6px}
+.tools{position:absolute;left:12px;right:12px;bottom:12px;display:flex;gap:8px;flex-wrap:wrap}
+button{font:inherit;color:inherit;cursor:pointer;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);padding:8px 14px}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button:hover{border-color:var(--blue)}
+button:disabled{opacity:.4;cursor:not-allowed}
+.tools button{font-size:15px}
+.tools .go{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
+.hint{position:absolute;right:16px;top:18px;font-size:13px;color:var(--sub);pointer-events:none}
+.side{padding:18px clamp(16px,2.4vw,28px) 28px}
+.tabs{display:flex;gap:6px;border-bottom:2px solid var(--line);margin-bottom:16px}
+.tabs button{border:0;border-radius:10px 10px 0 0;background:none;font-weight:700;color:var(--sub);margin-bottom:-2px;border-bottom:3px solid transparent}
+.tabs button[aria-selected=true]{color:var(--blue);border-bottom-color:var(--blue)}
+.pane[hidden]{display:none}
+.q{font-size:19px;font-weight:700;margin:0 0 12px}
+.box{border:1.5px solid var(--line);border-radius:14px;padding:12px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.opt{text-align:left;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 12px}
+.opt .n{font-weight:700}
+.opt small{font-size:13px;color:var(--sub);min-height:1.3em}
+.opt[aria-pressed=true]{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue) inset}
+.opt.r small{color:var(--acc);font-weight:700}
+.opt.p small{color:var(--sub)}
+.ask{margin-top:16px;padding:14px;border-radius:14px;background:var(--sky)}
+.ask p{margin:0 0 10px;font-weight:700}
+.ask .row{display:flex;gap:8px;flex-wrap:wrap}
+.ask .row button{flex:1 1 140px;font-weight:700}
+.fb{margin-top:12px;font-size:15.5px}
+.fb strong.ok{color:var(--ok)}.fb strong.no{color:var(--bad)}
+.prog{margin-top:16px;display:flex;align-items:center;gap:10px;font-size:14px;color:var(--sub)}
+.bar{flex:1;height:8px;border-radius:9px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--blue);width:0;transition:width .4s}
+.final{margin-top:14px;padding:14px;border-radius:14px;border:2px solid var(--acc)}
+.final[hidden]{display:none}
+.final h3{font-size:24px;color:var(--acc)}
+.prob{border:1.5px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.prob h3{font-size:22px;color:var(--blue);display:inline}
+.prob .qt{font-weight:500;margin:0 0 6px}
+.prob svg.pf{display:block;width:100%;max-width:230px;height:auto;margin:4px auto 8px}
+.ch{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.ch button{flex:1 1 72px;font-weight:700;padding:8px 6px}
+.ch button.ok{border-color:var(--ok);color:var(--ok);box-shadow:0 0 0 1.5px var(--ok) inset}
+.ch button.bad{border-color:var(--bad);color:var(--bad)}
+.lbl{font-size:13px;color:var(--sub);margin-top:10px}
+.pfb{font-size:15px;margin-top:8px}.pfb:empty{display:none}
+.pfb strong.ok{color:var(--ok)}.pfb strong.no{color:var(--bad)}
+.pfb button{margin-top:6px;font-size:14px;min-height:40px}
+dl{margin:0}dt{font-weight:700;color:var(--blue);margin-top:10px}dd{margin:2px 0 0}
+.kinds{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+.kinds button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 6px}
+.kinds b{font-size:16px}.kinds span{font-size:13px;color:var(--sub)}
+.kinds svg{width:44px;height:40px}
+.point{margin-top:16px;border:1.5px solid var(--acc);border-radius:14px;padding:12px 14px;font-size:15px}
+.point h3{font-size:20px;color:var(--acc);margin-bottom:4px}
+.point ul{margin:0;padding-left:1.1em}
+h2{font-size:24px;margin:18px 0 4px}
+.sm{font-size:13px;color:var(--sub)}
+@media(min-width:861px){.stage{position:sticky;top:0;align-self:start;height:100vh;max-height:900px}}
+@media(max-width:860px){.lab{grid-template-columns:minmax(0,1fr)}.stage{min-height:440px;border-right:0}}
+@media(max-width:600px){.box{padding:8px;gap:6px}.opt{padding:8px}.opt .n{font-size:15px}.fig{bottom:112px}.legend{bottom:118px}.kinds{grid-template-columns:repeat(2,minmax(0,1fr))}.stage{min-height:500px}.tag b{font-size:28px}.hint{display:none}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<header class="top">
+ <h1>[활동1] 입체도형 회전체 탐구실</h1>
+ <p>평면도형을 한 직선을 축으로 1회전 시키면 어떤 입체가 될까요? 입체를 직접 돌려 보며 회전체인지 확인해 봅시다.</p>
+</header>
+
+<main class="lab">
+ <section class="stage" aria-label="3D 입체도형 보기">
+  <div class="fig" id="fig"></div>
+  <div class="tag"><b id="tName">입체도형을 골라 보세요</b><span id="tSub">오른쪽에서 도형을 누르면 여기에 나타나요</span></div>
+  <div class="hint">드래그해서 돌려 보기</div>
+  <div class="legend" id="legend" hidden><button id="lgAxis" aria-pressed="true"><i></i>회전축</button><button id="lgFig" aria-pressed="false"><em></em>회전시키는 평면도형</button></div>
+  <div class="tools">
+   <button class="go" id="bSweep" disabled>평면도형 1회전 시키기</button>
+   <button id="bSpin" aria-pressed="true">자동 회전 끄기</button>
+   <button id="bReset">처음 시점</button>
+  </div>
+ </section>
+
+ <section class="side">
+  <div class="tabs" role="tablist">
+   <button role="tab" id="tab1" aria-selected="true" aria-controls="p1">개념 확인</button>
+   <button role="tab" id="tab2" aria-selected="false" aria-controls="p2">예제 01</button>
+   <button role="tab" id="tab3" aria-selected="false" aria-controls="p3">문제 01~04</button>
+  </div>
+
+  <div class="pane" id="p1" role="tabpanel">
+   <dl>
+    <dt>회전체</dt><dd>평면도형을 한 직선을 축으로 하여 1회전 시킬 때 생기는 입체도형</dd>
+    <dt>회전축</dt><dd>회전시킬 때 축으로 사용한 직선</dd>
+    <dt>모선</dt><dd>회전체의 옆면을 만드는 선분</dd>
+    <dt>원뿔대</dt><dd>원뿔을 밑면에 평행한 평면으로 자를 때 생기는 두 입체도형 중 원뿔이 아닌 쪽의 입체도형. 서로 평행한 두 면이 <b>밑면</b>, 밑면이 아닌 곡면이 <b>옆면</b>, 두 밑면에 수직인 선분의 길이가 <b>높이</b>예요.</dd>
+   </dl>
+   <h2>회전체의 종류</h2>
+   <p class="sm" style="margin:0">누르면 평면도형이 회전축을 따라 한 바퀴 돌며 회전체가 만들어져요.</p>
+   <div class="kinds" id="kinds"></div>
+   <div class="point">
+    <h3>핵심 Point</h3>
+    <ul>
+     <li>다면체: 각기둥, 각뿔, 각뿔대 / 회전체: 원기둥, 원뿔, 원뿔대, 구</li>
+     <li>구는 옆면을 구분할 수 없고, 곡선을 회전시킨 것이므로 모선을 생각하지 않아요.</li>
+     <li>구는 회전축이 무수히 많아요.</li>
+    </ul>
+   </div>
+  </div>
+
+  <div class="pane" id="p2" role="tabpanel" hidden>
+   <p class="q">다음 보기 중 회전체를 모두 고르시오.</p>
+   <div class="box" id="opts"></div>
+   <div class="ask" id="ask">
+    <p id="askQ">보기에서 도형을 하나 골라 3D로 살펴보세요.</p>
+    <div class="row">
+     <button id="yes" disabled>회전체예요</button>
+     <button id="no" disabled>회전체가 아니에요</button>
+    </div>
+    <div class="fb" id="fb" aria-live="polite"></div>
+   </div>
+   <div class="prog"><span id="pTxt">0 / 9 확인</span><div class="bar"><i id="pBar"></i></div><span id="score"></span></div>
+   <div class="final" id="final" hidden>
+    <h3>정답: ㄱ, ㄹ, ㅁ, ㅅ</h3>
+    <p style="margin:4px 0 0">ㄴ, ㄷ, ㅂ, ㅇ, ㅈ은 모든 면이 다각형인 <b>다면체</b>예요. 따라서 회전체인 것은 ㄱ(구), ㄹ(원뿔대), ㅁ(원뿔), ㅅ(원기둥)이에요.</p>
+    <button id="again" style="margin-top:10px">다시 풀기</button>
+   </div>
+  </div>
+
+  <div class="pane" id="p3" role="tabpanel" hidden>
+   <p class="sm" style="margin:0 0 10px">[평면도형과 회전체] 답을 고르면 왼쪽에서 평면도형이 직선 l을 축으로 1회전 하는 모습을 볼 수 있어요.</p>
+   <div id="probs"></div>
+  </div>
+ </section>
+</main>
+
+<script src="../lib/three.min.js"></script>
+<script>
+{
+const semi=[];for(let i=0;i<=24;i++){const a=-Math.PI/2+Math.PI*i/24;semi.push([1.15*Math.cos(a),1.15*Math.sin(a)])}
+semi[0][0]=0;semi[24][0]=0;
+const D={
+ sphere:{name:'구',rev:true,fig:'반원',prof:semi,smooth:true,
+  why:'반원의 지름을 회전축으로 하여 1회전 시킨 회전체예요. 곡선을 회전시킨 것이라 모선은 생각하지 않고, 회전축은 무수히 많아요.'},
+ cube:{name:'정육면체',rev:false,faces:'정사각형 6개',
+  why:'모든 면이 정사각형(다각형) 6개로 둘러싸인 다면체예요. 어느 축으로 돌려도 모양이 계속 달라 보여요.'},
+ triPrism:{name:'삼각기둥',rev:false,faces:'삼각형 2개 + 직사각형 3개',
+  why:'밑면은 삼각형, 옆면은 직사각형인 각기둥 — 다면체예요. 곡면이 하나도 없어요.'},
+ frustum:{name:'원뿔대',rev:true,fig:'사다리꼴',prof:[[0,-0.9],[1.1,-0.9],[1.1,-0.9],[0.55,0.9],[0.55,0.9],[0,0.9]],
+  why:'두 각이 직각인 사다리꼴에서 두 밑변에 수직인 변을 회전축으로 하여 1회전 시킨 회전체예요. 두 밑면은 크기가 다른 원이에요.'},
+ cone:{name:'원뿔',rev:true,fig:'직각삼각형',prof:[[0,-0.95],[1.05,-0.95],[1.05,-0.95],[0,1.15]],
+  why:'직각삼각형에서 직각을 낀 한 변을 회전축으로 하여 1회전 시킨 회전체예요. 빗변이 모선이 돼요.'},
+ sqPyr:{name:'사각뿔',rev:false,faces:'사각형 1개 + 삼각형 4개',
+  why:'밑면이 사각형, 옆면이 삼각형인 각뿔 — 다면체예요. 밑면이 원이 아니에요.'},
+ cyl:{name:'원기둥',rev:true,fig:'직사각형',prof:[[0,-1],[0.9,-1],[0.9,-1],[0.9,1],[0.9,1],[0,1]],
+  why:'직사각형의 한 변을 회전축으로 하여 1회전 시킨 회전체예요. 회전축과 평행한 변이 모선이 돼요.'},
+ hexFr:{name:'육각뿔대',rev:false,faces:'육각형 2개 + 사다리꼴 6개',
+  why:'두 밑면이 육각형, 옆면이 사다리꼴인 각뿔대 — 다면체예요. 원뿔대와 닮았지만 면이 모두 다각형이에요.'},
+ ico:{name:'정이십면체',rev:false,faces:'정삼각형 20개',
+  why:'정삼각형 20개로 둘러싸인 정다면체예요. 구처럼 둥글어 보이지만 면이 모두 평평한 다각형이라 회전체가 아니에요.'}
+};
+const OPTS=[['ㄱ','sphere'],['ㄴ','cube'],['ㄷ','triPrism'],['ㄹ','frustum'],['ㅁ','cone'],['ㅂ','sqPyr'],['ㅅ','cyl'],['ㅇ','hexFr'],['ㅈ','ico']];
+const KINDS=[['cyl','원기둥','직사각형','M4 4h14v32H4z'],['cone','원뿔','직각삼각형','M4 4v32h22z'],['frustum','원뿔대','사다리꼴','M4 4h10l12 32H4z'],['sphere','구','반원','M4 2a18 18 0 0 1 0 36z']];
+const $=id=>document.getElementById(id);
+
+/* ---------- 3D ---------- */
+const fig=$('fig');
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));fig.appendChild(renderer.domElement);
+const scene=new THREE.Scene();
+const cam=new THREE.PerspectiveCamera(34,1,0.1,100);cam.position.set(0,0.5,7);cam.lookAt(0,0,0);
+scene.add(new THREE.HemisphereLight(0xffffff,0x6b7fa8,0.75));
+const sun=new THREE.DirectionalLight(0xffffff,0.85);sun.position.set(3,5,4);scene.add(sun);
+const rim=new THREE.DirectionalLight(0xbcd2ff,0.35);rim.position.set(-4,-2,-3);scene.add(rim);
+const root=new THREE.Group();scene.add(root);
+const spinG=new THREE.Group();root.add(spinG);
+const BLUE=0x3f72ef,ORANGE=0xff7a1a;
+const mat=()=>new THREE.MeshStandardMaterial({color:BLUE,roughness:.42,metalness:.05,side:THREE.DoubleSide,transparent:true,opacity:1});
+const axis=new THREE.Group();
+{const am=new THREE.MeshBasicMaterial({color:ORANGE,depthTest:false,transparent:true});
+ const dash=new THREE.CylinderGeometry(.03,.03,.16,10);
+ for(let y=-1.6;y<1.5;y+=.25){const d=new THREE.Mesh(dash,am);d.position.y=y+.08;d.renderOrder=9;axis.add(d)}
+ const arc=new THREE.Mesh(new THREE.TorusGeometry(.26,.022,8,40,Math.PI*1.6),am);arc.rotation.x=Math.PI/2;arc.position.y=1.48;arc.renderOrder=9;axis.add(arc);
+ const head=new THREE.Mesh(new THREE.ConeGeometry(.065,.16,12),am);const ha=Math.PI*1.6;
+ head.position.set(.26*Math.cos(ha),1.48,-.26*Math.sin(ha));head.rotation.set(0,0,0);head.lookAt(head.position.clone().add(new THREE.Vector3(-Math.sin(ha),0,-Math.cos(ha))));head.rotateX(Math.PI/2);head.renderOrder=9;axis.add(head);
+ const cv=document.createElement('canvas');cv.width=256;cv.height=96;const cx=cv.getContext('2d');
+ cx.font='bold 60px "Noto Sans KR",sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.lineWidth=10;cx.strokeStyle='#ffffff';cx.strokeText('회전축',128,50);cx.fillStyle='#ff7a1a';cx.fillText('회전축',128,50);
+ const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),depthTest:false,transparent:true}));sp.scale.set(.75,.28,1);sp.position.set(.7,1.5,0);sp.renderOrder=10;axis.add(sp);}
+
+let cur=null,solid=null,edges=null,figG=null,sweepT=-1,autoSpin=true,showAxis=false,showFig=false,revOK=false;
+function clear(){spinG.children.slice().forEach(o=>{spinG.remove(o);if(o!==axis)o.traverse(c=>{c.geometry&&c.geometry.dispose()})});solid=edges=figG=null;sweepT=-1;showFig=false}
+function lathe(prof,phi){return new THREE.LatheGeometry(prof.map(p=>new THREE.Vector2(p[0],p[1])),72,0,phi)}
+function polyGeo(id){
+ if(id==='cube')return new THREE.BoxGeometry(1.55,1.55,1.55);
+ if(id==='triPrism')return new THREE.CylinderGeometry(1.05,1.05,1.8,3);
+ if(id==='sqPyr')return new THREE.ConeGeometry(1.2,1.9,4);
+ if(id==='hexFr')return new THREE.CylinderGeometry(.62,1.15,1.6,6);
+ return new THREE.IcosahedronGeometry(1.2);
+}
+function makeFig(prof){
+ const g=new THREE.Group();const sh=new THREE.Shape();
+ prof.forEach((p,i)=>i?sh.lineTo(p[0],p[1]):sh.moveTo(p[0],p[1]));
+ g.add(new THREE.Mesh(new THREE.ShapeGeometry(sh,24),new THREE.MeshBasicMaterial({color:ORANGE,transparent:true,opacity:.55,side:THREE.DoubleSide,depthWrite:false})));
+ const pts=prof.map(p=>new THREE.Vector3(p[0],p[1],0));pts.push(pts[0].clone());
+ const ln=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:ORANGE}));
+ g.add(ln);g.renderOrder=5;return g;
+}
+function build(id,reveal){
+ clear();cur=id;const d=D[id];
+ if(d.rev){solid=new THREE.Mesh(lathe(d.prof,Math.PI*2),mat());}
+ else{const m=mat();m.flatShading=true;solid=new THREE.Mesh(polyGeo(id),m);
+  edges=new THREE.LineSegments(new THREE.EdgesGeometry(solid.geometry,1),new THREE.LineBasicMaterial({color:reveal?ORANGE:0x1b3a8a}));solid.add(edges);}
+ if(d.rev){const rg=new THREE.Group(),lm=new THREE.LineBasicMaterial({color:0x0b1f5c});
+  d.prof.forEach((q,i)=>{const n=d.prof[i+1];if(n&&q[0]>.01&&q[0]===n[0]&&q[1]===n[1]){const pts=[];for(let k=0;k<=96;k++){const a=k/96*Math.PI*2;pts.push(new THREE.Vector3(q[0]*Math.sin(a)*1.003,q[1],q[0]*Math.cos(a)*1.003))}
+   rg.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),lm))}});solid.add(rg);solid.userData.rings=rg}
+ spinG.add(solid);
+ revOK=!!(reveal&&d.rev);showAxis=revOK;setAxis();setFig();
+ $('bSweep').disabled=!(reveal&&d.rev);
+}
+function setAxis(){if(showAxis)spinG.add(axis);else spinG.remove(axis);$('legend').hidden=!revOK;$('lgAxis').setAttribute('aria-pressed',showAxis)}
+function setFig(){
+ $('lgFig').setAttribute('aria-pressed',showFig);if(!solid)return;const m=solid.material;
+ if(showFig&&D[cur].rev){if(!figG){figG=makeFig(D[cur].prof);spinG.add(figG)}figG.visible=true;if(sweepT<0){figG.rotation.y=-Math.PI/2;m.opacity=.35;m.depthWrite=false}}
+ else{if(figG)figG.visible=false;m.opacity=1;m.depthWrite=true}
+}
+function sweep(){
+ const d=D[cur];if(!d||!d.rev)return;
+ sweepT=0;if(solid.userData.rings)solid.userData.rings.visible=false;showFig=true;showAxis=true;revOK=true;setAxis();setFig();solid.material.opacity=1;solid.material.depthWrite=true;spinG.rotation.y=0.5;
+}
+function tick(){
+ if(sweepT>=0){
+  sweepT=Math.min(1,sweepT+1/200);const e=sweepT<.5?2*sweepT*sweepT:1-((-2*sweepT+2)**2)/2;
+  const phi=Math.max(.001,e*Math.PI*2);
+  solid.geometry.dispose();solid.geometry=lathe(D[cur].prof,phi);
+  figG.rotation.y=phi-Math.PI/2;
+  if(sweepT>=1){sweepT=-1;if(solid.userData.rings)solid.userData.rings.visible=true;setFig()}
+ }else if(autoSpin&&!drag)spinG.rotation.y+=0.006;
+ renderer.render(scene,cam);requestAnimationFrame(tick);
+}
+function size(){const w=fig.clientWidth,h=fig.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;
+ cam.position.z=w/h<0.8?9.5:7.6;cam.updateProjectionMatrix()}
+const ro=new ResizeObserver(size);ro.observe(fig);size();
+function resetView(){root.rotation.set(.38,0,0);spinG.rotation.y=.5}
+resetView();
+let drag=null;
+fig.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY};fig.setPointerCapture(e.pointerId)});
+fig.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag={x:e.clientX,y:e.clientY};
+ spinG.rotation.y+=dx*.01;root.rotation.x=Math.max(-1.4,Math.min(1.4,root.rotation.x+dy*.01))});
+const up=()=>drag=null;fig.addEventListener('pointerup',up);fig.addEventListener('pointercancel',up);
+const motionOK=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(!motionOK){autoSpin=false;$('bSpin').textContent='자동 회전 켜기';$('bSpin').setAttribute('aria-pressed','false')}
+tick();
+
+$('bSweep').onclick=sweep;
+$('lgAxis').onclick=()=>{showAxis=!showAxis;setAxis()};
+$('lgFig').onclick=()=>{showFig=!showFig;setFig()};
+$('bReset').onclick=resetView;
+$('bSpin').onclick=()=>{autoSpin=!autoSpin;$('bSpin').textContent=autoSpin?'자동 회전 끄기':'자동 회전 켜기';$('bSpin').setAttribute('aria-pressed',autoSpin)};
+
+function setTag(t,s){$('tName').textContent=t;$('tSub').textContent=s}
+
+/* ---------- 개념 탭 ---------- */
+$('kinds').innerHTML=KINDS.map(k=>`<button data-k="${k[0]}"><svg viewBox="0 0 30 40"><line x1="4" y1="0" x2="4" y2="40" stroke="#ff7a1a" stroke-width="1.6" stroke-dasharray="3 2"/><path d="${k[3]}" fill="#ff7a1a" fill-opacity=".45" stroke="#ff7a1a" stroke-width="1.6"/></svg><b>${k[1]}</b><span>${k[2]}</span></button>`).join('');
+$('kinds').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const id=b.dataset.k;
+ build(id,true);setTag(D[id].name,D[id].fig+'을(를) 1회전 시킨 회전체');sweep();
+ if(innerWidth<860)$('fig').scrollIntoView({behavior:motionOK?'smooth':'auto',block:'center'})});
+
+/* ---------- 탭 ---------- */
+function tab(n){[1,2,3].forEach(i=>{$('tab'+i).setAttribute('aria-selected',i===n);$('p'+i).hidden=i!==n})}
+$('tab1').onclick=()=>tab(1);$('tab2').onclick=()=>tab(2);$('tab3').onclick=()=>tab(3);
+
+/* ---------- 예제 01 ---------- */
+let sel=null,ans={};
+function renderOpts(){
+ $('opts').innerHTML=OPTS.map(([k,id])=>{const a=ans[id];const cls=a?(D[id].rev?'r':'p'):'';
+  const tagTxt=a?(D[id].rev?'회전체':'다면체')+(a.ok?' · 맞힘':' · 다시 보기'):'';
+  return `<button class="opt ${cls}" data-id="${id}" aria-pressed="${sel===id}"><span class="n">${k}. ${D[id].name}</span><small>${tagTxt}</small></button>`}).join('');
+ const n=Object.keys(ans).length,c=Object.values(ans).filter(a=>a.ok).length;
+ $('pTxt').textContent=n+' / 9 확인';$('pBar').style.width=(n/9*100)+'%';$('score').textContent=n?'처음에 맞힌 수 '+c:'';
+ $('final').hidden=n<9;
+}
+function pick(id){
+ sel=id;const d=D[id],a=ans[id];build(id,!!a);
+ setTag(d.name,a?(d.rev?d.fig+'을(를) 1회전 시킨 회전체':'면: '+d.faces):'드래그해서 여러 방향에서 살펴보세요');
+ $('askQ').textContent=`${OPTS.find(o=>o[1]===id)[0]}. ${d.name}은(는) 회전체일까요?`;
+ $('yes').disabled=$('no').disabled=false;$('fb').innerHTML=a?feedback(id,a.ok):'';
+ renderOpts();
+}
+function feedback(id,ok){const d=D[id];
+ return `<strong class="${ok?'ok':'no'}">${ok?'정답이에요!':'아쉬워요.'}</strong> ${d.name}은(는) <b>${d.rev?'회전체':'회전체가 아니에요'}</b>. ${d.why}`+
+  (d.rev?' <br><span class="sm">왼쪽 아래 <b>평면도형 1회전 시키기</b>를 눌러 만들어지는 과정을 확인해 보세요.</span>':'');}
+function answer(saysRev){if(!sel)return;const d=D[sel],ok=saysRev===d.rev;
+ if(!ans[sel])ans[sel]={ok};
+ build(sel,true);setTag(d.name,d.rev?d.fig+'을(를) 1회전 시킨 회전체':'면: '+d.faces);
+ $('fb').innerHTML=feedback(sel,ok);renderOpts();if(d.rev)sweep();}
+$('opts').addEventListener('click',e=>{const b=e.target.closest('.opt');if(b)pick(b.dataset.id)});
+$('yes').onclick=()=>answer(true);$('no').onclick=()=>answer(false);
+$('again').onclick=()=>{ans={};sel=null;clear();setTag('입체도형을 골라 보세요','오른쪽에서 도형을 누르면 여기에 나타나요');
+ $('askQ').textContent='보기에서 도형을 하나 골라 3D로 살펴보세요.';$('fb').innerHTML='';$('yes').disabled=$('no').disabled=true;$('bSweep').disabled=true;revOK=showAxis=false;setAxis();renderOpts()};
+renderOpts();
+
+/* ---------- 문제 01~04 ---------- */
+const q3=[];for(let i=0;i<=24;i++){const a=-Math.PI/2+Math.PI/2*i/24;q3.push([1.2*Math.cos(a),1.2*Math.sin(a)+.6])}q3[0][0]=0;q3.push([1.2,.6],[0,.6]);
+Object.assign(D,{
+ q1:{name:'원기둥',rev:true,fig:'직사각형',prof:[[0,-1.05],[.55,-1.05],[.55,-1.05],[.55,1.05],[.55,1.05],[0,1.05]]},
+ q2:{name:'원뿔대',rev:true,fig:'사다리꼴',prof:[[0,-.9],[.62,-.9],[.62,-.9],[1.2,.9],[1.2,.9],[0,.9]]},
+ q3:{name:'반구',rev:true,fig:'사분원',prof:q3,smooth:true},
+ q4:{name:'ㄷ (원뿔대 + 원뿔)',rev:true,fig:'사각형',prof:[[0,-1],[1.05,-.15],[1.05,-.15],[.55,1],[.55,1],[0,1]]},
+ o4a:{name:'보기 ㄱ',rev:true,prof:[[.16,-1],[.55,-1],[.55,-1],[1.05,0],[1.05,0],[.55,1],[.55,1],[.16,1],[.16,1],[.16,-1]]},
+ o4b:{name:'보기 ㄴ',rev:true,prof:[[0,-1],[.55,-1],[.55,-1],[1.05,0],[1.05,0],[.55,1],[.55,1],[0,1]]},
+ o4c:{name:'보기 ㄷ',rev:true,prof:[[0,-1],[1.05,-.15],[1.05,-.15],[.55,1],[.55,1],[0,1]]},
+ o4d:{name:'보기 ㄹ',rev:true,prof:[[0,-1],[1.05,-.15],[1.05,-.15],[.55,1],[.55,1],[0,-1]]}
+});
+const VIEWTXT={o4a:'위에서 내려다본 모습 — 드래그해서 살펴보세요',o4b:'아래에서 올려다본 모습 — 밑부분을 보세요',o4c:'아래에서 올려다본 모습 — 밑부분을 보세요',o4d:'위에서 내려다본 모습 — 드래그해서 살펴보세요'};
+const NAMES=['원기둥','원뿔','원뿔대','구','반구'];
+const PROBS=[
+ {id:'q1',n:'01',q:'다음 평면도형을 직선 l을 회전축으로 하여 1회전 시킬 때 생기는 회전체의 이름을 말하시오.',ch:NAMES,ans:'원기둥',marks:[[1.05,-1]],
+  why:'직사각형의 한 변을 회전축으로 하여 1회전 시키면 원기둥이 돼요. 회전축과 평행한 반대쪽 변이 모선이에요.'},
+ {id:'q2',n:'02',q:'다음 평면도형을 직선 l을 회전축으로 하여 1회전 시킬 때 생기는 회전체의 이름을 말하시오.',ch:NAMES,ans:'원뿔대',marks:[[.9,-1]],
+  why:'두 각이 직각인 사다리꼴을 수직인 변을 축으로 돌리면 원뿔대가 돼요. 윗변이 더 길어서 위쪽 밑면이 더 큰, 뒤집힌 원뿔대 모양이에요.'},
+ {id:'q3',n:'03',q:'다음 평면도형을 직선 l을 회전축으로 하여 1회전 시킬 때 생기는 회전체의 이름을 말하시오.',ch:NAMES,ans:'반구',marks:[[.6,-1]],
+  why:'반지름이 회전축 위에 있는 사분원을 1회전 시키면 구의 절반인 반구가 돼요. 반원을 돌리면 구, 사분원을 돌리면 반구!'},
+ {id:'q4',n:'04',q:'아래 그림과 같은 평면도형을 직선 l을 축으로 하여 1회전 시킬 때 생기는 회전체로 알맞은 것을 보기에서 찾아 기호를 쓰시오.',ch:['ㄱ','ㄴ','ㄷ','ㄹ'],ans:'ㄷ',marks:[[1,-1],[-.15,1]],dash:-.15,
+  why:'점선 위쪽 사다리꼴은 원뿔대, 아래쪽 직각삼각형은 원뿔이 돼요. 축에 붙어 있으니 가운데 구멍(ㄱ)이나 안쪽 홈(ㄹ)이 없고, 아래 꼭짓점이 축 위에 있으니 밑이 평평한 ㄴ도 아니에요.'}
+];
+function svgFig(p){const pr=D[p.id].prof,S=62,ys=pr.map(q=>q[1]),top=Math.max(...ys),bot=Math.min(...ys),cx=150,y0=52;
+ const X=x=>(cx-x*S).toFixed(1),Y=y=>(y0+(top-y)*S).toFixed(1),H=y0+(top-bot)*S+26;
+ let m=p.marks.map(([y,d])=>`<rect x="${cx-9}" y="${d<0?Y(y):+Y(y)-9}" width="9" height="9" fill="none" stroke="currentColor" stroke-width="1.2"/>`).join('');
+ if(p.dash!==undefined){const xr=Math.max(...pr.filter(q=>Math.abs(q[1]-p.dash)<.01).map(q=>q[0]));m+=`<line x1="${X(xr)}" y1="${Y(p.dash)}" x2="${cx}" y2="${Y(p.dash)}" stroke="currentColor" stroke-dasharray="4 3"/>`}
+ return `<svg class="pf" viewBox="40 0 160 ${H.toFixed(0)}" role="img" aria-label="문제 ${p.n} 평면도형"><polygon points="${pr.map(q=>X(q[0])+','+Y(q[1])).join(' ')}" fill="${p.id==='q4'?'#9fd18b':'#9bb8e3'}" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>${m}
+ <line x1="${cx}" y1="22" x2="${cx}" y2="${H-4}" stroke="currentColor" stroke-width="1.4"/><text x="${cx}" y="16" text-anchor="middle" font-family="serif" font-style="italic" font-size="16" fill="currentColor">l</text>
+ <path d="M${cx+12} 30 A12 5 0 1 1 ${cx-2} 26" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M${cx+8} 25 l5 5 l-7 2" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>`}
+const pAns={};
+function renderProbs(){$('probs').innerHTML=PROBS.map(p=>{const a=pAns[p.id];
+ return `<div class="prob" data-p="${p.id}"><p class="qt"><h3>${p.n}.</h3> ${p.q}</p>${svgFig(p)}
+ ${p.id==='q4'?`<div class="lbl">보기 입체를 3D로 살펴보기 · ㄴ과 ㄷ은 아래에서 올려다보게 보여 줘요. 밑부분이 어떻게 다른지 비교해 보세요.</div><div class="ch">${['a','b','c','d'].map((k,i)=>`<button data-view="o4${k}">${p.ch[i]} 보기</button>`).join('')}</div><div class="lbl">정답 고르기</div>`:''}
+ <div class="ch">${p.ch.map(c=>`<button data-c="${c}" class="${a?(c===p.ans?'ok':(c===a.pick?'bad':'')):''}">${c}</button>`).join('')}</div>
+ <div class="pfb">${a?`<strong class="${a.pick===p.ans?'ok':'no'}">${a.pick===p.ans?'정답이에요!':'아쉬워요. 정답은 '+p.ans}</strong> ${p.why}<br><button data-replay="${p.id}">다시 1회전 시켜 보기</button>`:''}</div></div>`}).join('')}
+function showQ(id,sw){build(id,true);setTag(D[id].name,D[id].fig+'을(를) 직선 l을 축으로 1회전');if(sw)sweep();
+ if(innerWidth<860)$('fig').scrollIntoView({behavior:motionOK?'smooth':'auto',block:'center'})}
+$('probs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const card=b.closest('.prob'),id=card.dataset.p;
+ if(b.dataset.view){const v=b.dataset.view;build(v,false);root.rotation.x=(v==='o4b'||v==='o4c')?-.42:.5;spinG.rotation.y=.5;setTag(D[v].name,VIEWTXT[v]);if(innerWidth<860)$('fig').scrollIntoView({behavior:motionOK?'smooth':'auto',block:'center'});return}
+ if(b.dataset.replay){showQ(id,true);return}
+ if(b.dataset.c){pAns[id]={pick:b.dataset.c};renderProbs();showQ(id,true)}});
+renderProbs();
+}
+</script>
+<a href="../index.html" id="home-btn" aria-label="수학 활동실로 돌아가기" style="position:fixed;left:12px;bottom:12px;z-index:99999;background:#24303a;color:#fff;font:600 13px 'Noto Sans KR',sans-serif;padding:7px 12px;border-radius:999px;text-decoration:none;opacity:.85;box-shadow:0 2px 8px rgba(0,0,0,.2)">⌂ 활동실</a>
+</body>
+</html>

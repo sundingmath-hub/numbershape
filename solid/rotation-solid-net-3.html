@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>[활동3] 회전체 전개도 탐구실</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 활동1·2와 같은 실험대 — 친절하고 또렷하게, 중1 눈높이
+   IDEA: 종이 모형 펼치기 — 회전체를 칼집 내어 한 장의 종이로 펼친다
+   PICTURE: 3D 회전체가 슬라이더/재생에 따라 전개도로 펼쳐지고, 밑면 둘레와 옆면 길이가 같은 색 띠로 짝지어짐
+   COLOUR and TYPE: 파랑 옆면 + 분홍 밑면, 짝 표시는 진분홍·보라·초록 / Do Hyeon + Noto Sans KR
+   LAYOUT: 왼쪽 3D 실험대(고정) + 조작판, 오른쪽 탭(개념 확인 · 예시·예제 · 문제 01~08) */
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#0f1729);--ink:light-dark(#14213d,#e8eefc);--sub:light-dark(#51607e,#a9b7d6);
+ --blue:#2f63e6;--sky:light-dark(#e8f0ff,#18264a);--line:light-dark(#d5e0f7,#2a3b66);
+ --acc:#ff7a1a;--c1:#e8195f;--c2:#7b3fe4;--c3:#0c9b76;--ok:light-dark(#0f8a4c,#4ad68f);--bad:light-dark(#d4342b,#ff7b72);--card:light-dark(#ffffff,#14203b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Do Hyeon","Noto Sans KR",sans-serif;font-weight:400;line-height:1.1;margin:0}
+.top{background:var(--blue);color:#fff;padding:18px max(4vw,16px) 16px}
+.top h1{font-size:clamp(30px,4.6vw,44px)}
+.top p{margin:6px 0 0;opacity:.9;max-width:62ch}
+.lab{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);max-width:1240px;margin:0 auto}
+.stage{background:var(--sky);border-right:1px solid var(--line);display:flex;flex-direction:column}
+.view{position:relative;flex:1;min-height:340px}
+.fig{position:absolute;inset:0;touch-action:none;cursor:grab}.fig:active{cursor:grabbing}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.tag{position:absolute;left:18px;top:14px;pointer-events:none}
+.tag b{display:block;font:400 32px/1.1 "Do Hyeon",sans-serif}
+.tag span{color:var(--sub);font-size:14px}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;font-size:14.5px;line-height:1.45;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}
+.card .dim{grid-column:1/-1}
+.card .dim{color:var(--sub);font-size:13px;margin-bottom:4px}
+.card p{margin:4px 0 0}
+.k1{color:var(--c1);font-weight:700}.k2{color:var(--c2);font-weight:700}.k3{color:var(--c3);font-weight:700}
+.ctrl{padding:12px 14px 14px;border-top:1px solid var(--line);display:grid;gap:10px}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+button{font:inherit;color:inherit;cursor:pointer;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);padding:8px 12px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button:hover{border-color:var(--blue)}
+.chip button{flex:1 1 0;font-size:15px}
+.chip button[aria-pressed=true]{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue) inset;font-weight:700}
+.play{display:flex;gap:10px;align-items:center}
+.play button{flex:none;background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700;min-width:118px}
+.sl{display:flex;align-items:center;gap:10px;flex:1}
+.sl label{font-size:14px;color:var(--sub);white-space:nowrap}
+.sl input{flex:1;height:40px;accent-color:var(--blue)}
+.sl output{font-weight:700;min-width:3.6em;text-align:right;white-space:nowrap}
+.dims{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:2px 14px}
+.dims .sl{flex-wrap:wrap;gap:0 8px}.dims .sl label{width:100%;font-size:13px}.dims .sl input{height:32px}
+.side{padding:18px clamp(16px,2.4vw,28px) 28px}
+.tabs{display:flex;gap:4px;border-bottom:2px solid var(--line);margin-bottom:16px;flex-wrap:wrap}
+.tabs button{border:0;border-radius:10px 10px 0 0;background:none;font-weight:700;color:var(--sub);margin-bottom:-2px;border-bottom:3px solid transparent}
+.tabs button[aria-selected=true]{color:var(--blue);border-bottom-color:var(--blue)}
+.pane[hidden]{display:none}
+table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:14px}
+th,td{border:1px solid var(--line);padding:8px 6px;text-align:center;vertical-align:middle}
+th{background:var(--sky);font-weight:700}
+td button{width:100%;font-size:14px;min-height:40px;padding:4px}
+.rel{font-size:13px;color:var(--sub);line-height:1.45}
+.note{margin:10px 0 0;font-size:14px;color:var(--sub)}
+.point{margin-top:16px;border:1.5px solid var(--acc);border-radius:14px;padding:12px 14px;font-size:15px}
+.point h3{font-size:20px;color:var(--acc);margin-bottom:6px}
+.nn{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center;font-size:13.5px}
+.nn svg{width:100%;max-width:120px;height:auto;display:block;margin:0 auto}
+.item{border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:12px}
+.item h3{font-size:22px;color:var(--blue);display:inline}
+.item .tg{font-size:13px;color:var(--sub);margin:0 0 2px}
+.item .qt{margin:0 0 6px;font-weight:500}
+.figs{display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:wrap;margin:4px 0 8px}
+.figs svg{height:150px;width:auto;max-width:46%}
+.figs .ar{color:var(--c1);font-size:24px;font-weight:700}
+.ans{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:16px}
+.ans label{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.ans input{width:4.2em;font:inherit;font-size:16px;padding:6px 8px;min-height:44px;border-radius:8px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);text-align:center}
+.ans input.ok{border-color:var(--ok)}.ans input.bad{border-color:var(--bad)}
+.ans .go{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700}
+.fb{font-size:15px;margin-top:8px}.fb:empty{display:none}
+.fb strong.ok{color:var(--ok)}.fb strong.no{color:var(--bad)}
+.fb button{margin-top:6px;font-size:14px;min-height:40px}
+.sm{font-size:13px;color:var(--sub)}
+svg text{font-family:"Noto Sans KR",sans-serif}
+@media(min-width:861px){.stage{position:sticky;top:0;align-self:start;height:100vh;max-height:960px}}
+@media(max-width:860px){.lab{grid-template-columns:minmax(0,1fr)}.stage{border-right:0}.view{min-height:380px;flex:none;height:58vh;max-height:500px}}
+@media(max-width:600px){.card{grid-template-columns:minmax(0,1fr);font-size:13.5px}.tag b{font-size:26px}.nn{font-size:12px}.figs svg{height:120px}}
+</style>
+</head>
+<body>
+<header class="top">
+ <h1>[활동3] 회전체 전개도 탐구실</h1>
+ <p>회전체를 펼치면 어떤 전개도가 될까요? 직접 펼쳐 보며 밑면의 둘레와 옆면의 길이가 어떻게 맞물리는지 확인해 봅시다.</p>
+</header>
+
+<main class="lab">
+ <section class="stage" aria-label="3D 전개도 펼치기">
+  <div class="view">
+   <div class="fig" id="fig"></div>
+   <div class="tag"><b id="tName">원기둥</b><span id="tSub">드래그해서 돌려 보기</span></div>
+  </div>
+  <div class="ctrl">
+   <div class="card" id="card" aria-live="polite"></div>
+   <div class="row chip" id="solids"></div>
+   <div class="play"><button id="bPlay">펼치기</button>
+    <div class="sl"><label for="rngT">펼친 정도</label><input type="range" id="rngT" min="0" max="100" value="0"><output id="outT">0%</output></div></div>
+   <div class="dims" id="dims"></div>
+  </div>
+ </section>
+
+ <section class="side">
+  <div class="tabs" role="tablist">
+   <button role="tab" id="tab1" aria-selected="true" aria-controls="p1">개념 확인</button>
+   <button role="tab" id="tab2" aria-selected="false" aria-controls="p2">예시 · 예제</button>
+   <button role="tab" id="tab3" aria-selected="false" aria-controls="p3">문제 01~08</button>
+  </div>
+
+  <div class="pane" id="p1" role="tabpanel">
+   <h2 style="font-size:24px;margin-bottom:8px">회전체의 전개도</h2>
+   <table>
+    <thead><tr><th style="width:22%">회전체</th><th>원기둥</th><th>원뿔</th><th>원뿔대</th></tr></thead>
+    <tbody>
+     <tr><th>전개도<br>펼쳐 보기</th><td><button data-show="cyl">펼치기</button></td><td><button data-show="cone">펼치기</button></td><td><button data-show="fr">펼치기</button></td></tr>
+     <tr><th>성질</th>
+      <td class="rel">(<span class="k1">밑면인 원의 둘레</span>의 길이)<br>=(옆면인 직사각형의 <span class="k1">가로</span>의 길이)</td>
+      <td class="rel">(<span class="k1">밑면인 원의 둘레</span>의 길이)<br>=(옆면인 부채꼴의 <span class="k1">호</span>의 길이)</td>
+      <td class="rel">밑면인 두 원의 둘레의 길이는 각각 옆면에서 <span class="k2">곡선</span>으로 된 두 부분의 길이와 같다.</td></tr>
+    </tbody>
+   </table>
+   <p class="note">왼쪽 아래 슬라이더로 밑면의 반지름, 높이, 모선의 길이를 바꾸면 전개도의 길이가 어떻게 따라 바뀌는지 확인할 수 있어요. 같은 색끼리 길이가 같아요.</p>
+   <p class="note"><b>참고</b> 구는 전개도를 그릴 수 없다.</p>
+   <div class="point">
+    <h3>핵심 Point · 전개도가 아닌 경우</h3>
+    <div class="nn">
+     <div><svg viewBox="0 0 120 130"><circle cx="60" cy="18" r="14" fill="#f9c4d6" stroke="currentColor"/><path d="M18 36 Q60 48 102 36 L102 84 Q60 96 18 84 Z" fill="#cfe0ff" stroke="currentColor"/><circle cx="60" cy="108" r="14" fill="#f9c4d6" stroke="currentColor"/></svg><b>(1) 원기둥</b><br>옆면이 직사각형이 아니다.</div>
+     <div><svg viewBox="0 0 120 130"><polygon points="60,10 104,84 16,84" fill="#cfe0ff" stroke="currentColor"/><circle cx="60" cy="102" r="17" fill="#f9c4d6" stroke="currentColor"/></svg><b>(2) 원뿔</b><br>옆면이 부채꼴이 아니다.</div>
+     <div><svg viewBox="0 0 120 130"><circle cx="60" cy="16" r="10" fill="#f9c4d6" stroke="currentColor"/><polygon points="40,26 80,26 102,80 18,80" fill="#cfe0ff" stroke="currentColor"/><circle cx="60" cy="100" r="19" fill="#f9c4d6" stroke="currentColor"/></svg><b>(3) 원뿔대</b><br>옆면의 위쪽과 아래쪽이 곡선으로 이루어지지 않았다.</div>
+    </div>
+   </div>
+  </div>
+
+  <div class="pane" id="p2" role="tabpanel" hidden><div id="exs"></div></div>
+  <div class="pane" id="p3" role="tabpanel" hidden><div id="probs"></div></div>
+ </section>
+</main>
+
+<script src="../lib/three.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const PI=Math.PI,clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),ez=t=>t<.5?2*t*t:1-((-2*t+2)**2)/2;
+const fmt=x=>Math.abs(x-Math.round(x))<1e-9?String(Math.round(x)):x.toFixed(1);
+const S={
+ cyl:{name:'원기둥',d:{r:3,h:6},rng:{r:[1,8,'밑면 반지름'],h:[2,16,'높이(모선)']}},
+ cone:{name:'원뿔',d:{r:5,l:8},rng:{r:[1,10,'밑면 반지름'],l:[2,20,'모선']}},
+ fr:{name:'원뿔대',d:{r:2,R:4,l:5},rng:{r:[1,6,'작은 밑면 반지름'],R:[2,12,'큰 밑면 반지름'],l:[2,12,'모선']}}
+};
+let cur='cyl',D={...S.cyl.d},T=0,target=null;
+
+/* ---------- 펼치기 계산 (단위: cm) ---------- */
+const NU=72,NV=10,V3=THREE.Vector3;
+function rotX(v,g){return new V3(v.x,v.y*Math.cos(g)-v.z*Math.sin(g),v.y*Math.sin(g)+v.z*Math.cos(g))}
+function model(t){
+ const p1=ez(clamp(t/.4,0,1)),p2=ez(clamp((t-.3)/.7,0,1));const out={lat:[],discs:[],edges:{}};
+ if(cur==='cyl'){const{r,h}=D,k=(1-p2)/r;
+  const P=(u,v)=>{const s=(u-.5)*2*PI*r,y=h/2-v*h;if(k<1e-6)return new V3(s,y,r);const f=s*k;return new V3(Math.sin(f)/k,y,r-(1-Math.cos(f))/k)};
+  out.P=P;const a=p1*PI/2;
+  out.discs=[{hinge:new V3(0,h/2,r),e:new V3(1,0,0),dir:new V3(0,Math.sin(a),-Math.cos(a)),r,col:2},
+             {hinge:new V3(0,-h/2,r),e:new V3(1,0,0),dir:new V3(0,-Math.sin(a),-Math.cos(a)),r,col:1}];
+  out.top=0;out.bot=1;
+ }else{let R,L,inner;if(cur==='cone'){R=D.r;L=D.l;inner=0}else{R=D.R;L=D.l*D.R/(D.R-D.r);inner=L-D.l}
+  const b0=Math.asin(clamp(R/L,0,1)),rt=R+(L-R)*p2,b=Math.asin(clamp(rt/L,0,1)),g=-b*(1-p2);
+  const G=rotX(new V3(0,-1,0),g),E=new V3(1,0,0),N=rotX(new V3(0,0,1),g),sb=Math.sin(b),cb=Math.cos(b);
+  const P=(u,v)=>{const s=(u-.5)*2*PI*R,rho=inner+(L-inner)*v,f=s/rt,A=cb*cb+sb*sb*Math.cos(f),B=sb*Math.sin(f),C=sb*cb*(Math.cos(f)-1);
+   return G.clone().multiplyScalar(A).add(E.clone().multiplyScalar(B)).add(N.clone().multiplyScalar(C)).multiplyScalar(rho)};
+  out.P=P;
+  const ps=(PI/2+b0)*(1-p1);out.discs.push({hinge:G.clone().multiplyScalar(L),e:E,dir:G.clone().multiplyScalar(Math.cos(ps)).add(N.clone().multiplyScalar(-Math.sin(ps))),r:R,col:1});
+  if(cur==='fr'){const pt=(PI/2-b0)*(1-p1);out.discs.push({hinge:G.clone().multiplyScalar(inner),e:E,dir:G.clone().multiplyScalar(-Math.cos(pt)).add(N.clone().multiplyScalar(-Math.sin(pt))),r:D.r,col:2});out.top=0}
+  out.bot=1}
+ return out}
+
+/* ---------- 3D ---------- */
+const fig=$('fig');
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));fig.appendChild(renderer.domElement);
+const scene=new THREE.Scene();
+const cam=new THREE.PerspectiveCamera(34,1,0.1,100);cam.position.set(0,0,8.6);
+scene.add(new THREE.HemisphereLight(0xffffff,0x7c8db5,0.8));
+const sun=new THREE.DirectionalLight(0xffffff,0.7);sun.position.set(3,4,6);scene.add(sun);
+const root=new THREE.Group();scene.add(root);const spinG=new THREE.Group();root.add(spinG);
+const scaleG=new THREE.Group();spinG.add(scaleG);const raw=new THREE.Group();scaleG.add(raw);
+const latGeo=new THREE.BufferGeometry();
+{const pos=new Float32Array((NU+1)*(NV+1)*3),idx=[];for(let j=0;j<NV;j++)for(let i=0;i<NU;i++){const a=j*(NU+1)+i,b=a+1,c=a+NU+1,d=c+1;idx.push(a,c,b,b,c,d)}
+ latGeo.setAttribute('position',new THREE.BufferAttribute(pos,3));latGeo.setIndex(idx)}
+const lat=new THREE.Mesh(latGeo,new THREE.MeshStandardMaterial({color:0x7da2f5,roughness:.55,side:THREE.DoubleSide}));raw.add(lat);
+const discMat=new THREE.MeshStandardMaterial({color:0xffa9c4,roughness:.55,side:THREE.DoubleSide});
+const discs=[0,1].map(()=>{const m=new THREE.Mesh(new THREE.CircleGeometry(1,72),discMat);m.matrixAutoUpdate=false;raw.add(m);return m});
+const COL={1:0xe8195f,2:0x7b3fe4,3:0x0c9b76};
+const tubeMats={1:new THREE.MeshBasicMaterial({color:COL[1]}),2:new THREE.MeshBasicMaterial({color:COL[2]}),3:new THREE.MeshBasicMaterial({color:COL[3]})};
+let tubes=[];
+function mkLabel(txt,col){const cv=document.createElement('canvas');cv.width=256;cv.height=96;const c=cv.getContext('2d');c.font='bold 54px "Noto Sans KR",sans-serif';c.textAlign='center';c.textBaseline='middle';
+ c.lineWidth=10;c.strokeStyle='#fff';c.strokeText(txt,128,50);c.fillStyle=col;c.fillText(txt,128,50);
+ const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),depthTest:false,transparent:true}));s.renderOrder=10;s.scale.set(.8,.3,1);scene.add(s);return s}
+const lbBase=[mkLabel('밑면','#c2185b'),mkLabel('밑면','#c2185b')],lbSide=mkLabel('옆면','#1f4fd0'),lbGen=mkLabel('모선','#0c9b76');
+let K=1,K0=1,K1=1;
+function fitScale(){[0,1].forEach(t=>{const o=model(t),bb=new THREE.Box3();
+ for(let i=0;i<=24;i++)for(let j=0;j<=4;j++)bb.expandByPoint(o.P(i/24,j/4));
+ o.discs.forEach(d=>{const c=d.hinge.clone().add(d.dir.clone().multiplyScalar(d.r));bb.expandByPoint(c.clone().addScalar(d.r));bb.expandByPoint(c.clone().addScalar(-d.r))});
+ const s=bb.getSize(new V3()),m=Math.max(s.x,s.y*1.08);if(t)K1=4.1/m;else K0=3.3/m})}
+function tube(pts,col,rad){const g=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),Math.max(8,pts.length*2),rad,6,false);const m=new THREE.Mesh(g,tubeMats[col]);raw.add(m);tubes.push(m)}
+function update(){
+ const o=model(T),pos=latGeo.attributes.position.array;let k=0;K=K0+(K1-K0)*ez(clamp((T-.3)/.7,0,1));scaleG.scale.setScalar(K);
+ for(let j=0;j<=NV;j++)for(let i=0;i<=NU;i++){const p=o.P(i/NU,j/NV);pos[k++]=p.x;pos[k++]=p.y;pos[k++]=p.z}
+ latGeo.attributes.position.needsUpdate=true;latGeo.computeVertexNormals();latGeo.computeBoundingSphere();
+ tubes.forEach(m=>{raw.remove(m);m.geometry.dispose()});tubes=[];
+ const rad=.035/K;
+ const edge=(v,col)=>{const pts=[];for(let i=0;i<=NU;i++)pts.push(o.P(i/NU,v));tube(pts,col,rad)};
+ if(o.bot!==undefined)edge(1,1);if(o.top!==undefined)edge(0,2);
+ const gen=u=>{const pts=[];for(let j=0;j<=NV;j++)pts.push(o.P(u,j/NV));tube(pts,3,rad*.8)};gen(0);gen(1);
+ discs.forEach((m,i)=>{const d=o.discs[i];m.visible=!!d;lbBase[i].visible=!!d;if(!d)return;
+  const X=d.e.clone().normalize(),Y=d.dir.clone().normalize(),Z=X.clone().cross(Y),c=d.hinge.clone().add(Y.clone().multiplyScalar(d.r));
+  m.matrix.makeBasis(X.clone().multiplyScalar(d.r),Y.clone().multiplyScalar(d.r),Z.clone().multiplyScalar(d.r));m.matrix.setPosition(c);m.matrixWorldNeedsUpdate=true;
+  const pts=[];for(let a=0;a<=72;a++){const th=a/72*2*PI;pts.push(c.clone().add(X.clone().multiplyScalar(d.r*Math.cos(th))).add(Y.clone().multiplyScalar(d.r*Math.sin(th))))}tube(pts,d.col,rad);
+  m.userData.c=c});
+ const bb=new THREE.Box3();for(let i=0;i<=24;i++)for(let j=0;j<=4;j++)bb.expandByPoint(o.P(i/24,j/4));
+ o.discs.forEach(d=>{const c=d.hinge.clone().add(d.dir.clone().normalize().multiplyScalar(d.r));bb.expandByPoint(c.clone().addScalar(d.r));bb.expandByPoint(c.clone().addScalar(-d.r))});
+ raw.position.copy(bb.getCenter(new V3())).negate();
+ scene.updateMatrixWorld();
+ const W=p=>raw.localToWorld(p.clone());
+ discs.forEach((m,i)=>{if(m.visible)lbBase[i].position.copy(W(m.userData.c))});
+ lbSide.position.copy(W(o.P(.5,cur==='cyl'?.5:.62)));
+ lbGen.visible=T>.55;lbGen.position.copy(W(o.P(1,.5))).add(new V3(-.38,0,.05));
+ $('outT').textContent=Math.round(T*100)+'%';$('rngT').value=Math.round(T*100);
+ $('bPlay').textContent=T>.5?'다시 접기':'펼치기';
+}
+function size(){const w=fig.clientWidth,h=fig.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);cam.aspect=w/h;cam.position.z=w/h<.9?10.8:8.6;cam.updateProjectionMatrix()}
+const ro=new ResizeObserver(size);ro.observe(fig);size();
+let drag=null,ux=0,uy=0;
+fig.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY};fig.setPointerCapture(e.pointerId)});
+fig.addEventListener('pointermove',e=>{if(!drag)return;ux+=(e.clientX-drag.x)*.01;uy+=(e.clientY-drag.y)*.01;uy=clamp(uy,-1.2,1.2);drag={x:e.clientX,y:e.clientY}});
+const up=()=>drag=null;fig.addEventListener('pointerup',up);fig.addEventListener('pointercancel',up);
+const motionOK=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+function tick(){
+ if(target!==null){const st=motionOK?1/150:1;T=T<target?Math.min(target,T+st):Math.max(target,T-st);update();if(T===target)target=null}
+ const auto=ez(clamp((T-.3)/.7,0,1));root.rotation.x=.38*(1-auto)+uy;spinG.rotation.y=-.5*(1-auto)+ux;
+ renderer.render(scene,cam);requestAnimationFrame(tick)}
+
+/* ---------- 카드 · 조작판 ---------- */
+function card(){let h=`<div class="dim">`;
+ if(cur==='cyl'){const{r,h:hh}=D;h+=`밑면 반지름 ${fmt(r)}cm · 높이 ${fmt(hh)}cm</div>
+  <p><span class="k1">밑면 둘레</span> = 2π×${fmt(r)} = ${fmt(2*r)}π cm</p><p>= 옆면(직사각형)의 <span class="k1">가로</span> ${fmt(2*r)}π cm</p>
+  <p>옆면의 세로 = <span class="k3">모선</span> = 높이 = ${fmt(hh)} cm</p>`}
+ else if(cur==='cone'){const{r,l}=D;h+=`밑면 반지름 ${fmt(r)}cm · 모선 ${fmt(l)}cm</div>
+  <p><span class="k1">밑면 둘레</span> = 2π×${fmt(r)} = ${fmt(2*r)}π cm</p><p>= 옆면(부채꼴)의 <span class="k1">호</span>의 길이</p>
+  <p>부채꼴의 반지름 = <span class="k3">모선</span> = ${fmt(l)} cm</p><p>부채꼴의 중심각 = 360°×${fmt(r)}/${fmt(l)} = ${fmt(360*r/l)}°</p>`}
+ else{const{r,R,l}=D;h+=`밑면 반지름 ${fmt(r)}cm, ${fmt(R)}cm · 모선 ${fmt(l)}cm</div>
+  <p><span class="k2">작은 밑면 둘레</span> ${fmt(2*r)}π cm = 옆면 <span class="k2">위쪽 곡선</span></p>
+  <p><span class="k1">큰 밑면 둘레</span> ${fmt(2*R)}π cm = 옆면 <span class="k1">아래쪽 곡선</span></p>
+  <p>옆면의 폭 = <span class="k3">모선</span> = ${fmt(l)} cm</p>`}
+ $('card').innerHTML=h}
+function dimsUI(){const r=S[cur].rng;$('dims').innerHTML=Object.keys(r).map(k=>`<div class="sl"><label for="d_${k}">${r[k][2]}</label><input type="range" id="d_${k}" data-k="${k}" min="${r[k][0]}" max="${r[k][1]}" step="1" value="${D[k]}"><output id="o_${k}">${fmt(D[k])}cm</output></div>`).join('')}
+function fix(k){if(cur==='cone'&&D.l<=D.r){if(k==='l')D.r=Math.max(1,D.l-1);else D.l=D.r+1}
+ if(cur==='fr'){if(D.R<=D.r){if(k==='R')D.r=Math.max(1,D.R-1);else D.R=D.r+1}if(D.l<=D.R-D.r)D.l=D.R-D.r+1}
+ Object.keys(S[cur].rng).forEach(q=>{const el=$('d_'+q);if(el){el.value=D[q];$('o_'+q).textContent=fmt(D[q])+'cm'}})}
+function setSolid(k,dims,play){cur=k;D={...S[k].d,...(dims||{})};T=0;target=null;dimsUI();fitScale();update();card();
+ $('tName').textContent=S[k].name;$('tSub').textContent='드래그해서 돌려 보기';
+ document.querySelectorAll('#solids button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===k));
+ if(play)target=1;if(play&&innerWidth<860)$('fig').scrollIntoView({behavior:motionOK?'smooth':'auto',block:'center'})}
+$('solids').innerHTML=Object.keys(S).map(k=>`<button data-s="${k}" aria-pressed="false">${S[k].name}</button>`).join('')+'<button data-s="sphere" aria-pressed="false">구</button>';
+$('solids').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.s==='sphere'){$('card').innerHTML='<div class="dim">구</div><p>구는 곡면을 평평하게 펼칠 수 없어서 <b>전개도를 그릴 수 없어요.</b></p>';$('tName').textContent='구';return}
+ setSolid(b.dataset.s)});
+$('dims').addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;D[k]=+e.target.value;fix(k);fitScale();update();card()});
+$('rngT').addEventListener('input',e=>{target=null;T=e.target.value/100;update()});
+$('bPlay').onclick=()=>{target=T>.5?0:1};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-show]');if(!b)return;const[k,js]=b.dataset.show.split('|');setSolid(k,js?JSON.parse(js):null,true)});
+
+/* ---------- SVG 그림 ---------- */
+const F='fill="#dfe8fb" stroke="currentColor" stroke-width="1.4"',NF='fill="#f6d79a" stroke="currentColor" stroke-width="1.4"',DS='stroke="currentColor" stroke-dasharray="3 3" fill="none"';
+const C1='#e8195f',C2='#7b3fe4',C3='#0c9b76',CH='#6b7894';
+const tx=(x,y,t,a,c)=>t?`<text x="${x}" y="${y}" font-size="13" font-weight="700" text-anchor="${a||'middle'}" fill="${c||'currentColor'}" style="paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round">${t}</text>`:'';
+const rad=(cx,cy,x2,y2,c)=>`<line x1="${cx}" y1="${cy}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="2.8" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="3.4" fill="${c}"/>`;
+const edge=(x1,y1,x2,y2,c)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="3.2" stroke-linecap="round"/>`;
+const brace=(d,c)=>`<path d="${d}" stroke="${c}" stroke-width="1.6" stroke-dasharray="4 3" fill="none"/>`;
+function fCyl(o){return `<svg viewBox="-36 0 186 142" role="img" aria-label="원기둥 그림"><path d="M37 28 V108 A38 10 0 0 0 113 108 V28" ${F}/><ellipse cx="75" cy="28" rx="38" ry="10" ${F}/><path d="M37 108 A38 10 0 0 1 113 108" ${DS}/>
+ ${o.h?edge(37,28,37,108,C3)+brace('M31 28 Q16 68 31 108',C3)+tx(14,73,o.h,'end',C3):''}
+ ${o.r?rad(75,108,113,108,C1)+tx(98,134,o.r,'middle',C1):'<circle cx="75" cy="108" r="2.5" fill="currentColor"/>'}</svg>`}
+function fCone(o){return `<svg viewBox="-30 0 184 142" role="img" aria-label="원뿔 그림"><path d="M30 108 L75 15 L120 108 A45 11 0 0 1 30 108 Z" ${F}/><path d="M30 108 A45 11 0 0 1 120 108" ${DS}/>
+ ${o.h?`<line x1="75" y1="15" x2="75" y2="108" stroke="${CH}" stroke-width="1.6" stroke-dasharray="4 3"/><path d="M75 99 h9 v9" fill="none" stroke="${CH}" stroke-width="1.4"/>${tx(70,70,o.h,'end',CH)}`:''}
+ ${o.l?edge(75,15,120,108,C3)+tx(108,54,o.l,'start',C3):''}
+ ${o.r?rad(75,108,120,108,C1)+tx(98,135,o.r,'middle',C1):'<circle cx="75" cy="108" r="2.5" fill="currentColor"/>'}</svg>`}
+function fFr(o){return `<svg viewBox="-36 0 190 144" role="img" aria-label="원뿔대 그림"><path d="M55 28 L30 108 A45 11 0 0 0 120 108 L95 28" ${F}/><ellipse cx="75" cy="28" rx="20" ry="6" ${F}/><path d="M30 108 A45 11 0 0 1 120 108" ${DS}/>
+ ${o.l?edge(55,28,30,108,C3)+tx(34,70,o.l,'end',C3):''}
+ ${o.rt?rad(75,28,95,28,C2)+tx(100,16,o.rt,'start',C2):''}
+ ${o.rb?rad(75,108,120,108,C1)+tx(98,136,o.rb,'middle',C1):''}</svg>`}
+function nCyl(o){return `<svg viewBox="-36 0 244 158" role="img" aria-label="원기둥 전개도"><rect x="20" y="48" width="130" height="58" ${NF}/><circle cx="85" cy="26" r="22" ${NF}/><circle cx="85" cy="128" r="22" ${NF}/>
+ ${o.h?edge(20,48,20,106,C3)+brace('M14 48 Q2 77 14 106',C3)+tx(0,81,o.h,'end',C3):''}${o.hr?edge(150,48,150,106,C3)+brace('M156 48 Q168 77 156 106',C3)+tx(170,81,o.hr,'start',C3):''}
+ ${o.w?brace('M24 54 Q85 68 146 54',C1)+tx(85,80,o.w,'middle',C1):''}
+ ${o.rt?rad(85,26,107,26,C2)+tx(112,18,o.rt,'start',C2):''}
+ ${o.rb?rad(85,128,107,128,C1)+tx(112,146,o.rb,'start',C1):''}</svg>`}
+function nCone(o){const R=62,h=o.ang/2*PI/180,ax=90,ay=o.ang>180?78:16,lg=o.ang>180?1:0,x1=ax-R*Math.sin(h),y1=ay+R*Math.cos(h),x2=ax+R*Math.sin(h),rr=o.rr||22,by=ay+R,H=by+2*rr+8,top=Math.min(0,ay-R-6);
+ const f=v=>v.toFixed(1);
+ return `<svg viewBox="-14 ${top} 214 ${H-top}" role="img" aria-label="원뿔 전개도"><path d="M${ax} ${ay} L${f(x1)} ${f(y1)} A${R} ${R} 0 ${lg} 0 ${f(x2)} ${f(y1)} Z" ${NF}/><circle cx="${ax}" cy="${by+rr}" r="${rr}" ${NF}/>
+ ${o.l?edge(ax,ay,f(x1),f(y1),C3)+tx(f(ax-R*.5*Math.sin(h)-16*Math.cos(h)),f(ay+R*.5*Math.cos(h)-16*Math.sin(h)+4),o.l,'middle',C3):''}
+ ${o.ang&&o.showAng?`<path d="M${f(ax-11*Math.sin(h))} ${f(ay+11*Math.cos(h))} A11 11 0 ${lg} 0 ${f(ax+11*Math.sin(h))} ${f(ay+11*Math.cos(h))}" fill="none" stroke="currentColor" stroke-width="1.4"/>${tx(ax,ay+28,o.ang+'°')}`:''}
+ ${o.r?rad(ax,by+rr,ax+rr,by+rr,C1)+tx(ax+rr+6,by+rr+5,o.r,'start',C1):''}</svg>`}
+function nFr(o){return `<svg viewBox="-6 -14 222 166" role="img" aria-label="원뿔대 전개도"><path d="M50.3 13.6 L23.8 56 A125 125 0 0 0 156.2 56 L129.7 13.6 A75 75 0 0 1 50.3 13.6 Z" ${NF}/><circle cx="90" cy="9" r="16" ${NF}/><circle cx="90" cy="107" r="32" ${NF}/>
+ ${o.a?rad(90,9,106,9,C2)+tx(111,4,o.a,'start',C2):''}
+ ${o.b?edge(129.7,13.6,156.2,56,C3)+tx(152,30,o.b,'start',C3):''}
+ ${o.c?brace('M20 63 A129 129 0 0 0 160 63',C1)+tx(166,76,o.c,'start',C1):''}
+ ${o.cr?rad(90,107,122,107,C1)+tx(127,111,o.cr,'start',C1):''}</svg>`}
+const AR='<span class="ar" aria-hidden="true">➜</span>';
+
+/* ---------- 예시 · 예제 · 문제 ---------- */
+const EXS=[
+ {id:'e0',h:'예시',q:'다음 그림과 같은 회전체와 그 전개도에서 a, b의 값을 각각 구하시오.',fig:fCyl({r:'5cm',h:'8cm'})+AR+nCyl({rt:'a cm',hr:'b cm'}),
+  f:[['a =','',5],['b =','',8]],why:'a cm는 밑면인 원의 반지름의 길이이므로 a=5, b cm는 원기둥의 모선의 길이이므로 b=8',show:['cyl',{r:5,h:8}]},
+ {id:'e1',h:'예제 01 (1)',q:'다음 그림과 같은 회전체와 그 전개도에서 a, b의 값을 각각 구하시오.',fig:fCone({l:'8cm',r:'5cm'})+AR+nCone({ang:225,l:'a cm',r:'b cm',rr:24}),
+  f:[['a =','',8],['b =','',5]],why:'a cm는 원뿔의 모선의 길이이므로 a=8, b cm는 밑면인 원의 반지름의 길이이므로 b=5',show:['cone',{r:5,l:8}]},
+ {id:'e2',h:'예제 01 (2)',q:'다음 그림과 같은 회전체와 그 전개도에서 a, b, c의 값을 각각 구하시오.',fig:fFr({rt:'2cm',l:'5cm',rb:'3cm'})+AR+nFr({a:'a cm',b:'b cm',cr:'c cm'}),
+  f:[['a =','',2],['b =','',5],['c =','',3]],why:'a cm는 밑면인 작은 원의 반지름이므로 a=2, b cm는 원뿔대의 모선의 길이이므로 b=5, c cm는 밑면인 큰 원의 반지름이므로 c=3',show:['fr',{r:2,R:3,l:5}]}
+];
+const PROBS=[
+ {id:'q1',h:'01.',tg:'원기둥의 전개도의 성질',q:'다음 그림과 같은 회전체의 전개도에서 a, b의 값을 차례대로 구하시오.',fig:fCyl({h:'6cm',r:'3cm'})+AR+nCyl({h:'a cm',rb:'b cm'}),
+  f:[['a =','',6],['b =','',3]],why:'옆면의 세로는 원기둥의 높이(모선)이므로 a=6, 아래 원은 밑면이므로 반지름 b=3',show:['cyl',{r:3,h:6}]},
+ {id:'q2',h:'02.',tg:'원뿔, 원뿔대의 전개도의 성질',q:'다음 그림과 같은 회전체의 전개도에서 a, b의 값을 차례대로 구하시오.',fig:fCone({h:'6cm',l:'10cm',r:'8cm'})+AR+nCone({ang:288,l:'a cm',r:'b cm',rr:24}),
+  f:[['a =','',10],['b =','',8]],why:'부채꼴의 반지름은 원뿔의 모선이므로 a=10 (높이 6cm가 아니에요!), 원의 반지름은 밑면의 반지름이므로 b=8',show:['cone',{r:8,l:10}]},
+ {id:'q3',h:'03.',tg:'원뿔, 원뿔대의 전개도의 성질',q:'다음 그림은 원뿔대와 그 전개도이다. 이때 a, b, c의 값을 차례대로 구하시오.',fig:fFr({rt:'4cm',l:'10cm',rb:'10cm'})+AR+nFr({a:'a cm',b:'b cm',c:'c cm'}),
+  f:[['a =','',4],['b =','',10],['c =','π',20]],why:'a는 작은 밑면의 반지름 4, b는 모선의 길이 10, c는 옆면 아래쪽 곡선 = 큰 밑면의 둘레 = 2π×10 = 20π',show:['fr',{r:4,R:10,l:10}]},
+ {id:'q4',h:'04.',tg:'원기둥의 전개도의 성질',q:'다음 그림과 같은 원기둥의 전개도에서 옆면이 되는 직사각형의 넓이를 구하시오.',fig:fCyl({h:'12cm',r:'4cm'}),
+  f:[['넓이 =','π cm²',96]],why:'가로 = 밑면의 둘레 = 2π×4 = 8π cm, 세로 = 12 cm이므로 넓이 = 8π×12 = 96π cm²',show:['cyl',{r:4,h:12}]},
+ {id:'q5',h:'05.',tg:'원뿔, 원뿔대의 전개도의 성질',q:'다음 그림과 같은 원뿔의 전개도에서 밑면의 둘레의 길이를 구하시오.',fig:fCone({l:'12cm',r:'8cm'}),
+  f:[['둘레 =','π cm',16]],why:'밑면은 반지름이 8cm인 원이므로 둘레 = 2π×8 = 16π cm (부채꼴의 호의 길이와 같아요)',show:['cone',{r:8,l:12}]},
+ {id:'q6',h:'06.',tg:'원뿔, 원뿔대의 전개도의 성질',q:'다음 그림과 같은 원뿔대의 전개도에서 옆면의 둘레의 길이를 구하시오.',fig:fFr({rt:'1cm',l:'5cm',rb:'3cm'}),
+  f:[['둘레 = (','π +',8],['',') cm',10]],why:'옆면의 둘레 = 위쪽 곡선 2π×1 + 아래쪽 곡선 2π×3 + 모선 5×2 = 2π + 6π + 10 = (8π+10) cm',show:['fr',{r:1,R:3,l:5}]},
+ {id:'q7',h:'07.',tg:'원기둥의 전개도의 성질',q:'다음 그림의 전개도로 만들어지는 원기둥의 밑면인 원의 반지름의 길이를 구하시오.',fig:nCyl({w:'14π cm'}),
+  f:[['반지름 =','cm',7]],why:'직사각형의 가로 = 밑면의 둘레이므로 2π×(반지름) = 14π, 반지름 = 7 cm',show:['cyl',{r:7,h:12}]},
+ {id:'q8',h:'08.',tg:'원뿔, 원뿔대의 전개도의 성질',q:'다음 그림의 전개도로 만들어지는 원뿔의 모선의 길이를 구하시오.',fig:nCone({ang:120,showAng:1,r:'6cm',rr:20}),
+  f:[['모선 =','cm',18]],why:'호의 길이 = 밑면의 둘레 = 2π×6 = 12π. 모선을 l이라 하면 2πl×120/360 = 12π, l = 18 cm',show:['cone',{r:6,l:18}]}
+];
+const st={};
+function itemHTML(p){const s=st[p.id];
+ return `<div class="item" data-id="${p.id}">${p.tg?`<p class="tg">[${p.tg}]</p>`:''}<p class="qt"><h3>${p.h}</h3> ${p.q}</p><div class="figs">${p.fig}</div>
+ <form class="ans">${p.f.map((f,i)=>`<label>${f[0]}<input inputmode="decimal" autocomplete="off" aria-label="${p.h} 답 ${i+1}" data-i="${i}" value="${s?s.v[i]:''}" class="${s?(s.ok[i]?'ok':'bad'):''}">${f[1]}</label>`).join('')}<button class="go" type="submit">확인</button></form>
+ <div class="fb">${s?`<strong class="${s.ok.every(Boolean)?'ok':'no'}">${s.ok.every(Boolean)?'정답이에요!':'다시 생각해 봐요.'}</strong> ${s.ok.every(Boolean)||s.tries>1?p.why:'초록 테두리가 맞은 칸이에요. 3D로 펼쳐 보고 다시 도전해 보세요.'}<br><button type="button" data-show='${p.show[0]}|${JSON.stringify(p.show[1])}'>3D로 펼쳐 보기</button>`:''}</div></div>`}
+function render(){$('exs').innerHTML=EXS.map(itemHTML).join('');$('probs').innerHTML=PROBS.map(itemHTML).join('')}
+document.addEventListener('submit',e=>{const f=e.target.closest('.ans');if(!f)return;e.preventDefault();const id=f.closest('.item').dataset.id,p=[...EXS,...PROBS].find(x=>x.id===id);
+ const v=[...f.querySelectorAll('input')].map(i=>i.value.trim()),ok=v.map((x,i)=>x!==''&&Math.abs(parseFloat(x.replace('π',''))-p.f[i][2])<1e-6);
+ st[id]={v,ok,tries:(st[id]?st[id].tries:0)+1};const y=window.scrollY;render();window.scrollTo(0,y);
+ if(ok.every(Boolean))setSolid(p.show[0],p.show[1],true)});
+render();
+
+function tab(n){[1,2,3].forEach(i=>{$('tab'+i).setAttribute('aria-selected',i===n);$('p'+i).hidden=i!==n})}
+$('tab1').onclick=()=>tab(1);$('tab2').onclick=()=>tab(2);$('tab3').onclick=()=>tab(3);
+
+setSolid('cyl');tick();
+}
+</script>
+<a href="../index.html" id="home-btn" aria-label="수학 활동실로 돌아가기" style="position:fixed;left:12px;bottom:12px;z-index:99999;background:#24303a;color:#fff;font:600 13px 'Noto Sans KR',sans-serif;padding:7px 12px;border-radius:999px;text-decoration:none;opacity:.85;box-shadow:0 2px 8px rgba(0,0,0,.2)">⌂ 활동실</a>
+</body>
+</html>

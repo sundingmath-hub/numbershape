@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>기둥의 겉넓이와 부피</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: a school math workbook, clear and calm
+   IDEA the 개념서 page + 연습문제지 bound together as one workbook chapter
+   PICTURE the solids themselves, drawn large beside each concept and problem
+   COLOUR white paper, cobalt band and numbers, highlighter yellow for key formulas, green/pink/blue solids
+   TYPE Noto Sans KR 900 titles + Noto Sans KR text, math letters in italic serif
+   LAYOUT cobalt title band with score; concept cards in two columns; problems in a two-column grid, one column on phones */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10131b);--ink:light-dark(#141824,#eceff7);--mute:light-dark(#5b6275,#a3aac0);--line:light-dark(#d9deea,#2c3244);--card:light-dark(#f5f7fc,#181d29);--blue:light-dark(#1f45d6,#86a0ff);--band:light-dark(#1f45d6,#1a2c78);--hl:light-dark(#ffe85c,#6b5d00);--ok:light-dark(#11804a,#5fd69a);--no:light-dark(#c8283c,#ff7a8a);--g:light-dark(#cfe9c2,#2d4a2a);--g2:light-dark(#e6f4de,#3a5c36);--p:light-dark(#f7cdd4,#5a2c35);--p2:light-dark(#fbe3e7,#6e3a44);--c:light-dark(#cfe2f8,#24405e);--c2:light-dark(#e8f1fc,#2f5276)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1180px;margin:0 auto;padding-inline:max(4vw,16px)}
+header{background:var(--band);color:#fff;padding-block:clamp(24px,4vw,44px) 0}
+.top{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:flex-end;justify-content:space-between}
+.crumb{margin:0 0 6px;font-size:14px;opacity:.85}
+h1{margin:0;font-weight:900;font-size:clamp(32px,5vw,48px);line-height:1.08;letter-spacing:-.02em;text-wrap:balance}
+.score{background:#fff;color:#1f45d6;border-radius:14px;padding:10px 18px;text-align:center;font-weight:700;font-size:14px;line-height:1.3}
+.score b{display:block;font-size:30px;font-weight:900;font-variant-numeric:tabular-nums}
+nav{position:sticky;top:0;z-index:5;background:var(--band);border-top:1px solid rgba(255,255,255,.2);margin-top:22px}
+nav .wrap{display:flex;gap:4px;overflow-x:auto}
+nav a{flex:none;color:#fff;text-decoration:none;padding:12px 14px;font-weight:700;font-size:15px;border-bottom:3px solid transparent}
+nav a:hover,nav a:focus-visible{border-color:#ffe85c;outline:none}
+section{padding-block:clamp(28px,4vw,52px);border-bottom:1px solid var(--line)}
+h2{font-size:clamp(24px,3vw,32px);font-weight:900;margin:0 0 6px;letter-spacing:-.02em;line-height:1.2}
+h2 .n{display:inline-grid;place-items:center;width:1.4em;height:1.4em;background:var(--blue);color:var(--bg);border-radius:8px;font-size:.8em;margin-right:10px;vertical-align:2px}
+.lead{color:var(--mute);margin:0 0 22px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 22px}
+.card h3{margin:0 0 6px;font-size:19px}
+.fig{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0}
+.fig svg{max-width:100%;height:auto;overflow:visible}
+svg text{font:13px "Noto Sans KR",sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:3px}
+.card svg text{stroke:var(--card)}
+.m{font-family:"Times New Roman",Georgia,serif;font-style:italic;font-size:1.08em}
+.f{font-size:17px;margin:4px 0}
+.hl{background:var(--hl);padding:0 4px;border-radius:3px;font-weight:700}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.8em;line-height:1.1;margin:0 2px}
+.fr i{font-style:normal}.fr i:first-child{border-bottom:1px solid currentColor;padding:0 2px}
+.shapes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:20px}
+.shapes div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center;font-size:15px}
+.shapes b{display:block;font-size:14px;color:var(--blue)}
+.point{margin-top:20px;border:2px solid var(--blue);border-radius:14px;padding:14px 20px;font-weight:700;font-size:17px;display:flex;flex-wrap:wrap;gap:6px 24px}
+.point span::before{content:"✔ ";color:var(--blue)}
+.ex{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 18px;align-items:center}
+.ex p{margin:2px 0}
+.probs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.prob{border:1px solid var(--line);border-radius:16px;padding:18px 20px;display:flex;flex-direction:column}
+.tag{font-size:13px;color:var(--mute)}
+.q{margin:2px 0 4px;font-size:17px;font-weight:500}
+.q b{color:var(--blue);font-weight:900;font-size:20px;margin-right:6px}
+.part{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}
+.part label{font-weight:700;margin-right:2px}
+.part input{font:16px "Noto Sans KR",sans-serif;width:7.5em;padding:9px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.part input:focus{outline:2px solid var(--blue);outline-offset:1px}
+.part input.ok{border-color:var(--ok)}.part input.no{border-color:var(--no)}
+.u{white-space:nowrap;color:var(--mute)}
+button{font:700 15px "Noto Sans KR",sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:0;background:var(--blue);color:var(--bg);cursor:pointer}
+button:hover{filter:brightness(1.1)}button:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
+button.ghost{background:transparent;color:var(--blue);border:1.5px solid var(--blue)}
+.fb{font-weight:700;font-size:15px;min-width:5em}.fb.ok{color:var(--ok)}.fb.no{color:var(--no)}
+details{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}
+summary{cursor:pointer;font-weight:700;color:var(--blue);min-height:32px}
+.sol p{margin:4px 0}
+.help{font-size:14px;color:var(--mute);margin:-8px 0 20px}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:16px}
+th,td{border:1px solid var(--line);padding:10px 12px;text-align:left}
+th{background:var(--card);width:4em;color:var(--blue)}
+td{white-space:nowrap}
+footer{padding-block:24px;color:var(--mute);font-size:14px}
+@media(max-width:760px){.two,.probs{grid-template-columns:minmax(0,1fr)}.shapes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.ex{grid-template-columns:minmax(0,1fr)}.ex .fig{justify-content:flex-start}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap top">
+    <div>
+      <p class="crumb">중등 1-2 · Ⅲ. 입체도형 › 입체도형의 겉넓이와 부피</p>
+      <h1>기둥의 겉넓이와 부피</h1>
+    </div>
+    <div class="score" aria-live="polite">맞힌 문항<b id="sc">0 / 13</b></div>
+  </div>
+  <nav><div class="wrap"><a href="#area">① 겉넓이</a><a href="#vol">② 부피</a><a href="#ex">예시·예제</a><a href="#prac">연습문제</a><a href="#ans">빠른 정답</a></div></nav>
+</header>
+
+<main class="wrap">
+  <section id="area">
+    <h2><span class="n">1</span>기둥의 겉넓이</h2>
+    <p class="lead">기둥의 전개도를 그리면 합동인 밑면 2개와 직사각형 모양의 옆면이 나옵니다.</p>
+    <div class="two">
+      <div class="card">
+        <h3>(겉넓이) = (밑넓이) × 2 + (옆넓이)</h3>
+        <div class="fig" id="fNet1"></div>
+        <p class="f">옆면 직사각형의 가로 = 밑면의 <b>둘레</b>, 세로 = 기둥의 <b>높이</b></p>
+        <p class="f">→ (옆넓이) = (밑면의 둘레) × (높이)</p>
+      </div>
+      <div class="card">
+        <h3>원기둥의 겉넓이</h3>
+        <div class="fig" id="fNet2"></div>
+        <p class="f">밑면의 반지름 <span class="m">r</span>, 높이 <span class="m">h</span>일 때 옆면의 가로는 2π<span class="m">r</span></p>
+        <p class="f">→ <span class="m">S</span> = <span class="hl">2π<span class="m">r</span>² + 2π<span class="m">rh</span></span></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="vol">
+    <h2><span class="n">2</span>기둥의 부피</h2>
+    <p class="lead">각기둥이든 원기둥이든 (밑넓이) × (높이)로 구합니다.</p>
+    <div class="two">
+      <div class="card">
+        <h3>(1) 각기둥의 부피</h3>
+        <p>밑넓이가 <span class="m">S</span>, 높이가 <span class="m">h</span>인 각기둥의 부피를 <span class="m">V</span>라 하면</p>
+        <div class="fig" id="fBox"></div>
+        <p class="f">(각기둥의 부피) = (밑넓이) × (높이)</p>
+        <p class="f">→ <span class="m">V</span> = <span class="hl"><span class="m">Sh</span></span></p>
+      </div>
+      <div class="card">
+        <h3>(2) 원기둥의 부피</h3>
+        <p>밑면인 원의 반지름의 길이가 <span class="m">r</span>, 높이가 <span class="m">h</span>인 원기둥의 부피를 <span class="m">V</span>라 하면</p>
+        <div class="fig" id="fCyl"></div>
+        <p class="f">(원기둥의 부피) = (밑넓이) × (높이)</p>
+        <p class="f">→ <span class="m">V</span> = <span class="m">Sh</span> = π<span class="m">r</span>² × <span class="m">h</span> = <span class="hl">π<span class="m">r</span>²<span class="m">h</span></span></p>
+      </div>
+    </div>
+    <p style="margin:22px 0 0;font-weight:700">참고 · 여러 가지 평면도형의 넓이 <span class="m">S</span></p>
+    <div class="shapes" id="shapes"></div>
+    <div class="point"><span>(기둥의 겉넓이) = (밑넓이) × 2 + (옆넓이)</span><span>(기둥의 부피) = (밑넓이) × (높이)</span></div>
+  </section>
+
+  <section id="ex">
+    <h2>예시와 예제</h2>
+    <p class="lead">다음 그림과 같은 기둥의 부피를 구하시오.</p>
+    <div class="two">
+      <div class="card ex"><div class="fig" id="fEx1"></div><div><p><b>예시 (1)</b></p><p>(밑넓이) = <span class="fr"><i>1</i><i>2</i></span> × 6 × 8 = 24 (cm²)</p><p>(높이) = 10 cm</p><p>∴ (부피) = 24 × 10 = <b>240 (cm³)</b></p></div></div>
+      <div class="card ex"><div class="fig" id="fEx2"></div><div><p><b>예시 (2)</b></p><p>(밑넓이) = π × 2² = 4π (cm²)</p><p>(높이) = 5 cm</p><p>∴ (부피) = 4π × 5 = <b>20π (cm³)</b></p></div></div>
+    </div>
+    <h3 style="margin:30px 0 12px;font-size:20px">예제 01 · 직접 풀어 보세요</h3>
+    <div class="probs" id="exProbs"></div>
+  </section>
+
+  <section id="prac">
+    <h2>개념 체크 연습문제 · 기둥의 겉넓이</h2>
+    <p class="lead">답을 숫자로 입력하세요. π는 <b>π</b>, <b>pi</b>, <b>파이</b> 어느 것으로 써도 됩니다 (예: 104π). 단위는 생략해도 됩니다.</p>
+    <div class="tools"><button class="ghost" type="button" id="reset">답 모두 지우기</button></div>
+    <div class="probs" id="probs"></div>
+  </section>
+
+  <section id="ans">
+    <h2>빠른 정답</h2>
+    <details><summary>정답표 펼치기</summary>
+      <div class="scroll"><table id="ansT"></table></div>
+    </details>
+  </section>
+  <footer>출처: 22개정 개념서 「기둥의 부피」, 개념 체크 연습문제 「기둥의 겉넓이」를 한 페이지로 합침.</footer>
+</main>
+
+<script>
+{
+const NS='http://www.w3.org/2000/svg';
+const fmt=n=>Math.round(n*10)/10;
+/* dimension mark: dotted arc from a to b bowing toward unit normal n, label beyond the apex */
+function dim(a,b,t,n,bul){bul=bul||9;const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,qx=mx+n[0]*bul*2,qy=my+n[1]*bul*2,gap=11+16*Math.abs(n[0]);
+  return `<path d="M${fmt(a[0])},${fmt(a[1])} Q${fmt(qx)},${fmt(qy)} ${fmt(b[0])},${fmt(b[1])}" fill="none" stroke="var(--blue)" stroke-width="1.3" stroke-dasharray="3 3"/><text x="${fmt(mx+n[0]*(bul+gap))}" y="${fmt(my+n[1]*(bul+gap))}" text-anchor="middle" dominant-baseline="middle">${t}</text>`}
+/* oblique prism: front face polygon + depth vector, hidden edges dashed */
+function prism(o){
+  const k=o.k||12,d=o.d||[34,-26],P=o.pts.map(p=>[p[0]*k,p[1]*k]),B=P.map(p=>[p[0]+d[0],p[1]+d[1]]),n=P.length;
+  const cx=P.reduce((s,p)=>s+p[0],0)/n,cy=P.reduce((s,p)=>s+p[1],0)/n;
+  const norm=i=>{const a=P[i],b=P[(i+1)%n];let nx=b[1]-a[1],ny=a[0]-b[0];const L=Math.hypot(nx,ny);nx/=L;ny/=L;if(nx*((a[0]+b[0])/2-cx)+ny*((a[1]+b[1])/2-cy)<0){nx=-nx;ny=-ny}return[nx,ny]};
+  const vis=[...Array(n)].map((_,i)=>{const m=norm(i);return m[0]*d[0]+m[1]*d[1]>0.01});
+  const L=(a,b,dash)=>`<line x1="${fmt(a[0])}" y1="${fmt(a[1])}" x2="${fmt(b[0])}" y2="${fmt(b[1])}" stroke="var(--ink)" stroke-width="1.4"${dash?' stroke-dasharray="4 3" opacity=".6"':''}/>`;
+  const poly=(pts,fill)=>`<polygon points="${pts.map(p=>fmt(p[0])+','+fmt(p[1])).join(' ')}" fill="${fill}" stroke="none"/>`;
+  let g='';
+  for(let i=0;i<n;i++){const j=(i+1)%n;if(!vis[i])g+=L(B[i],B[j],1);const conn=vis[i]||vis[(i-1+n)%n];if(!conn)g+=L(P[i],B[i],1)}
+  for(let i=0;i<n;i++){if(vis[i]){const j=(i+1)%n;g+=poly([P[i],P[j],B[j],B[i]],o.side)}}
+  g+=poly(P,o.front);
+  for(let i=0;i<n;i++){const j=(i+1)%n;if(vis[i])g+=L(B[i],B[j]);if(vis[i]||vis[(i-1+n)%n])g+=L(P[i],B[i]);g+=L(P[i],P[j])}
+  (o.dash||[]).forEach(s=>{g+=L([s[0][0]*k,s[0][1]*k],[s[1][0]*k,s[1][1]*k],1)});
+  (o.right||[]).forEach(r=>{const v=P[r[0]],a=P[r[1]],b=P[r[2]],u=(p)=>{const l=Math.hypot(p[0]-v[0],p[1]-v[1]);return[(p[0]-v[0])/l*8,(p[1]-v[1])/l*8]},ua=u(a),ub=u(b);g+=`<path d="M${fmt(v[0]+ua[0])},${fmt(v[1]+ua[1])} L${fmt(v[0]+ua[0]+ub[0])},${fmt(v[1]+ua[1]+ub[1])} L${fmt(v[0]+ub[0])},${fmt(v[1]+ub[1])}" fill="none" stroke="var(--ink)" stroke-width="1"/>`});
+  const T=(x,y,t,anc)=>`<text x="${fmt(x)}" y="${fmt(y)}" text-anchor="${anc||'middle'}" dominant-baseline="middle">${t}</text>`;
+  (o.lab||[]).forEach(l=>{
+    if(l.e!==undefined){const i=l.e,j=(i+1)%n,m=norm(i),s=(l.back??vis[i])?d:[0,0];g+=dim([P[i][0]+s[0],P[i][1]+s[1]],[P[j][0]+s[0],P[j][1]+s[1]],l.t,m,l.bul)}
+    else if(l.h!==undefined){const p=P[l.h];let px=-d[1],py=d[0];const Lh=Math.hypot(px,py);px/=Lh;py/=Lh;const mx=p[0]+d[0]/2,my=p[1]+d[1]/2;if(px*(mx-cx)+py*(my-cy)<0){px=-px;py=-py}g+=dim(p,[p[0]+d[0],p[1]+d[1]],l.t,[px,py],l.bul)}
+    else g+=T(l.at[0]*k,l.at[1]*k,l.t,l.anc)});
+  const all=P.concat(B),xs=all.map(p=>p[0]),ys=all.map(p=>p[1]),pad=34;
+  const x0=Math.min(...xs)-pad,y0=Math.min(...ys)-pad,w=Math.max(...xs)-x0+pad,h=Math.max(...ys)-y0+pad;
+  return `<svg viewBox="${fmt(x0)} ${fmt(y0)} ${fmt(w)} ${fmt(h)}" width="${fmt(w*(o.s||1))}" role="img" aria-label="${o.aria||'각기둥'}">${g}</svg>`;
+}
+function cyl(o){
+  const R=o.R||40,H=o.H||90,ry=R*.32,w=R*2,c=o.fill||'var(--c)',c2=o.fill2||'var(--c2)';
+  let g=`<rect x="0" y="0" width="${w}" height="${H}" fill="${c}"/><ellipse cx="${R}" cy="${H}" rx="${R}" ry="${ry}" fill="${c}"/>`;
+  g+=`<path d="M0,${H} A${R},${ry} 0 0 1 ${w},${H}" fill="none" stroke="var(--ink)" stroke-width="1.2" stroke-dasharray="4 3" opacity=".6"/>`;
+  g+=`<path d="M0,${H} A${R},${ry} 0 0 0 ${w},${H}" fill="none" stroke="var(--ink)" stroke-width="1.4"/>`;
+  g+=`<line x1="0" y1="0" x2="0" y2="${H}" stroke="var(--ink)" stroke-width="1.4"/><line x1="${w}" y1="0" x2="${w}" y2="${H}" stroke="var(--ink)" stroke-width="1.4"/>`;
+  g+=`<ellipse cx="${R}" cy="0" rx="${R}" ry="${ry}" fill="${c2}" stroke="var(--ink)" stroke-width="1.4"/><circle cx="${R}" cy="0" r="2.2" fill="var(--ink)"/>`;
+  if(o.d)g+=`<line x1="0" y1="0" x2="${w}" y2="0" stroke="var(--ink)" stroke-width="1.2"/>`+dim([0,0],[w,0],o.d,[0,-1],ry+3);
+  else g+=`<line x1="${R}" y1="0" x2="${w}" y2="0" stroke="var(--ink)" stroke-width="1.2"/>`+dim([R,0],[w,0],o.r,[0,-1],ry*.8+3);
+  g+=dim([w+4,0],[w+4,H],o.h,[1,0],9);
+  return `<svg viewBox="-12 ${-ry*2-34} ${w+76} ${H+ry*3+44}" width="${w+76}" role="img" aria-label="원기둥">${g}</svg>`;
+}
+const $=id=>document.getElementById(id);
+const G={front:'var(--g)',side:'var(--g2)'},Pk={front:'var(--p)',side:'var(--p2)'};
+
+/* concept figures */
+$('fBox').innerHTML=prism({pts:[[0,0],[7,0],[7,6],[0,6]],k:13,d:[40,-30],front:'var(--p2)',side:'var(--p)',lab:[{h:2,t:'<tspan font-style="italic">h</tspan>',off:16},{at:[3.5,3],t:'<tspan font-style="italic">S</tspan>'}],aria:'각기둥: 밑넓이 S, 높이 h'});
+$('fCyl').innerHTML=cyl({R:44,H:92,r:'r',h:'h',fill:'var(--g)',fill2:'var(--g2)'});
+/* net of triangular prism: segments 3,4,5 × 6 */
+(function(){const k=16,hh=6*k,xs=[0,3,7,12].map(v=>v*k);let g=`<rect x="0" y="0" width="${12*k}" height="${hh}" fill="var(--g)" stroke="var(--ink)" stroke-width="1.4"/>`;
+ [xs[1],xs[2]].forEach(x=>g+=`<line x1="${x}" y1="0" x2="${x}" y2="${hh}" stroke="var(--ink)" stroke-dasharray="4 3"/>`);
+ const a=xs[2],b=xs[3],ax=a+(16/5)*k*.6,tip=2.4*k;g+=`<polygon points="${a},0 ${b},0 ${a+3.2*k},${-tip}" fill="var(--g)" stroke="var(--ink)" stroke-width="1.4"/><polygon points="${a},${hh} ${b},${hh} ${a+3.2*k},${hh+tip}" fill="var(--g)" stroke="var(--ink)" stroke-width="1.4"/>`;
+ g+=dim([xs[0],0],[xs[1],0],'3',[0,1],6)+dim([xs[1],0],[xs[2],0],'4',[0,1],6)+dim([xs[2],0],[xs[3],0],'5',[0,1],6);
+ g+=dim([12*k,0],[12*k,hh],'높이',[1,0],9)+dim([0,hh],[12*k,hh],'밑면의 둘레',[0,-1],9)+`<text x="${a+3.2*k+12}" y="${-tip+6}">밑면</text>`;
+ $('fNet1').innerHTML=`<svg viewBox="-6 ${-tip-14} ${12*k+76} ${hh+2*tip+28}" width="${12*k+76}" role="img" aria-label="삼각기둥의 전개도">${g}</svg>`;
+ const W=200,H=80,r=24;let c=`<rect x="0" y="0" width="${W}" height="${H}" fill="var(--c)" stroke="var(--ink)" stroke-width="1.4"/><circle cx="${W/2}" cy="${-r}" r="${r}" fill="var(--c)" stroke="var(--ink)" stroke-width="1.4"/><circle cx="${W/2}" cy="${H+r}" r="${r}" fill="var(--c)" stroke="var(--ink)" stroke-width="1.4"/><line x1="${W/2}" y1="${-r}" x2="${W/2+r}" y2="${-r}" stroke="var(--ink)"/><circle cx="${W/2}" cy="${-r}" r="2" fill="var(--ink)"/>`+dim([W/2,-r],[W/2+r,-r],'<tspan font-style="italic">r</tspan>',[0,-1],4)+dim([W,0],[W,H],'<tspan font-style="italic">h</tspan>',[1,0],8)+dim([0,H],[W,H],'2π<tspan font-style="italic">r</tspan>',[0,-1],9);
+ $('fNet2').innerHTML=`<svg viewBox="-6 ${-2*r-8} ${W+40} ${H+4*r+16}" width="${W+40}" role="img" aria-label="원기둥의 전개도">${c}</svg>`;})();
+/* plane shapes */
+const ra=(x,y)=>`<path d="M${x},${y-6} h6 v6" fill="none" stroke="var(--ink)" stroke-width=".8"/>`;
+const sh=[['삼각형','<polygon points="10,60 90,60 40,8" fill="var(--c2)" stroke="var(--ink)"/><line x1="40" y1="8" x2="40" y2="60" stroke="var(--ink)" stroke-dasharray="3 3"/>'+ra(40,60)+'<text x="46" y="38">h</text>'+dim([10,60],[90,60],'a',[0,1],5),'S = <span class="fr"><i>1</i><i>2</i></span><span class="m">ah</span>'],
+ ['평행사변형','<polygon points="8,60 72,60 96,10 32,10" fill="var(--c2)" stroke="var(--ink)"/><line x1="58" y1="10" x2="58" y2="60" stroke="var(--ink)" stroke-dasharray="3 3"/>'+ra(58,60)+'<text x="63" y="38">h</text>'+dim([8,60],[72,60],'a',[0,1],5),'S = <span class="m">ah</span>'],
+ ['마름모','<polygon points="52,6 96,36 52,66 8,36" fill="var(--c2)" stroke="var(--ink)"/><line x1="8" y1="36" x2="96" y2="36" stroke="var(--ink)" stroke-dasharray="3 3"/><line x1="52" y1="6" x2="52" y2="66" stroke="var(--ink)" stroke-dasharray="3 3"/><text x="30" y="30">a</text><text x="57" y="22">b</text>','S = <span class="fr"><i>1</i><i>2</i></span><span class="m">ab</span>'],
+ ['사다리꼴','<polygon points="34,12 74,12 96,60 10,60" fill="var(--c2)" stroke="var(--ink)"/><line x1="54" y1="12" x2="54" y2="60" stroke="var(--ink)" stroke-dasharray="3 3"/>'+ra(54,60)+'<text x="59" y="40">h</text>'+dim([34,12],[74,12],'a',[0,-1],4)+dim([10,60],[96,60],'b',[0,1],5),'S = <span class="fr"><i>1</i><i>2</i></span>(<span class="m">a</span>+<span class="m">b</span>)<span class="m">h</span>']];
+$('shapes').innerHTML=sh.map(s=>`<div><b>${s[0]}</b><svg viewBox="0 -14 104 100" width="120" style="font-style:italic">${s[1]}</svg><div>${s[2]}</div></div>`).join('');
+$('fEx1').innerHTML=prism({pts:[[0,0],[0,8],[6,8]],k:11,d:[56,-30],...Pk,right:[[1,0,2]],lab:[{e:0,t:'8 cm',off:22},{e:1,t:'6 cm'},{h:2,t:'10 cm',off:24}],aria:'삼각기둥'});
+$('fEx2').innerHTML=cyl({R:34,H:80,r:'2 cm',h:'5 cm'});
+
+/* problems */
+const cm2='cm²',cm3='cm³';
+const EX=[
+ {id:'e1',tag:'예제 01',n:'(1)',q:'다음 그림과 같은 기둥의 부피를 구하시오.',fig:()=>prism({pts:[[0,3],[8,3],[4,0]],k:13,d:[40,-34],...G,dash:[[[4,0],[4,3]]],right:[],lab:[{e:0,t:'8 cm'},{e:1,t:'5 cm'},{e:2,t:'5 cm'},{at:[4.6,1.9],t:'3',anc:'start'},{h:1,t:'6 cm',off:20}]}),parts:[{l:'부피',a:'72',u:cm3}],sol:'(밑넓이) = <span class="fr"><i>1</i><i>2</i></span> × 8 × 3 = 12 (cm²)<br>(높이) = 6 cm<br>∴ (부피) = 12 × 6 = 72 (cm³)'},
+ {id:'e2',tag:'예제 01',n:'(2)',q:'다음 그림과 같은 기둥의 부피를 구하시오.',fig:()=>cyl({R:40,H:92,r:'4 cm',h:'9 cm',fill:'var(--g)',fill2:'var(--g2)'}),parts:[{l:'부피',a:'144π',u:cm3}],sol:'(밑넓이) = π × 4² = 16π (cm²)<br>(높이) = 9 cm<br>∴ (부피) = 16π × 9 = 144π (cm³)'}];
+const PR=[
+ {id:'p1',tag:'각기둥의 겉넓이',n:'01.',q:'아래 그림은 기둥과 그 전개도이다. 다음 물음에 답하시오.',fig:()=>prism({pts:[[0,0],[3,4],[0,4]].map(p=>[p[0],p[1]]),k:13,d:[44,-30],...G,right:[[2,0,1]],lab:[{e:0,t:'5 cm'},{e:1,t:'3 cm'},{e:2,t:'4 cm'},{h:1,t:'6 cm',off:20}]})+net3(),parts:[{l:'(1) a =',a:'4',u:''},{l:'b =',a:'12',u:''},{l:'(2) 겉넓이',a:'84',u:cm2}],sol:'(1) 주어진 전개도에서 a = 4, b = 3 + 4 + 5 = 12<br>(2) (밑넓이) = <span class="fr"><i>1</i><i>2</i></span> × 3 × 4 = 6 (cm²), (옆넓이) = 12 × 6 = 72 (cm²)이므로<br>(겉넓이) = 6 × 2 + 72 = 84 (cm²)'},
+ {id:'p2',tag:'원기둥의 겉넓이',n:'02.',q:'아래 그림은 기둥과 그 전개도이다. 다음 물음에 답하시오.',fig:()=>cyl({R:30,H:70,r:'4 cm',h:'9 cm'})+netC(),parts:[{l:'(1) a =',a:'8',u:''},{l:'b =',a:'8π',u:''},{l:'(2) 겉넓이',a:'104π',u:cm2}],sol:'(1) 주어진 전개도에서 a = 8, b = 2π × 4 = 8π<br>(2) (밑넓이) = π × 4² = 16π (cm²), (옆넓이) = 8π × 9 = 72π (cm²)이므로<br>(겉넓이) = 16π × 2 + 72π = 104π (cm²)'},
+ {id:'p3',tag:'각기둥의 겉넓이',n:'03.',q:'다음 그림과 같은 기둥의 겉넓이를 구하시오.',fig:()=>prism({pts:[[0,0],[4,0],[4,4],[0,4]],k:15,d:[36,-30],...G,lab:[{e:2,t:'4 cm'},{e:3,t:'4 cm'},{h:2,t:'6 cm',off:20}]}),parts:[{l:'겉넓이',a:'128',u:cm2}],sol:'(밑넓이) = 4 × 4 = 16 (cm²)<br>(옆넓이) = (4 + 4 + 4 + 4) × 6 = 96 (cm²)<br>∴ (겉넓이) = 16 × 2 + 96 = 128 (cm²)',note:'밑면은 한 변이 4 cm인 정사각형, 높이 6 cm'},
+ {id:'p4',tag:'각기둥의 겉넓이',n:'04.',q:'다음 그림과 같은 기둥의 겉넓이를 구하시오.',fig:()=>prism({pts:[[0,0],[0,6],[8,6]],k:11,d:[50,-32],...Pk,right:[[1,0,2]],lab:[{e:0,t:'6 cm'},{e:1,t:'8 cm'},{e:2,t:'10 cm'},{h:2,t:'9 cm',off:22}]}),parts:[{l:'겉넓이',a:'264',u:cm2}],sol:'(밑넓이) = <span class="fr"><i>1</i><i>2</i></span> × 6 × 8 = 24 (cm²)<br>(옆넓이) = (6 + 8 + 10) × 9 = 216 (cm²)<br>∴ (겉넓이) = 24 × 2 + 216 = 264 (cm²)'},
+ {id:'p5',tag:'각기둥의 겉넓이',n:'05.',q:'다음 그림과 같은 기둥의 겉넓이를 구하시오.',fig:()=>prism({pts:[[6,0],[10,0],[16,8],[0,8]],k:9,d:[44,-30],...Pk,dash:[[[8,0],[8,8]]],lab:[{e:0,t:'4 cm'},{e:1,t:'10 cm'},{e:2,t:'16 cm'},{e:3,t:'10 cm'},{at:[8.6,4.6],t:'8',anc:'start'},{h:2,t:'10 cm',off:24}]}),parts:[{l:'겉넓이',a:'560',u:cm2}],sol:'(밑넓이) = <span class="fr"><i>1</i><i>2</i></span> × (4 + 16) × 8 = 80 (cm²)<br>(옆넓이) = (4 + 10 + 16 + 10) × 10 = 400 (cm²)<br>∴ (겉넓이) = 80 × 2 + 400 = 560 (cm²)',note:'밑면은 윗변 4 cm, 아랫변 16 cm, 높이 8 cm인 등변사다리꼴'},
+ {id:'p6',tag:'원기둥의 겉넓이',n:'06.',q:'다음 그림과 같은 원기둥의 겉넓이를 구하시오.',fig:()=>cyl({R:46,H:44,r:'5 cm',h:'5 cm',fill:'var(--g)',fill2:'var(--g2)'}),parts:[{l:'겉넓이',a:'100π',u:cm2}],sol:'(겉넓이) = (밑넓이) × 2 + (옆넓이)<br>= π × 5² × 2 + 2π × 5 × 5<br>= 50π + 50π = 100π (cm²)'},
+ {id:'p7',tag:'원기둥의 겉넓이',n:'07.',q:'다음 그림과 같은 원기둥의 겉넓이를 구하시오.',fig:()=>cyl({R:42,H:66,d:'12 cm',h:'9 cm',fill:'var(--g)',fill2:'var(--g2)'}),parts:[{l:'겉넓이',a:'180π',u:cm2}],sol:'밑면의 반지름은 12 ÷ 2 = 6 (cm)<br>(겉넓이) = (밑넓이) × 2 + (옆넓이)<br>= (π × 6²) × 2 + 2π × 6 × 9<br>= 72π + 108π = 180π (cm²)'}];
+function net3(){const k=11,hh=6*k,W=12*k,a=7*k,tip=2.4*k;let g=`<rect x="0" y="0" width="${W}" height="${hh}" fill="var(--g)" stroke="var(--ink)" stroke-width="1.4"/><line x1="${3*k}" y1="0" x2="${3*k}" y2="${hh}" stroke="var(--ink)" stroke-dasharray="4 3"/><line x1="${a}" y1="0" x2="${a}" y2="${hh}" stroke="var(--ink)" stroke-dasharray="4 3"/>`;
+ g+=`<polygon points="${a},0 ${W},0 ${a+3.2*k},${-tip}" fill="var(--g)" stroke="var(--ink)" stroke-width="1.4"/><polygon points="${a},${hh} ${W},${hh} ${a+3.2*k},${hh+tip}" fill="var(--g)" stroke="var(--ink)" stroke-width="1.4"/>`;
+ g+=dim([0,0],[3*k,0],'3 cm',[0,-1],5)+dim([3*k,0],[a,0],'<tspan font-style="italic">a</tspan> cm',[0,-1],5)+dim([W,0],[W,hh],'6 cm',[1,0],8)+dim([0,hh],[W,hh],'<tspan font-style="italic">b</tspan> cm',[0,-1],9);
+ return `<span aria-hidden="true" style="color:#e0306a;font-weight:900">➡</span><svg viewBox="-4 ${-tip-10} ${W+56} ${hh+2*tip+20}" width="${W+56}" role="img" aria-label="전개도">${g}</svg>`}
+function netC(){const W=150,H=66,r=22;let g=`<rect x="0" y="0" width="${W}" height="${H}" fill="var(--c)" stroke="var(--ink)" stroke-width="1.4"/><circle cx="${W/2-20}" cy="${-r}" r="${r}" fill="var(--c)" stroke="var(--ink)" stroke-width="1.4"/><circle cx="${W/2+20}" cy="${H+r}" r="${r}" fill="var(--c)" stroke="var(--ink)" stroke-width="1.4"/><line x1="${W/2-20-r}" y1="${-r}" x2="${W/2-20+r}" y2="${-r}" stroke="var(--ink)"/><circle cx="${W/2-20}" cy="${-r}" r="2" fill="var(--ink)"/>`+dim([W/2-20-r,-r],[W/2-20+r,-r],'<tspan font-style="italic">a</tspan> cm',[0,-1],5)+dim([W,0],[W,H],'9 cm',[1,0],8)+dim([0,H],[W,H],'<tspan font-style="italic">b</tspan> cm',[0,-1],9);
+ return `<span aria-hidden="true" style="color:#e0306a;font-weight:900">➡</span><svg viewBox="-4 ${-2*r-6} ${W+56} ${H+4*r+12}" width="${W+56}" role="img" aria-label="전개도">${g}</svg>`}
+
+const card=p=>`<article class="prob" id="${p.id}"><div class="tag">[${p.tag}]</div><p class="q"><b>${p.n}</b>${p.q}</p><div class="fig">${p.fig()}</div>${p.note?`<p class="help" style="margin:0">${p.note}</p>`:''}
+ ${p.parts.map((t,i)=>`<div class="part"><label for="${p.id}-${i}">${t.l.replace(/\b([ab])\b/g,'<span class="m">$1</span>')}</label><input id="${p.id}-${i}" data-a="${t.a}" inputmode="text" autocomplete="off"><span class="u">${t.u}</span><button type="button" data-chk="${p.id}-${i}">확인</button><span class="fb" id="${p.id}-${i}-fb" aria-live="polite"></span></div>`).join('')}
+ <details><summary>풀이 보기</summary><div class="sol"><p><b>정답</b> ${p.parts.map(t=>t.a+(t.u?' '+t.u:'')).join(', ')}</p><p>${p.sol}</p></div></details></article>`;
+$('exProbs').innerHTML=EX.map(card).join('');
+$('probs').innerHTML=PR.map(card).join('');
+$('ansT').innerHTML='<tbody>'+EX.concat(PR).map(p=>`<tr><th>${p.tag==='예제 01'?'예제 '+p.n:p.n.replace('.','')}</th><td>${p.parts.map(t=>(t.l.startsWith('(')||t.l.startsWith('a')||t.l.startsWith('b')?t.l.replace(' 겉넓이','').replace('=','= '):'')+' '+t.a+(t.u?' '+t.u:'')).join(' , ')}</td></tr>`).join('')+'</tbody>';
+
+const norm=s=>s.toLowerCase().replace(/\s+/g,'').replace(/(cm\^?[23]|cm[²³]|㎠|㎤|cm)$/,'').replace(/pi|파이|ㅠ/g,'π').replace(/[()（）]/g,'').replace(/^1π$/,'π');
+const solved=new Set();
+const total=EX.concat(PR).reduce((s,p)=>s+p.parts.length,0);
+const upd=()=>{$('sc').textContent=solved.size+' / '+total};upd();
+const check=id=>{const el=$(id),fb=$(id+'-fb'),v=norm(el.value);if(!v){fb.textContent='';el.className='';return}
+ const ok=v===norm(el.dataset.a);el.className=ok?'ok':'no';fb.className='fb '+(ok?'ok':'no');fb.textContent=ok?'✔ 정답':'✘ 다시 생각해 봐요';ok?solved.add(id):solved.delete(id);upd()};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-chk]');if(b)check(b.dataset.chk)});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('.part input'))check(e.target.id)});
+$('reset').addEventListener('click',()=>{document.querySelectorAll('.part input').forEach(i=>{i.value='';i.className='';$(i.id+'-fb').textContent=''});solved.clear();upd()});
+}
+</script>
+<a href="../index.html" id="home-btn" aria-label="수학 활동실로 돌아가기" style="position:fixed;left:12px;bottom:12px;z-index:99999;background:#24303a;color:#fff;font:600 13px 'Noto Sans KR',sans-serif;padding:7px 12px;border-radius:999px;text-decoration:none;opacity:.85;box-shadow:0 2px 8px rgba(0,0,0,.2)">⌂ 활동실</a>
+</body>
+</html>

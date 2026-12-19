@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>[입체도형: 활동1]뿔의 겉넓이와 부피</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: 차분한 수학 학습지, 학생이 바로 풀 수 있게
+IDEA: 한 장씩 넘기는 문제 카드 묶음
+PICTURE: 원본 문제 이미지 그대로, 카드 위쪽에 크게
+COLOUR and TYPE: 흰 종이 + 문제 번호와 같은 남보라 #4f4fd8, 정답 초록, 오답 빨강 / Gothic A1
+LAYOUT: 한 열, 최대 720px, 휴대폰 우선
+*/
+:root{color-scheme:light dark;--bg:light-dark(#f3f3fb,#14142a);--card:light-dark(#fff,#1f1f3a);--ink:light-dark(#1b1b2e,#ececf8);--mute:light-dark(#6b6b85,#a9a9c6);--line:light-dark(#dcdcf0,#34345a);--accent:#4f4fd8;--ok:#1f9d55;--no:#d9363e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Gothic A1",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:720px;margin:0 auto;padding:clamp(18px,4vw,40px) 16px 60px}
+h1{font-size:clamp(24px,5vw,34px);line-height:1.15;margin:0 0 6px;font-weight:900;text-wrap:balance}
+h1 small{display:block;font-size:15px;color:var(--accent);font-weight:700;margin-bottom:6px}
+.sub{color:var(--mute);margin:0 0 22px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(18px,4vw,28px);box-shadow:0 6px 24px rgba(40,40,120,.08)}
+label{display:block;font-weight:700;margin:14px 0 6px}
+input{width:100%;font:inherit;font-size:18px;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
+input:focus{outline:none;border-color:var(--accent)}
+button{font:inherit;font-weight:700;min-height:48px;padding:0 20px;border-radius:12px;border:0;cursor:pointer}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.pri{background:var(--accent);color:#fff}
+.pri:disabled{opacity:.4;cursor:default}
+.ghost{background:transparent;color:var(--accent);border:2px solid var(--accent)}
+.err{color:var(--no);font-size:14px;min-height:20px;margin-top:8px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.who{font-weight:700}
+.dots{display:flex;gap:6px;flex-wrap:wrap}
+.dots button{min-height:36px;width:36px;padding:0;border-radius:50%;background:var(--card);color:var(--mute);border:2px solid var(--line);font-size:14px}
+.dots button.cur{border-color:var(--accent);color:var(--accent)}
+.dots button.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.dots button.no{background:var(--no);border-color:var(--no);color:#fff}
+.img{background:#fff;border-radius:12px;padding:6px;border:1px solid var(--line);text-align:center}
+.img img{max-width:100%;height:auto;display:inline-block}
+.ans{display:flex;gap:8px;align-items:center;margin-top:16px;flex-wrap:wrap}
+.ans input{flex:1 1 160px}
+.unit{font-weight:700;font-size:18px}
+.pi{background:var(--card);color:var(--accent);border:2px solid var(--accent);font-size:20px;width:52px;padding:0}
+.hint{font-size:13px;color:var(--mute);margin-top:6px}
+.fb{margin-top:14px;padding:12px 14px;border-radius:12px;font-weight:700;display:none}
+.fb.ok{display:block;background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}
+.fb.no{display:block;background:color-mix(in srgb,var(--no) 12%,transparent);color:var(--no)}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:18px}
+.score{font-size:clamp(44px,12vw,72px);font-weight:900;color:var(--accent);line-height:1;margin:10px 0}
+table{width:100%;border-collapse:collapse;margin-top:14px}
+th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left}
+td.r{text-align:right;white-space:nowrap}
+.mk-ok{color:var(--ok);font-weight:900}.mk-no{color:var(--no);font-weight:900}
+.fbtn{background:var(--card);color:var(--accent);border:2px solid var(--accent);padding:0 14px}
+.fbtn[aria-pressed=true]{background:var(--accent);color:#fff}
+.frac{display:inline-flex;flex-direction:column;align-items:center;gap:5px;flex:0 0 110px}
+.frac input{text-align:center;padding:8px;font-size:18px}
+.frac .bar{height:3px;width:100%;background:var(--ink);border-radius:2px}
+.fpi{font-size:24px;font-weight:700}
+.solbtn{width:100%;margin-top:12px}
+.sol{margin-top:12px;border:2px solid var(--accent);border-radius:14px;padding:14px 16px;background:color-mix(in srgb,var(--accent) 5%,var(--card))}
+.sol h3{margin:0 0 8px;font-size:17px;color:var(--accent)}
+.sol ol{margin:0;padding-left:22px}.sol li{margin:6px 0;line-height:1.7}
+.sol .netbox{background:#fff;border-radius:10px;border:1px solid var(--line);padding:8px;margin-bottom:12px;text-align:center}
+.sol .netbox p{margin:4px 0 0;font-size:13px;color:#555}
+.net{width:100%;max-height:300px;font-family:"Gothic A1",sans-serif}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.85em;line-height:1.15;margin:0 2px}
+.fr span:first-child{border-bottom:1.5px solid currentColor;padding:0 2px}
+.btn2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.btn2 .solbtn{margin-top:0}
+.hintbox{margin-top:12px;border-radius:14px;padding:12px 16px;background:color-mix(in srgb,#f4b400 16%,var(--card));border:2px solid #e0a800;line-height:1.7}
+.hintbox b{color:#a06b00}
+.formula{background:var(--card);border:2px solid var(--accent);border-radius:18px;padding:4px 18px;margin-bottom:14px}
+.formula summary{cursor:pointer;font-weight:900;font-size:17px;color:var(--accent);padding:12px 0;min-height:44px}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:10px;padding-bottom:14px}
+.fc{background:#fff;color:#1b1b2e;border:1px solid var(--line);border-radius:12px;padding:8px 10px;text-align:center}
+.fc svg{width:100%;max-width:150px;height:auto;display:block;margin:0 auto}
+.fc b{display:block;margin-top:4px}
+.fc div{font-size:13.5px;line-height:1.9;word-break:keep-all}
+.fc .nw{white-space:nowrap}
+.hintbox .netbox{background:#fff;border-radius:10px;border:1px solid var(--line);padding:8px;margin:8px 0;text-align:center}
+.hide{display:none}
+@media(prefers-reduced-motion:no-preference){.card{animation:in .25s ease}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1><small>입체도형 · 활동 1</small>[입체도형: 활동1]뿔의 겉넓이와 부피</h1>
+  <p class="sub">문제 8개를 풀고 답을 입력하세요. 틀리면 다시 풀 수 있어요.</p>
+
+  <!-- 입장 -->
+  <section id="enter" class="card">
+    <form id="enterForm">
+      <label for="sid">학번</label>
+      <input id="sid" inputmode="numeric" autocomplete="off" placeholder="예: 10101">
+      <label for="sname">이름</label>
+      <input id="sname" autocomplete="off" placeholder="예: 홍길동">
+      <div class="err" id="enterErr"></div>
+      <button class="pri" type="submit" style="width:100%;margin-top:6px">활동 시작하기</button>
+    </form>
+  </section>
+
+  <!-- 문제 -->
+  <section id="quiz" class="hide">
+    <details class="formula" open>
+      <summary>먼저 보기: 기본 넓이 공식</summary>
+      <div class="fgrid"><div class="fc"><svg viewBox="0 0 140 82"><rect x="45" y="8" width="50" height="50" fill="#cfe3f7" stroke="#2b2b3a" stroke-width="1.5"/><path d="M51 8 L51 14 L45 14" fill="none" stroke="#2b2b3a" stroke-width="1"/><path d="M89 8 L89 14 L95 14" fill="none" stroke="#2b2b3a" stroke-width="1"/><path d="M89 58 L89 52 L95 52" fill="none" stroke="#2b2b3a" stroke-width="1"/><path d="M51 58 L51 52 L45 52" fill="none" stroke="#2b2b3a" stroke-width="1"/><text x="70" y="72" font-size="12" fill="#3b3bc4" font-weight="700" text-anchor="middle" dominant-baseline="middle">한 변</text><text x="100" y="33" font-size="12" fill="#3b3bc4" font-weight="700" text-anchor="start" dominant-baseline="middle">한 변</text></svg><b>정사각형</b><div><span class="nw">넓이 = 한 변 × 한 변</span></div></div><div class="fc"><svg viewBox="0 0 140 82"><rect x="20" y="12" width="84" height="46" fill="#cfe3f7" stroke="#2b2b3a" stroke-width="1.5"/><path d="M26 12 L26 18 L20 18" fill="none" stroke="#2b2b3a" stroke-width="1"/><path d="M98 12 L98 18 L104 18" fill="none" stroke="#2b2b3a" stroke-width="1"/><path d="M98 58 L98 52 L104 52" fill="none" stroke="#2b2b3a" stroke-width="1"/><path d="M26 58 L26 52 L20 52" fill="none" stroke="#2b2b3a" stroke-width="1"/><text x="62" y="72" font-size="12" fill="#3b3bc4" font-weight="700" text-anchor="middle" dominant-baseline="middle">가로</text><text x="108" y="35" font-size="12" fill="#3b3bc4" font-weight="700" text-anchor="start" dominant-baseline="middle">세로</text></svg><b>직사각형</b><div><span class="nw">넓이 = 가로 × 세로</span></div></div><div class="fc"><svg viewBox="0 0 140 82"><polygon points="20,60 120,60 70,8" fill="#f8e7b0" stroke="#2b2b3a" stroke-width="1.5"/><line x1="70" y1="8" x2="70" y2="60" stroke="#8a8aa8" stroke-dasharray="4 3" stroke-width="1.3"/><path d="M76 60 L76 54 L70 54" fill="none" stroke="#2b2b3a" stroke-width="1"/><text x="70" y="73" font-size="12" fill="#3b3bc4" font-weight="700" text-anchor="middle" dominant-baseline="middle">밑변</text><text x="66" y="44" font-size="12" fill="#3b3bc4" font-weight="700" text-anchor="end" dominant-baseline="middle">높이</text></svg><b>삼각형</b><div><span class="nw">넓이 = <span class="fr"><span>1</span><span>2</span></span> × 밑변 × 높이</span></div></div><div class="fc"><svg viewBox="0 0 140 82"><polygon points="12,60 128,60 96,16 44,16" fill="#f8e7b0" stroke="#2b2b3a" stroke-width="1.5"/><line x1="70" y1="16" x2="70" y2="60" stroke="#8a8aa8" stroke-dasharray="4 3" stroke-width="1.3"/><path d="M76 60 L76 54 L70 54" fill="none" stroke="#2b2b3a" stroke-width="1"/><text x="70" y="7" font-size="12" fill="#3b3bc4" font-weight="700" text-anchor="middle" dominant-baseline="middle">윗변</text><text x="70" y="73" font-size="12" fill="#3b3bc4" font-weight="700" text-anchor="middle" dominant-baseline="middle">아랫변</text><text x="74" y="40" font-size="12" fill="#3b3bc4" font-weight="700" text-anchor="start" dominant-baseline="middle">높이</text></svg><b>사다리꼴</b><div>넓이 = <span class="fr"><span>1</span><span>2</span></span> × (윗변 + 아랫변) × 높이</div></div><div class="fc"><svg viewBox="0 0 140 82"><circle cx="70" cy="38" r="30" fill="#cfe3f7" stroke="#2b2b3a" stroke-width="1.5"/><line x1="70" y1="38" x2="100" y2="38" stroke="#8a8aa8" stroke-dasharray="4 3" stroke-width="1.3"/><circle cx="70" cy="38" r="2" fill="#2b2b3a"/><text x="85" y="30" font-size="12" fill="#3b3bc4" font-weight="700" text-anchor="middle" dominant-baseline="middle">r</text></svg><b>원</b><div><span class="nw">넓이 = π × r × r</span><br><span class="nw">둘레 = 2 × π × r</span></div></div><div class="fc"><svg viewBox="0 0 140 82"><path d="M70 77 L34 35 A55 55 0 0 1 106 35 Z" fill="#f8e7b0" stroke="#2b2b3a" stroke-width="1.5"/><text x="70" y="64" font-size="12" fill="#3b3bc4" font-weight="700" text-anchor="middle" dominant-baseline="middle">x°</text><text x="46" y="60" font-size="12" fill="#3b3bc4" font-weight="700" text-anchor="end" dominant-baseline="middle">r</text><text x="70" y="12" font-size="12" fill="#3b3bc4" font-weight="700" text-anchor="middle" dominant-baseline="middle">호</text></svg><b>부채꼴</b><div><span class="nw">호의 길이</span><br><span class="nw">= 2 × π × r × <span class="fr"><span>x</span><span>360</span></span></span><br><span class="nw">넓이</span><br><span class="nw">= π × r × r × <span class="fr"><span>x</span><span>360</span></span></span><br><span class="nw">= <span class="fr"><span>1</span><span>2</span></span> × r × (호의 길이)</span></div></div></div>
+    </details>
+    <div class="top">
+      <span class="who" id="who"></span>
+      <div class="dots" id="dots"></div>
+    </div>
+    <div class="card">
+      <div class="img"><img id="qimg" alt=""></div>
+      <form id="ansForm">
+        <div class="ans">
+          <input id="ans" autocomplete="off" placeholder="답 입력">
+          <span class="frac hide" id="frac"><input id="fnum" inputmode="numeric" autocomplete="off" placeholder="분자" aria-label="분자"><span class="bar"></span><input id="fden" inputmode="numeric" autocomplete="off" placeholder="분모" aria-label="분모"></span>
+          <span class="fpi hide" id="fpi">π</span>
+          <button type="button" class="fbtn" id="fracBtn" aria-pressed="false">분수</button>
+          <button type="button" class="pi" id="piBtn" aria-label="π 넣기">π</button>
+          <span class="unit">cm²</span>
+          <button class="pri" type="submit">확인</button>
+        </div>
+        <div class="hint">π가 있으면 π 버튼을, 분수면 분수 버튼을 누르고 분자·분모를 넣어요.</div>
+      </form>
+      <div class="fb" id="fb"></div>
+      <div class="btn2">
+        <button type="button" class="ghost solbtn" id="hintBtn">힌트 보기</button>
+        <button type="button" class="ghost solbtn" id="solBtn" disabled>풀이 보기 (답 확인 후)</button>
+      </div>
+      <div class="hintbox hide" id="hint"></div>
+      <div class="sol hide" id="sol"></div>
+      <div class="nav">
+        <button class="ghost" id="prev">← 이전</button>
+        <button class="pri" id="next">다음 →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 결과 -->
+  <section id="result" class="card hide">
+    <div class="who" id="who2"></div>
+    <div class="score" id="score"></div>
+    <div class="hint" style="font-size:15px">처음 입력한 답 기준 점수예요.</div>
+    <table>
+      <thead><tr><th>문제</th><th>처음 답</th><th>힌트</th><th class="r">결과</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <div class="nav">
+      <button class="ghost" id="back">문제로 돌아가기</button>
+      <a id="send" class="hide"><button class="pri" type="button">결과 제출하기</button></a>
+    </div>
+  </section>
+</div>
+
+<script src="nets.js"></script>
+<script src="sol.js"></script>
+<script>
+{
+// 구글 Apps Script 웹앱 주소(doGet)를 넣으면 '결과 제출하기' 버튼이 나타납니다.
+const SCRIPT_URL = "";
+const ACTIVITY = "[입체도형: 활동1]뿔의 겉넓이와 부피";
+
+// 정답: c = 계수, pi = π 포함 여부
+const Q = [
+  {c:336, pi:false, t:"336 cm²"},
+  {c:33, pi:false, t:"33 cm²"},
+  {c:176, pi:true, t:"176π cm²"},
+  {c:216, pi:true, t:"216π cm²"},
+  {c:135, pi:false, t:"135 cm²"},
+  {c:360, pi:true, t:"360π cm²"},
+  {c:340, pi:false, t:"340 cm²"},
+  {c:765/16, pi:true, t:"765/16 π cm²"}
+];
+const $ = id => document.getElementById(id);
+const st = Q.map(() => ({first:null, firstOk:null, solved:false, tries:0}));
+let cur = 0, sid = "", sname = "", fracMode = false, piOn = false;
+
+function parse(s){
+  s = s.replace(/\s+/g,"").replace(/㎠|cm\^?2|cm²/gi,"").replace(/pi|ㅠ|파이/gi,"π");
+  if(!s) return null;
+  const hasPi = s.includes("π");
+  let n = s.replace(/π/g,"").replace(/[()]/g,"");
+  if(n==="" ) n = hasPi ? "1" : "";
+  if(n.endsWith("/")) n = n.slice(0,-1);
+  const m = n.match(/^(-?\d+(?:\.\d+)?)(?:\/(\d+(?:\.\d+)?))?$/);
+  if(!m) return null;
+  const v = m[2] ? (+m[1])/(+m[2]) : +m[1];
+  if(!isFinite(v)) return null;
+  return {v, hasPi};
+}
+
+$("enterForm").addEventListener("submit", e => {
+  e.preventDefault();
+  sid = $("sid").value.trim(); sname = $("sname").value.trim();
+  if(!sid || !sname){ $("enterErr").textContent = "학번과 이름을 모두 입력해야 시작할 수 있어요."; return; }
+  $("enter").classList.add("hide"); $("quiz").classList.remove("hide");
+  $("who").textContent = sid + " " + sname;
+  show(0);
+});
+
+function dots(){
+  $("dots").innerHTML = Q.map((q,i) => {
+    const s = st[i]; let c = i===cur ? "cur" : "";
+    if(s.solved) c += " ok"; else if(s.tries) c += " no";
+    return `<button type="button" class="${c}" data-i="${i}" aria-label="${i+1}번">${i+1}</button>`;
+  }).join("");
+}
+$("dots").addEventListener("click", e => { const b = e.target.closest("button"); if(b) show(+b.dataset.i); });
+
+function show(i){
+  cur = i;
+  $("qimg").src = `q${i+1}.png`; $("qimg").alt = `${i+1}번 문제`;
+  $("ans").value = ""; $("fnum").value = ""; $("fden").value = ""; piOn = false; $("fpi").classList.add("hide"); const fb = $("fb"); fb.className = "fb"; fb.textContent = "";
+  if(st[i].solved){ fb.className = "fb ok"; fb.textContent = "정답이에요! 👍 정답: " + Q[i].t; }
+  $("prev").disabled = i===0;
+  $("sol").classList.add("hide"); $("sol").innerHTML = "";
+  $("hint").classList.add("hide"); $("hintBtn").textContent = "힌트 보기";
+  $("solBtn").disabled = !(st[i].tries > 0);
+  $("solBtn").textContent = st[i].tries > 0 ? "풀이 보기" : "풀이 보기 (답 확인 후)";
+  $("next").textContent = i===Q.length-1 ? "결과 보기" : "다음 →";
+  dots();
+}
+
+$("fracBtn").addEventListener("click", () => {
+  fracMode = !fracMode; piOn = false;
+  $("fracBtn").setAttribute("aria-pressed", String(fracMode));
+  $("ans").classList.toggle("hide", fracMode); $("frac").classList.toggle("hide", !fracMode);
+  $("fpi").classList.add("hide"); $("ans").value = ""; $("fnum").value = ""; $("fden").value = "";
+  (fracMode ? $("fnum") : $("ans")).focus();
+});
+
+$("piBtn").addEventListener("click", () => {
+  if(fracMode){ piOn = !piOn; $("fpi").classList.toggle("hide", !piOn); return; }
+  const a = $("ans"), p = a.selectionStart ?? a.value.length;
+  a.value = a.value.slice(0,p) + "π" + a.value.slice(a.selectionEnd ?? p);
+  a.focus(); a.setSelectionRange(p+1,p+1);
+});
+
+$("ansForm").addEventListener("submit", e => {
+  e.preventDefault();
+  let raw = $("ans").value;
+  if(fracMode){
+    const n = $("fnum").value.trim(), d = $("fden").value.trim();
+    if(!n || !d){ $("fb").className = "fb no"; $("fb").textContent = "분자와 분모를 모두 입력하세요."; return; }
+    raw = n + "/" + d + (piOn ? "π" : "");
+  }
+  const r = parse(raw), fb = $("fb"), q = Q[cur], s = st[cur];
+  if(!r){ fb.className = "fb no"; fb.textContent = "답의 형식을 확인하세요. 예) 336, 176π, 765/16π"; return; }
+  if(s.solved) return;
+  const ok = r.hasPi===q.pi && Math.abs(r.v-q.c) < 1e-6;
+  s.tries++; $("solBtn").disabled = false; $("solBtn").textContent = $("sol").classList.contains("hide") ? "풀이 보기" : "풀이 닫기";
+  if(s.first===null){ s.first = raw.trim(); s.firstOk = ok; }
+  if(ok){ s.solved = true; fb.className = "fb ok"; fb.textContent = "정답이에요! 👍"; }
+  else { fb.className = "fb no"; fb.textContent = (r.hasPi!==q.pi && Math.abs(r.v-q.c)<1e-6) ? "숫자는 맞았어요. π를 확인해 보세요!" : "다시 생각해 보세요. (시도 " + s.tries + "회)"; }
+  dots();
+});
+
+$("prev").addEventListener("click", () => { if(cur>0) show(cur-1); });
+$("next").addEventListener("click", () => { if(cur<Q.length-1) show(cur+1); else results(); });
+$("back").addEventListener("click", () => { $("result").classList.add("hide"); $("quiz").classList.remove("hide"); show(0); });
+
+$("hintBtn").addEventListener("click", () => {
+  const box = $("hint");
+  if(!box.classList.contains("hide")){ box.classList.add("hide"); $("hintBtn").textContent = "힌트 보기"; return; }
+  st[cur].hint = true;
+  let hn = "";
+  const HN = (window.HINT_NETS || [])[cur];
+  if(HN){ try { hn = `<div class="netbox">${HN()}</div>`; } catch(e) {} }
+  box.innerHTML = "<b>힌트</b>" + hn + "<div>" + ((window.HINTS || [])[cur] || "힌트를 불러오지 못했어요.") + "</div>";
+  box.classList.remove("hide"); $("hintBtn").textContent = "힌트 닫기";
+});
+
+$("solBtn").addEventListener("click", () => {
+  const box = $("sol");
+  if(!box.classList.contains("hide")){ box.classList.add("hide"); $("solBtn").textContent = "풀이 보기"; return; }
+  const S = (window.SOL || [])[cur];
+  if(!S){ box.innerHTML = "<p>풀이를 불러오지 못했어요.</p>"; box.classList.remove("hide"); return; }
+  let h = `<h3>${cur+1}번 풀이</h3>`;
+  if(S.net){ try { h += `<div class="netbox">${S.net()}<p>전개도</p></div>`; } catch(e) {} }
+  h += "<ol>" + S.steps.map(x => `<li>${x}</li>`).join("") + "</ol>";
+  box.innerHTML = h; box.classList.remove("hide"); $("solBtn").textContent = "풀이 닫기";
+});
+
+function results(){
+  $("quiz").classList.add("hide"); $("result").classList.remove("hide");
+  const score = st.filter(s => s.firstOk).length;
+  $("who2").textContent = sid + " " + sname;
+  $("score").textContent = score + " / " + Q.length;
+  const tb = $("rows"); tb.innerHTML = "";
+  st.forEach((s,i) => {
+    const tr = document.createElement("tr");
+    const a = document.createElement("td"); a.textContent = (i+1) + "번";
+    const b = document.createElement("td"); b.textContent = s.first ?? "(안 풂)";
+    const c = document.createElement("td"); c.className = "r " + (s.firstOk ? "mk-ok" : "mk-no");
+    c.textContent = s.firstOk ? "○" : (s.solved ? "△ 다시 풀어 맞음" : "✕");
+    const hd = document.createElement("td"); hd.textContent = s.hint ? "사용" : "-";
+    tr.append(a,b,hd,c); tb.append(tr);
+  });
+  if(SCRIPT_URL){
+    const p = new URLSearchParams({activity:ACTIVITY, sid, name:sname, score:String(score), total:String(Q.length),
+      answers: st.map(s => s.first ?? "").join(" | "), first: st.map(s => s.firstOk ? "O" : "X").join(""), hint: st.map(s => s.hint ? "H" : "-").join("")});
+    const a = $("send"); a.href = SCRIPT_URL + "?" + p.toString(); a.target = "_blank"; a.rel = "noopener"; a.classList.remove("hide");
+  }
+}
+}
+</script>
+<a href="../../index.html" id="home-btn" aria-label="수학 활동실로 돌아가기" style="position:fixed;left:12px;bottom:12px;z-index:99999;background:#24303a;color:#fff;font:600 13px 'Noto Sans KR',sans-serif;padding:7px 12px;border-radius:999px;text-decoration:none;opacity:.85;box-shadow:0 2px 8px rgba(0,0,0,.2)">⌂ 활동실</a>
+</body>
+</html>

@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>구의 겉넓이 탐구 활동</title>
+<meta name="claude:search" content="구의 겉넓이 4πr²와 부피 4/3πr³가 나오는 이유를 탐구하는 중학교 수학 인터랙티브 활동지. 돌아가는 귤 껍질을 까서 원을 채우고, 원기둥 띠와 닮은 삼각형으로 겉넓이를 설명하고, 원기둥 그릇 물 붓기, 원뿔 붓기, 뿔로 나누기로 부피를 확인한다. 학번과 이름을 입력해 시작하고 확인 문제를 푼다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+html{scroll-padding-top:64px}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#070f26);--band:light-dark(#0b1f4b,#0b1f4b);--panel:light-dark(#f3f5fa,#101b3d);--ink:light-dark(#141a2b,#eef1f8);--mute:light-dark(#5a6378,#a8b1c8);--line:light-dark(#d6dbe7,#26335a);--sph:#e0115f;--cyl:light-dark(#2f6bff,#6f9bff);--ok:light-dark(#0a7a4a,#4ed39a);--wat:#3aa0ff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1,h2{line-height:1.15;margin:0 0 .4em}h2{font-size:clamp(22px,3vw,28px)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 18px}
+section{padding:34px 0}
+button,input,select{font:inherit;font-size:16px}
+button{min-height:44px;padding:0 18px;border-radius:10px;border:0;background:var(--band);color:#fff;font-weight:700;cursor:pointer}
+:root:not([data-theme=light]) button{background:light-dark(#0b1f4b,#2f6bff)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--sph);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:#0b1f4b;color:#fff;padding:30px 0 26px}
+header h1{font-size:clamp(30px,5vw,48px);font-weight:900}
+header p{margin:0;color:#c9d3ef;max-width:62ch}
+#who{display:inline-block;margin-top:12px;background:#e0115f;color:#fff;border-radius:99px;padding:2px 14px;font-weight:700;font-size:14px}
+</style>
+<header><div class="wrap">
+<h1>구의 겉넓이와 부피</h1>
+<p>귤 껍질, 원기둥, 원뿔, 뿔. 직접 만지고 부어 보면서 구의 겉넓이 4πr²와 부피 ⁴⁄₃πr³가 어디서 나오는지 확인해 봅시다.</p>
+<span id="who" hidden></span>
+</div></header>
+
+<style>
+#gate{background:var(--panel)}
+.gate{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
+.gate label{display:grid;gap:4px;font-weight:700;font-size:14px}
+.gate input{height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:180px}
+#gmsg{color:var(--sph);font-weight:700;min-height:1.6em;margin:8px 0 0}
+</style>
+<section id="gate"><div class="wrap">
+<h2>활동 시작</h2>
+<p style="margin-top:0">학번과 이름을 쓰고 시작하세요.</p>
+<form class="gate" id="gf">
+<label>학번<input id="sid" inputmode="numeric" autocomplete="off" placeholder="예: 10101"></label>
+<label>이름<input id="sname" autocomplete="off" placeholder="예: 홍길동"></label>
+<button type="submit">시작하기</button>
+</form>
+<p id="gmsg"></p>
+</div></section>
+
+<div id="main" hidden>
+<style>
+.nav{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;gap:6px;overflow-x:auto;padding-block:8px}
+.nav a{flex:none;color:var(--ink);text-decoration:none;font-size:14px;font-weight:700;padding:8px 12px;border-radius:99px;background:var(--panel)}
+.nav a:focus-visible{outline:3px solid #e0115f}
+</style>
+<nav class="nav" aria-label="활동 바로가기"><div class="wrap">
+<a href="#part1">1부 겉넓이</a><a href="#orange">귤 껍질</a><a href="#s-band">원기둥 띠</a><a href="#why">닮음</a><a href="#rec">기록</a><a href="#part2">2부 부피</a><a href="#v-water">물 붓기</a><a href="#v-ratio">1:2:3</a><a href="#v-cone">뿔로 나누기</a><a href="#quiz">확인 문제</a>
+</div></nav>
+
+<style>
+.lab{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:820px){.lab{grid-template-columns:minmax(0,1fr)}}
+#fig{width:100%;height:auto;display:block;max-height:560px}
+.ctl{display:grid;gap:14px;margin-bottom:18px}
+.ctl label{display:grid;gap:4px;font-weight:700}
+.ctl output{font-weight:900;color:var(--sph)}
+input[type=range]{width:100%;height:44px;accent-color:#e0115f}
+.cmp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.card{background:var(--panel);border-radius:14px;padding:14px 16px}
+.card h3{margin:0 0 6px;font-size:16px}
+.card.s h3{color:var(--sph)}.card.c h3{color:var(--cyl)}
+.row{display:flex;justify-content:space-between;gap:8px;font-size:15px;padding:3px 0;border-bottom:1px solid var(--line)}
+.row b{font-variant-numeric:tabular-nums}
+.big{font-size:24px;font-weight:900;margin-top:6px}
+.ratio{margin-top:16px;display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:7.5em minmax(0,1fr) 4em;gap:8px;align-items:center;font-size:14px}
+.track{height:14px;background:var(--panel);border-radius:7px;overflow:hidden}
+.fill{height:100%;border-radius:7px;transition:width .15s}
+.note{color:var(--mute);font-size:14px}
+.sim{background:var(--panel);border-radius:14px;padding:14px 16px;margin-top:14px}
+.sim h3{margin:0 0 6px;font-size:16px}
+#tri{width:100%;height:auto;display:block}
+.eq{font-weight:900;font-size:18px;margin:6px 0 0;font-variant-numeric:tabular-nums}
+</style>
+<div class="part" id="part1"><div class="wrap"><h2>1부. 구의 겉넓이는 왜 4πr²일까?</h2><p>귤 껍질과 원기둥으로 찾아봅시다.</p></div></div>
+<style>
+#orange{background:var(--panel)}
+.ogrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:24px;align-items:start}
+@media(max-width:900px){.ogrid{grid-template-columns:minmax(0,1fr)}}
+.obox{background:var(--bg);border-radius:14px;padding:14px}
+.obox h3{margin:0 0 8px;font-size:16px}
+#pile{display:flex;flex-wrap:wrap;gap:4px;min-height:120px;align-items:center}
+.pc{width:96px;height:96px;padding:0;background:none;border:2px solid transparent;border-radius:12px;cursor:grab;touch-action:none;min-height:0}
+.pc svg{width:100%;height:100%;transform:rotate(var(--rot));pointer-events:none}
+.pc.sel{border-color:#e0115f;background:light-dark(#ffe3ec,#3a1029)}
+#plates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.plate{border-radius:12px;padding:2px;cursor:pointer}
+.plate.hot{background:light-dark(#ffe3ec,#3a1029)}
+.plate svg{width:100%;height:auto;display:block}
+.ohead{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:end;margin:0 0 14px}
+.ohead label{display:grid;gap:4px;font-weight:700;font-size:14px}
+.ohead input{height:44px;width:130px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+#ocount{font-size:24px;font-weight:900;color:#e0115f}
+#omsg{min-height:1.6em;font-weight:700;margin:10px 0 0}
+.oexp{margin-top:18px;background:var(--bg);border-radius:14px;padding:16px 18px;border-left:6px solid #f28c28}
+.oexp h3{margin:0 0 6px;font-size:17px}
+.oexp p{margin:6px 0}
+#pile .pc{background:transparent}
+#pile .pc.sel{background:light-dark(#ffe3ec,#3a1029)}
+:root button.ghost.ghost{background:transparent;color:var(--ink)}
+#ofruit .patch{cursor:pointer}
+#ofruit .patch:hover{filter:brightness(1.08)}
+#ghost svg{width:100%;height:100%}
+#ghost{position:fixed;left:0;top:0;width:96px;height:96px;pointer-events:none;z-index:50;display:none}
+</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<pattern id="peelP" width="9" height="9" patternUnits="userSpaceOnUse"><rect width="9" height="9" fill="#f28c28"/><circle cx="2" cy="2" r="1.1" fill="#b85200" opacity=".35"/><circle cx="6.5" cy="6" r=".9" fill="#ffc27a" opacity=".6"/></pattern>
+<pattern id="dimp" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#a64b00" opacity=".3"/><circle cx="6" cy="6" r=".8" fill="#ffd199" opacity=".45"/></pattern>
+<radialGradient id="rindG" gradientUnits="userSpaceOnUse" cx="-30" cy="-35" r="150"><stop offset="0" stop-color="#ffb84d"/><stop offset=".55" stop-color="#f28c28"/><stop offset="1" stop-color="#c85a06"/></radialGradient>
+<radialGradient id="fleshG" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="95"><stop offset="0" stop-color="#ffe8a8"/><stop offset="1" stop-color="#f7ad4a"/></radialGradient>
+<radialGradient id="shadeG" gradientUnits="userSpaceOnUse" cx="-35" cy="-40" r="150"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".3" stop-color="#fff" stop-opacity="0"/><stop offset=".7" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></radialGradient>
+</defs></svg>
+<section id="orange"><div class="wrap">
+<h2>탐구 0. 귤 껍질로 원 채우기</h2>
+<p style="margin-top:0">귤 껍질을 까서 <b>귤과 반지름이 같은 원</b>에 옮겨 채워 봅시다. 귤이 천천히 돌아가요. 껍질을 <b>누르면</b> 한 쪽씩 벗겨져서 원으로 날아가요. 귤을 옆으로 <b>밀면</b> 직접 돌려 볼 수도 있어요. 원 1부터 빈틈없이 차례로 채워지고, 다 안 들어가는 조각은 잘려서 다음 원으로 넘어가요.</p>
+<div class="ohead">
+<label>먼저 예상하기: 원 몇 개를 채울까요?<input id="opre" type="number" inputmode="decimal" min="0" max="6" step="0.5" placeholder="예: 3"></label>
+<div>채운 원 <span id="ocount">0개</span></div>
+<button class="ghost" id="oreset" type="button">처음부터 다시</button>
+</div>
+<div class="ogrid">
+<div class="obox">
+<h3>돌아가는 귤을 눌러 껍질을 까 보세요</h3>
+<canvas id="ofruit" style="display:block;width:100%;max-width:330px;aspect-ratio:1/1.08;margin:0 auto;touch-action:none;cursor:pointer" role="img" aria-label="천천히 돌아가는 귤. 껍질을 누르면 한 쪽씩 벗겨진다"></canvas>
+<div style="display:flex;justify-content:center;margin-top:6px"><button type="button" class="ghost" id="ospin">회전 멈추기</button></div>
+<p class="note" id="oleft" style="text-align:center;margin:6px 0 0"></p>
+</div>
+<div class="obox">
+<h3>반지름이 귤과 같은 원 6개</h3>
+<div id="plates"></div>
+</div>
+</div>
+<p id="omsg"></p>
+<p class="note" id="olock">껍질을 모두 옮기면 설명이 열려요.</p>
+<div class="oexp" id="oexp" hidden>
+<h3>설명: 왜 원 4개일까?</h3>
+<p>원의 반지름은 귤(구)의 반지름 r과 같아요. 그래서 원 하나의 넓이는 <b>πr²</b>예요.</p>
+<p>귤 껍질 전체가 바로 구의 겉넓이예요. 껍질을 모두 옮기면 원이 <b>딱 4개</b> 채워지므로,</p>
+<p style="font-size:20px;font-weight:900;color:#e0115f">구의 겉넓이 = 원 4개의 넓이 = 4 × πr² = 4πr²</p>
+<p class="note">화면 속 껍질 조각은 실제 넓이 비율대로 만들었어요. 진짜 귤로 해 보면 껍질 두께나 찢을 때 생기는 틈 때문에 3.5~4.2개처럼 4에 가까운 값이 나와요. 왜 정확히 4배인지는 탐구 1에서 원기둥으로 확인해요.</p>
+</div>
+</div></section>
+<div id="ghost"></div>
+
+<section><div class="wrap">
+<h2 id="s-band">탐구 1. 띠를 위아래로 옮겨 보기</h2>
+<p class="note" style="margin-top:0">구의 반지름은 5, 원기둥은 반지름 5, 높이 10입니다. <span style="color:var(--sph);font-weight:700">분홍 띠</span>는 구의 띠, <span style="color:var(--cyl);font-weight:700">파란 띠</span>는 같은 높이의 원기둥 띠예요.</p>
+<div class="lab">
+<div>
+<svg id="fig" viewBox="0 0 400 440" role="img" aria-label="원기둥 안에 꼭 맞게 들어간 구와, 같은 높이에서 자른 두 띠"></svg>
+</div>
+<div>
+<div class="ctl">
+<label>띠의 높이 h (적도 = 0) <output id="hv"></output><input type="range" id="h" min="-4.5" max="4.5" step="0.1" value="0"></label>
+<label>띠의 두께 Δh <output id="dv"></output><input type="range" id="d" min="0.2" max="1" step="0.1" value="0.4"></label>
+</div>
+<div class="cmp">
+<div class="card s"><h3>구의 띠</h3>
+<div class="row">띠의 반지름 ρ<b id="s_r"></b></div>
+<div class="row">둘레 2πρ<b id="s_c"></b></div>
+<div class="row">비스듬한 폭<b id="s_w"></b></div>
+<div class="big" id="s_a"></div></div>
+<div class="card c"><h3>원기둥의 띠</h3>
+<div class="row">반지름<b>5</b></div>
+<div class="row">둘레 2π×5<b>10π</b></div>
+<div class="row">폭<b id="c_w"></b></div>
+<div class="big" id="c_a"></div></div>
+</div>
+<div class="ratio">
+<div class="bar"><span>둘레 비율</span><div class="track"><div class="fill" id="b1" style="background:var(--sph)"></div></div><b id="t1"></b></div>
+<div class="bar"><span>폭 비율</span><div class="track"><div class="fill" id="b2" style="background:var(--cyl)"></div></div><b id="t2"></b></div>
+<div class="bar"><span>넓이 비율</span><div class="track"><div class="fill" id="b3" style="background:var(--ok)"></div></div><b id="t3"></b></div>
+</div>
+<p class="note">비율은 구의 띠 ÷ 원기둥의 띠. 세 막대 모두 4배를 꽉 찬 길이로 그렸어요.</p>
+</div>
+</div>
+</div></section>
+
+<style>
+#rec{background:var(--panel)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;background:var(--bg);border-radius:12px;overflow:hidden}
+th,td{padding:8px 10px;text-align:center;border-bottom:1px solid var(--line)}
+th{font-size:14px;color:var(--mute)}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+</style>
+
+<style>
+#why .top{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin:6px 0 14px;font-weight:700}
+#why .top input{width:min(360px,100%)}
+#why output{color:#e0115f;font-weight:900}
+.why{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+@media(max-width:900px){.why{grid-template-columns:minmax(0,1fr)}}
+.wcol{background:var(--panel);border-radius:14px;padding:14px 16px}
+.wcol svg{width:100%;height:auto;display:block}
+.wl{margin:10px 0 0;padding-left:1.3em;font-size:15px}
+.wl li{margin:4px 0}
+.eqbig{margin:18px 0 0;padding:14px 18px;border-radius:14px;border:2px solid #e0115f;font-size:clamp(17px,2.4vw,21px);font-weight:900;line-height:1.7}
+</style>
+<section id="why"><div class="wrap">
+<h2>탐구 1-2. 구의 띠의 폭은 왜 Δh × r/ρ일까?</h2>
+<div class="top"><label for="p">점 P의 높이 h <output id="pv"></output></label><input type="range" id="p" min="1" max="4.6" step="0.1" value="3"><span class="note" style="font-weight:400">그림은 띠의 두께를 크게 과장해서 그렸어요.</span></div>
+<div class="why">
+<div class="wcol">
+<svg id="w1" viewBox="0 0 560 340" role="img" aria-label="구의 중심 O, 띠 위의 점 P, 축 위의 점 Q로 만든 큰 삼각형과 접선으로 만든 작은 삼각형"></svg>
+<ol class="wl">
+<li><b style="color:#1f9d55">초록 큰 삼각형</b>: 구의 중심 O, 띠 위의 점 P, 축 위의 점 Q로 만들어요. 빗변은 반지름 r, 밑변은 띠의 반지름 ρ예요.</li>
+<li>회색 점선은 P에서의 접선이에요. 띠가 아주 얇으면 띠의 폭 x는 이 접선 위에 놓여요. 접선은 반지름과 수직이라, 작은 삼각형의 각 θ가 큰 삼각형의 각 θ와 같아져요.</li>
+<li>두 직각삼각형은 AA 닮음이에요. 같은 색 변끼리 짝이므로 <b>ρ : r = Δh : x</b>예요.</li>
+</ol>
+</div>
+<div class="wcol">
+<svg id="w2" viewBox="0 0 560 250" role="img" aria-label="원기둥의 띠와 구의 띠를 펼친 두 직사각형 비교"></svg>
+<ol class="wl" start="4">
+<li>띠를 잘라 펼치면 직사각형이 돼요. 구의 띠는 가로(둘레)가 원기둥 띠의 <b>ρ/r배</b>로 줄고, 세로(폭)는 <b>r/ρ배</b>로 늘어나요.</li>
+<li>두 배율을 곱하면 1이라서, 넓이는 원기둥 띠와 똑같이 <b>2πr × Δh</b>예요.</li>
+</ol>
+</div>
+</div>
+<p class="eqbig" id="weq"></p>
+</div></section>
+
+<section id="rec"><div class="wrap">
+<h2>탐구 2. 서로 다른 높이 세 곳 이상 기록하기</h2>
+<p style="margin-top:0">적도 근처, 중간, 극 근처로 띠를 옮기며 기록해 보세요. 무엇이 변하고 무엇이 그대로인가요?</p>
+<div class="btns"><button id="add">지금 띠 기록하기</button><button class="ghost" id="clr">기록 지우기</button></div>
+<div class="scroll"><table><thead><tr><th>높이 h</th><th>구 띠 둘레</th><th>구 띠 폭</th><th>구 띠 넓이</th><th>원기둥 띠 넓이</th></tr></thead><tbody id="tb"><tr><td colspan="5" class="note">아직 기록이 없어요.</td></tr></tbody></table></div>
+</div></section>
+
+<style>
+.steps{display:grid;gap:10px;max-width:760px}
+.step{display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:10px;align-items:start;background:var(--panel);border-radius:12px;padding:12px 14px}
+.step i{font-style:normal;width:2em;height:2em;border-radius:50%;background:#e0115f;color:#fff;display:grid;place-items:center;font-weight:900}
+.final{font-size:clamp(26px,4vw,38px);font-weight:900;color:var(--sph);margin:14px 0 0}
+</style>
+<section><div class="wrap">
+<h2>정리. 띠를 모두 더하면</h2>
+<div class="steps">
+<div class="step"><i>1</i><div>구의 띠는 위로 갈수록 <b>둘레가 줄지만</b>, 표면이 기울어져 <b>폭은 그만큼 늘어나요</b>. 둘레가 ρ/r배가 되면 폭은 r/ρ배가 되어 서로 상쇄됩니다.</div></div>
+<div class="step"><i>2</i><div>그래서 두께 Δh인 구의 띠 넓이는 어느 높이에서나 <b>2πr × Δh</b>로, 원기둥 띠와 같아요.</div></div>
+<div class="step"><i>3</i><div>구 전체를 띠로 나누어 모두 더하면, Δh를 모두 더한 값은 구의 높이 <b>2r</b>입니다.</div></div>
+<div class="step"><i>4</i><div>구의 겉넓이 = 원기둥의 옆넓이 = 2πr × 2r</div></div>
+</div>
+<p class="final">구의 겉넓이 = 4πr²</p>
+</div></section>
+
+<style>
+section.alt{background:var(--panel)}
+.two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:26px;align-items:start}
+@media(max-width:880px){.two{grid-template-columns:minmax(0,1fr)}}
+.box{border-radius:14px;padding:14px 16px}
+section.alt .box{background:var(--bg)}section:not(.alt) .box{background:var(--panel)}
+.box svg,.box canvas{width:100%;height:auto;display:block}
+.read{font-variant-numeric:tabular-nums}.read b{color:#e0115f}
+.read .row{padding:5px 0}
+.vbig{font-size:clamp(20px,3vw,26px);font-weight:900;color:#e0115f}
+.exp{margin-top:16px;border-left:6px solid #e0115f;padding:4px 0 4px 14px}
+.exp p{margin:6px 0}
+.part{background:#e0115f;color:#fff;padding:22px 0}
+.part h2{margin:0;font-size:clamp(24px,3.6vw,34px)}
+.part p{margin:4px 0 0;opacity:.9}
+</style>
+<div class="part" id="part2"><div class="wrap"><h2>2부. 구의 부피는 왜 ⁴⁄₃πr³일까?</h2><p>물 붓기, 원뿔과의 비교, 뿔로 나누기. 세 가지 방법으로 찾아봅시다.</p></div></div>
+<section class="alt"><div class="wrap">
+<h2 id="v-water">탐구 3. 원기둥 그릇에 구를 넣으면</h2>
+<p style="margin-top:0">반지름 r인 구가 꼭 맞게 들어가는 원기둥 그릇(반지름 r, 높이 2r)에 물이 가득 있어요. 구를 천천히 넣으면 넘친 물이 옆의 똑같은 원기둥 그릇에 모여요.</p>
+<div class="two">
+<div class="box"><svg id="vs1" viewBox="0 0 560 300" role="img" aria-label="물이 가득한 원기둥 그릇에 구를 넣고 넘친 물을 옆 그릇에 모으는 그림"></svg></div>
+<div>
+<label style="font-weight:700">구를 넣는 깊이 <span id="vdv" style="color:#e0115f"></span><input type="range" id="vd" min="0" max="2" step="0.02" value="0"></label>
+<div class="btns"><button type="button" id="vdfull">끝까지 넣기</button><button type="button" class="ghost" id="vdout">구 꺼내서 남은 물 보기</button></div>
+<div class="read">
+<div class="row">원기둥 그릇의 부피<b>2πr³</b></div>
+<div class="row">넘친 물 (= 물에 잠긴 구의 부피)<b id="vov"></b></div>
+<div class="row">처음 그릇에 남은 물<b id="vrm"></b></div>
+</div>
+<p class="note" id="vlock1">구를 끝까지 넣고, 꺼내서 남은 물까지 보면 정리가 열려요.</p>
+<div class="exp" id="vexp1" hidden>
+<p>구를 끝까지 넣으면 넘친 물이 그릇의 <b>2/3</b>, 남은 물이 <b>1/3</b>이에요.</p>
+<p>넘친 물의 양이 곧 구의 부피이므로</p>
+<p class="vbig" style="margin:4px 0">구의 부피 = ⅔ × 2πr³ = ⁴⁄₃πr³</p>
+</div>
+</div>
+</div>
+</div></section>
+
+<section><div class="wrap">
+<h2 id="v-ratio">탐구 4. 원뿔 : 구 : 원기둥 = ? : ? : ?</h2>
+<p style="margin-top:0">세 그릇 모두 반지름이 r이고 높이가 2r이에요. 원뿔 그릇으로 물을 가득 떠서 구 그릇과 원기둥 그릇에 각각 부어 보세요. 몇 번 부으면 가득 찰까요?</p>
+<div class="two">
+<div class="box"><svg id="vs2" viewBox="0 0 560 240" role="img" aria-label="원뿔, 구, 원기둥 그릇. 원뿔로 물을 떠서 구와 원기둥 그릇에 붓는다"></svg></div>
+<div>
+<div class="btns"><button type="button" id="vtoS">구 그릇에 붓기</button><button type="button" id="vtoC">원기둥 그릇에 붓기</button><button type="button" class="ghost" id="vemp">모두 비우기</button></div>
+<p id="vpmsg" style="font-weight:700;min-height:1.6em;margin:4px 0"></p>
+<div id="vbars"></div>
+<div class="exp" id="vexp2" hidden>
+<p>원뿔로 <b>2번</b> 부으면 구가, <b>3번</b> 부으면 원기둥이 가득 차요.</p>
+<p>원뿔 : 구 : 원기둥 = <b>1 : 2 : 3</b></p>
+<p>원뿔 = ⅓ × πr² × 2r = ⅔πr³ 이므로</p>
+<p class="vbig" style="margin:4px 0">구의 부피 = 2 × ⅔πr³ = ⁴⁄₃πr³</p>
+</div>
+<p class="note" id="vlock2">구와 원기둥 그릇을 모두 채우면 정리가 열려요.</p>
+</div>
+</div>
+</div></section>
+
+<section class="alt"><div class="wrap">
+<h2 id="v-cone">탐구 5. 구를 작은 뿔로 나누기</h2>
+<p style="margin-top:0">구 표면을 작은 조각으로 나누고, 각 조각을 밑면으로, 구의 중심을 꼭짓점으로 하는 뿔을 만들어요. 조각을 잘게 나눌수록 어떻게 될까요?</p>
+<div class="two">
+<div class="box"><canvas id="vs3" role="img" aria-label="작은 면으로 나눈 구와, 그중 한 면을 밑면으로 하고 구의 중심을 꼭짓점으로 하는 뿔 하나를 꺼낸 그림"></canvas></div>
+<div>
+<label style="font-weight:700">나누는 정도 <span id="vmv" style="color:#e0115f"></span><input type="range" id="vm" min="2" max="30" step="1" value="4"></label>
+<div class="read">
+<div class="row">뿔의 개수<b id="vnf"></b></div>
+<div class="row">뿔의 밑넓이를 모두 더하면<b id="vsf"></b></div>
+<div class="row">뿔의 부피를 모두 더하면<b id="vvf"></b></div>
+</div>
+<p class="note">구의 겉넓이는 4πr², 구의 부피는 ⁴⁄₃πr³ ≈ 1.333πr³이에요. 잘게 나눌수록 두 값에 가까워지는지 보세요.</p>
+<div class="exp">
+<p>뿔 하나의 부피 = ⅓ × 밑넓이 × 높이, 높이는 거의 r이에요.</p>
+<p>모두 더하면 밑넓이의 합은 1부에서 구한 구의 겉넓이 4πr²가 돼요.</p>
+<p class="vbig" style="margin:4px 0">구의 부피 = ⅓ × 4πr² × r = ⁴⁄₃πr³</p>
+<p class="note">원의 넓이를 부채꼴로 잘게 나눠 ½ × 둘레 × r로 구한 것과 같은 생각이에요.</p>
+</div>
+</div>
+</div>
+</div></section>
+
+<style>
+#quiz{background:var(--panel)}
+.q{background:var(--bg);border-radius:14px;padding:14px 16px;margin-bottom:12px}
+.q p{margin:0 0 8px;font-weight:700}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts label{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;cursor:pointer}
+.q input[type=text],textarea{width:100%;max-width:420px;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:16px}
+textarea{max-width:none;min-height:96px}
+.fb{font-weight:700;margin-top:6px;min-height:1.4em}
+.fb.ok{color:var(--ok)}.fb.no{color:var(--sph)}
+#res{margin-top:16px;background:var(--bg);border:2px solid #e0115f;border-radius:14px;padding:16px}
+#res pre{white-space:pre-wrap;font:inherit;margin:0 0 10px}
+</style>
+<section id="quiz"><div class="wrap">
+<h2>확인 문제</h2>
+<h3 style="margin:8px 0">1부 겉넓이</h3>
+<div class="q"><p>1. 띠를 적도(h=0)에서 h=4로 옮기면, 두께가 같은 구의 띠 넓이는?</p>
+<div class="opts"><label><input type="radio" name="q1" value="a">커진다</label><label><input type="radio" name="q1" value="b">작아진다</label><label><input type="radio" name="q1" value="c">변하지 않는다</label></div><div class="fb" id="f1"></div></div>
+<div class="q"><p>2. 구의 띠 둘레가 같은 높이 원기둥 띠 둘레의 1/2이면, 구의 띠 폭은 원기둥 띠 폭의 몇 배일까요?</p>
+<input type="text" id="q2" inputmode="decimal" placeholder="숫자로 쓰기"><div class="fb" id="f2"></div></div>
+<div class="q"><p>3. 반지름이 3 cm인 구의 겉넓이는 □π cm²입니다. □에 알맞은 수는?</p>
+<input type="text" id="q3" inputmode="numeric" placeholder="숫자로 쓰기"><div class="fb" id="f3"></div></div>
+<h3 style="margin:18px 0 8px">2부 부피</h3>
+<div class="q"><p>4. 원기둥 그릇(반지름 r, 높이 2r)에 물을 가득 채우고 꼭 맞는 구를 넣었다 꺼내면, 남은 물은 그릇의 몇 분의 몇일까요?</p>
+<div class="opts"><label><input type="radio" name="q5" value="a">1/2</label><label><input type="radio" name="q5" value="b">1/3</label><label><input type="radio" name="q5" value="c">2/3</label></div><div class="fb" id="f4"></div></div>
+<div class="q"><p>5. 반지름과 높이가 같은 원뿔, 구, 원기둥의 부피의 비는?</p>
+<div class="opts"><label><input type="radio" name="q6" value="a">1 : 2 : 3</label><label><input type="radio" name="q6" value="b">1 : 3 : 4</label><label><input type="radio" name="q6" value="c">2 : 3 : 4</label></div><div class="fb" id="f5"></div></div>
+<div class="q"><p>6. 3번과 같은 구(반지름 3 cm)의 부피는 □π cm³입니다. □에 알맞은 수는?</p>
+<input type="text" id="q7" inputmode="numeric" placeholder="숫자로 쓰기"><div class="fb" id="f6"></div></div>
+<h3 style="margin:18px 0 8px">생각 쓰기</h3>
+<div class="q"><p>7. 구의 띠는 위로 갈수록 좁아지는데도 넓이가 원기둥의 띠와 같은 이유를 내 말로 설명해 보세요.</p>
+<textarea id="q4" placeholder="둘레, 폭이라는 말을 넣어 써 보세요."></textarea></div>
+<div class="q"><p>8. 부피를 구한 세 가지 방법 중 가장 이해가 잘 된 방법과 그 이유를 써 보세요.</p>
+<textarea id="q8" placeholder="예: 탐구 4가 이해가 잘 됐다. 왜냐하면 …"></textarea></div>
+<button id="chk">채점하고 결과 보기</button>
+<div id="res" hidden><pre id="rt"></pre><button id="cp">결과 복사하기</button> <span class="note" id="cpm"></span></div>
+</div></section>
+
+</div>
+
+<script>
+{
+const R=5,S=36,CX=200,CY=220,K=0.2;
+const $=id=>document.getElementById(id);
+const fmt=x=>(+x.toFixed(2)).toString();
+const svg=$('fig');
+let who=null,log=[];
+
+function arc(rx,y,from,to){const p=[];for(let i=0;i<=24;i++){const t=from+(to-from)*i/24;p.push((CX+rx*Math.cos(t)).toFixed(1)+','+(y+rx*K*Math.sin(t)).toFixed(1))}return p}
+function bandPath(r1,y1,r2,y2){return 'M'+arc(r1,y1,Math.PI,0).join('L')+'L'+arc(r2,y2,0,Math.PI).join('L')+'Z'}
+function rho(h){return Math.sqrt(Math.max(R*R-h*h,0))}
+
+function calc(){
+ const h=+$('h').value,d=+$('d').value;
+ const r=rho(h),w=d*R/r;
+ return{h,d,r,c:2*r,w,area:2*R*d};
+}
+function draw(){
+ const v=calc();const cr=R*S,top=CY-cr,bot=CY+cr;
+ const yA=CY-(v.h+v.d/2)*S,yB=CY-(v.h-v.d/2)*S;
+ const rA=rho(Math.min(v.h+v.d/2,R))*S,rB=rho(Math.max(v.h-v.d/2,-R))*S;
+ svg.innerHTML=`
+ <rect x="${CX-cr}" y="${top}" width="${2*cr}" height="${2*cr}" fill="var(--cyl)" fill-opacity=".07" stroke="var(--cyl)" stroke-width="2"/>
+ <ellipse cx="${CX}" cy="${top}" rx="${cr}" ry="${cr*K}" fill="none" stroke="var(--cyl)" stroke-width="2"/>
+ <path d="M${arc(cr,bot,Math.PI,0).join('L')}" fill="none" stroke="var(--cyl)" stroke-width="2"/>
+ <circle cx="${CX}" cy="${CY}" r="${cr}" fill="#e0115f" fill-opacity=".06" stroke="var(--ink)" stroke-opacity=".5" stroke-width="1.5"/>
+ <path d="M${arc(cr,CY,Math.PI,0).join('L')}" fill="none" stroke="var(--ink)" stroke-opacity=".3" stroke-dasharray="4 4"/>
+ <path d="${bandPath(cr,yA,cr,yB)}" fill="var(--cyl)" fill-opacity=".45" stroke="var(--cyl)" stroke-width="1.5"/>
+ <path d="${bandPath(rA,yA,rB,yB)}" fill="#e0115f" fill-opacity=".85" stroke="#e0115f" stroke-width="1.5"/>
+ <line x1="${CX}" y1="${CY}" x2="${CX+v.r*S}" y2="${CY-v.h*S}" stroke="var(--ink)" stroke-width="1.5"/>
+ <line x1="${CX}" y1="${CY-v.h*S}" x2="${CX+v.r*S}" y2="${CY-v.h*S}" stroke="#e0115f" stroke-width="2" stroke-dasharray="5 3"/>
+ <text x="${CX+v.r*S/2}" y="${CY-v.h*S-8}" fill="#e0115f" font-size="15" font-weight="700" text-anchor="middle">ρ</text>
+ <text x="${CX+v.r*S/2-10}" y="${CY-v.h*S/2+16}" fill="var(--ink)" font-size="14" text-anchor="middle">r</text>
+ <circle cx="${CX}" cy="${CY}" r="3" fill="var(--ink)"/>
+ <text x="${CX+cr+6}" y="${top+4}" fill="var(--cyl)" font-size="13" font-weight="700" transform="rotate(90 ${CX+cr+6} ${top+4})">원기둥 높이 2r</text>`;
+ $('hv').textContent=fmt(v.h);$('dv').textContent=fmt(v.d);
+ $('s_r').textContent='≈ '+fmt(v.r);$('s_c').textContent='≈ '+fmt(v.c)+'π';
+ $('s_w').textContent='≈ '+fmt(v.w);$('c_w').textContent=fmt(v.d);
+ $('s_a').textContent='넓이 ≈ '+fmt(v.c*v.w)+'π';$('c_a').textContent='넓이 = '+fmt(v.area)+'π';
+ const r1=v.r/R,r2=v.w/v.d;
+ $('b1').style.width=Math.min(r1/4,1)*100+'%';$('t1').textContent='×'+fmt(r1);
+ $('b2').style.width=Math.min(r2/4,1)*100+'%';$('t2').textContent='×'+fmt(r2);
+ $('b3').style.width='25%';$('t3').textContent='×1';
+}
+function drawWhy(){
+ const h=+$('p').value,r=rho(h),S=40,ox=300,oy=300,D=34,G='#1f9d55',M='#e0115f',B='var(--cyl)',I='var(--ink)';
+ const px=ox-r*S,py=oy-h*S,bx=px,by=py+D,ax=px-h*D/r,ay=by,a=Math.atan2(h,r);
+ const tx=-h/R,ty=r/R,nx=-r/R,ny=-h/R;
+ const arcD=(cx,cy,rd,a1,a2)=>`M${(cx+rd*Math.cos(a1)).toFixed(1)} ${(cy+rd*Math.sin(a1)).toFixed(1)}A${rd} ${rd} 0 0 1 ${(cx+rd*Math.cos(a2)).toFixed(1)} ${(cy+rd*Math.sin(a2)).toFixed(1)}`;
+ const hw2=rho(h-D/S)*S;
+ const t=(x,y,str,c,an)=>`<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" fill="${c}" font-size="17" font-weight="700" text-anchor="${an||'middle'}">${str}</text>`;
+ $('w1').innerHTML=`
+ <path d="M100 300A200 200 0 0 1 500 300" fill="none" stroke="${I}" stroke-opacity=".45" stroke-width="1.5"/>
+ <line x1="60" y1="300" x2="540" y2="300" stroke="${I}" stroke-opacity=".3"/>
+ <line x1="${ox}" y1="70" x2="${ox}" y2="320" stroke="${I}" stroke-opacity=".3" stroke-dasharray="4 4"/>
+ <line x1="${ox-r*S-14}" y1="${py}" x2="${ox+r*S+14}" y2="${py}" stroke="${B}" stroke-opacity=".5"/>
+ <line x1="${ox-hw2-14}" y1="${by}" x2="${ox+hw2+14}" y2="${by}" stroke="${B}" stroke-opacity=".5"/>
+ <polygon points="${ox},${oy} ${ox},${py} ${px},${py}" fill="${G}" fill-opacity=".28"/>
+ <line x1="${px-tx*70}" y1="${py-ty*70}" x2="${ax+tx*60}" y2="${ay+ty*60}" stroke="${I}" stroke-opacity=".55" stroke-width="1.5" stroke-dasharray="6 4"/>
+ <line x1="${px}" y1="${py}" x2="${ox}" y2="${py}" stroke="${M}" stroke-width="4"/>
+ <line x1="${px}" y1="${py}" x2="${ox}" y2="${oy}" stroke="${B}" stroke-width="4"/>
+ <line x1="${px}" y1="${py}" x2="${bx}" y2="${by}" stroke="${M}" stroke-width="3"/>
+ <line x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}" stroke="${I}" stroke-width="1.5"/>
+ <line x1="${px}" y1="${py}" x2="${ax}" y2="${ay}" stroke="${B}" stroke-width="4"/>
+ <line x1="${ox+14}" y1="${py}" x2="${ox+14}" y2="${by}" stroke="${M}" stroke-width="3"/>
+ <line x1="${ox+8}" y1="${py}" x2="${ox+20}" y2="${py}" stroke="${M}" stroke-width="2"/>
+ <line x1="${ox+8}" y1="${by}" x2="${ox+20}" y2="${by}" stroke="${M}" stroke-width="2"/>
+ <path d="M${ox-10} ${py}L${ox-10} ${py+10}L${ox} ${py+10}" fill="none" stroke="${I}" stroke-opacity=".7"/>
+ <path d="M${bx-7} ${by}L${bx-7} ${by-7}L${bx} ${by-7}" fill="none" stroke="${I}" stroke-opacity=".7"/>
+ <path d="${arcD(px,py,30,0,a)}" fill="none" stroke="#ef9f27" stroke-width="3"/>
+ <path d="${arcD(px,py,20,Math.PI/2,Math.PI/2+a)}" fill="none" stroke="#ef9f27" stroke-width="3"/>
+ <circle cx="${ox}" cy="${oy}" r="3.5" fill="${I}"/><circle cx="${px}" cy="${py}" r="3.5" fill="${I}"/>
+ ${t(ox+8,oy+20,'O',I,'start')}${t(ox-14,py-8,'Q',I,'end')}${t(px+4,py-12,'P',I,'start')}
+ ${t((px+ox)/2+10,py-10,'ρ',M)}
+ ${t((px+ox)/2-h*18/R,(py+oy)/2+r*18/R+6,'r',B)}
+ ${t(ox+26,(py+by)/2+6,'Δh',M,'start')}
+ ${t((px+ax)/2+nx*16-4,(py+ay)/2+ny*16+4,'x',B)}
+ <text x="${(px+44*Math.cos(a/2)).toFixed(1)}" y="${(py+44*Math.sin(a/2)+5).toFixed(1)}" fill="#c77700" font-size="15" font-weight="700" text-anchor="middle">θ</text>
+ <text x="${(bx-10).toFixed(1)}" y="${(by+20).toFixed(1)}" fill="#c77700" font-size="15" font-weight="700" text-anchor="middle">θ</text>`;
+ const W=440,x0=70,cw=W,sw=W*r/R,ch=30,sh=30*R/r,sy=128;
+ $('w2').innerHTML=`
+ <text x="${x0}" y="20" fill="${B}" font-size="15" font-weight="700">원기둥의 띠를 펼치면</text>
+ <rect x="${x0}" y="30" width="${cw}" height="${ch}" rx="3" fill="${B}" fill-opacity=".25" stroke="${B}" stroke-width="2"/>
+ <text x="${x0-8}" y="${30+ch/2+5}" fill="${M}" font-size="16" font-weight="700" text-anchor="end">Δh</text>
+ <text x="${x0+cw/2}" y="${30+ch+20}" fill="${I}" font-size="14" text-anchor="middle">가로 2πr</text>
+ <text x="${x0}" y="${sy-10}" fill="${M}" font-size="15" font-weight="700">구의 띠를 펼치면</text>
+ <rect x="${x0}" y="${sy}" width="${sw}" height="${sh}" rx="3" fill="${M}" fill-opacity=".22" stroke="${M}" stroke-width="2"/>
+ <line x1="${x0+sw}" y1="${sy}" x2="${x0+cw}" y2="${sy}" stroke="${I}" stroke-opacity=".35" stroke-dasharray="4 4"/>
+ <text x="${x0-8}" y="${sy+sh/2+5}" fill="${B}" font-size="16" font-weight="700" text-anchor="end">x</text>
+ <text x="${x0}" y="${sy+sh+20}" fill="${I}" font-size="14">가로 2πρ = 2πr의 ρ/r배 (×${fmt(r/R)})</text>
+ <text x="${x0}" y="${sy+sh+40}" fill="${I}" font-size="14">세로 x = Δh의 r/ρ배 (×${fmt(R/r)})</text>`;
+ $('pv').textContent=fmt(h)+'  (ρ ≈ '+fmt(r)+')';
+ $('weq').innerHTML=`ρ : r = Δh : x &nbsp;→&nbsp; x = <span style="color:var(--cyl)">r/ρ</span> × Δh<br>구의 띠 넓이 = 2πρ × (r/ρ)Δh = <span style="color:#e0115f">2πr × Δh</span> = 원기둥의 띠 넓이`;
+}
+const PR=50,PARTS=[[90,90,90,90],[120,120,120],[180,90,90],[60,120,180]];
+let pcs=[],used=[],slot=[],spin=0,auto=true;
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;if(RM)auto=false;
+const TL=20*Math.PI/180,CT=Math.cos(TL),ST=Math.sin(TL),D2R=Math.PI/180;
+const DOTS=Array.from({length:420},()=>{const u=Math.random()*2-1,f=Math.random()*360;return [Math.asin(u)/D2R,f]});
+function sector(a0,ang,r){if(ang>=359.9)return `M${-r} 0A${r} ${r} 0 1 1 ${r} 0A${r} ${r} 0 1 1 ${-r} 0Z`;const q=d=>[(r*Math.cos(d*D2R)).toFixed(2),(r*Math.sin(d*D2R)).toFixed(2)];const [x1,y1]=q(a0),[x2,y2]=q(a0+ang);return `M0 0L${x1} ${y1}A${r} ${r} 0 ${ang>180?1:0} 1 ${x2} ${y2}Z`}
+function pcSvg(p){return `<svg viewBox="-54 -54 108 108"><path d="${sector(-90-p.ang/2,p.ang,PR)}" fill="url(#peelP)" stroke="#c96a12" stroke-width="1.5"/></svg>`}
+function oReset(){
+ pcs=PARTS.flat().map((ang,i)=>({id:i,ang,at:-1}));
+ for(let i=pcs.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pcs[i],pcs[j]]=[pcs[j],pcs[i]]}
+ let a=0;pcs.forEach(p=>{p.l0=a;a+=p.ang/4;p.l1=a});
+ used=[0,0,0,0,0,0];slot=[[],[],[],[],[],[]];$('omsg').textContent='';drawOrange();
+}
+function lune(phi){phi=((phi%360)+360)%360;return pcs.find(p=>phi>=p.l0&&phi<p.l1)||pcs[pcs.length-1]}
+function proj(lat,lon){const c=Math.cos(lat*D2R),x=c*Math.sin((lon+spin)*D2R),y=Math.sin(lat*D2R),z=c*Math.cos((lon+spin)*D2R);return [x,y*CT-z*ST,y*ST+z*CT]}
+const cv=$('ofruit'),cx2=cv.getContext('2d');
+function renderFruit(){
+ const w=cv.clientWidth;if(!w)return;const dpr=devicePixelRatio||1,h=w*1.08;
+ if(cv.width!==Math.round(w*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr)}
+ const g=cx2;g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);
+ const R=w*.4,X=w/2,Y=h*.47;
+ g.fillStyle='rgba(0,0,0,.16)';g.beginPath();g.ellipse(X+6,Y+R+h*.035,R*.8,R*.11,0,0,7);g.fill();
+ const P=(q)=>[X+q[0]*R,Y-q[1]*R];
+ for(let la=-90;la<90;la+=10)for(let lo=0;lo<360;lo+=7.5){
+  const m=proj(la+5,lo+3.75);if(m[2]<=-.02)continue;
+  const pe=lune(lo+3.75).at!==-1,col=pe?'#ffd98f':'#f28a22';
+  const pts=[proj(la,lo),proj(la,lo+7.5),proj(la+10,lo+7.5),proj(la+10,lo)].map(P);
+  g.fillStyle=g.strokeStyle=col;g.lineWidth=1;g.beginPath();g.moveTo(...pts[0]);pts.slice(1).forEach(q=>g.lineTo(...q));g.closePath();g.fill();g.stroke();
+ }
+ g.fillStyle='rgba(150,60,0,.35)';
+ DOTS.forEach(([la,lo])=>{const m=proj(la,lo);if(m[2]<.08||lune(lo).at!==-1)return;const [px,py]=P(m);g.beginPath();g.arc(px,py,.9+m[2]*.5,0,7);g.fill()});
+ const mer=(lo,st,lw)=>{g.strokeStyle=st;g.lineWidth=lw;g.beginPath();let on=false;for(let la=-90;la<=90;la+=4){const m=proj(la,lo);if(m[2]<0){on=false;continue}const q=P(m);on?g.lineTo(...q):g.moveTo(...q);on=true}g.stroke()};
+ for(let k=0;k<10;k++){const lo=k*36+1;if(lune(lo).at!==-1)mer(lo,'rgba(255,248,225,.95)',2.2)}
+ pcs.forEach(p=>{const a=lune(p.l0-.01),b=p;if(a.at===-1||b.at===-1)mer(p.l0,'rgba(140,60,0,.45)',1)});
+ const np=proj(90,0);if(np[2]>0&&pcs.some(p=>p.at===-1)){const [px,py]=P(np);g.fillStyle='#5b3d17';g.beginPath();g.arc(px,py,R*.06,0,7);g.fill();if(pcs.every(p=>p.at===-1)){g.fillStyle='#3f9a3f';g.beginPath();g.ellipse(px+R*.18,py-R*.08,R*.2,R*.08,-.5,0,7);g.fill()}}
+ const sg=g.createRadialGradient(X-R*.38,Y-R*.42,R*.05,X,Y,R*1.02);sg.addColorStop(0,'rgba(255,255,255,.6)');sg.addColorStop(.25,'rgba(255,255,255,.12)');sg.addColorStop(.6,'rgba(0,0,0,0)');sg.addColorStop(1,'rgba(90,30,0,.45)');g.fillStyle=sg;g.beginPath();g.arc(X,Y,R,0,7);g.fill();
+ g.strokeStyle='rgba(60,40,10,.85)';g.lineWidth=2;g.setLineDash([5,4]);g.beginPath();g.moveTo(X,Y);g.lineTo(X+R,Y);g.stroke();g.setLineDash([]);
+ g.fillStyle='rgba(60,40,10,.95)';g.font='700 16px "Noto Sans KR",sans-serif';g.textAlign='center';g.fillText('r',X+R/2,Y-8);
+}
+let last=0;function loop(t){if(auto&&!dragO)spin=(spin+((t-last)||0)*.018)%360;last=t;renderFruit();requestAnimationFrame(loop)}
+let dragO=null;
+function drawOrange(){
+ const on=pcs.filter(p=>p.at===-1),done=pcs.every(p=>p.at===1),tot=used.reduce((a,b)=>a+b,0)/360;
+ $('oleft').textContent=on.length?`남은 껍질 조각 ${on.length}개`:'껍질을 모두 깠어요.';
+ $('plates').innerHTML=used.map((u,i)=>`<div class="plate" data-c="${i}"><svg viewBox="-56 -56 112 112">
+ <circle r="${PR}" fill="none" stroke="var(--ink)" stroke-opacity=".5" stroke-width="1.5" stroke-dasharray="${u>=359.9?0:'5 4'}"/>
+ ${slot[i].map(sg=>`<path d="${sector(sg.a0,sg.ang,PR)}" fill="url(#peelP)" stroke="#c96a12" stroke-width="1"/>`).join('')}
+ <line x1="0" y1="0" x2="${PR}" y2="0" stroke="var(--ink)" stroke-opacity=".6"/><text x="25" y="-5" font-size="12" text-anchor="middle" fill="var(--ink)">r</text>
+ <text y="22" font-size="13" font-weight="700" text-anchor="middle" fill="${u>180?'#fff':'var(--ink)'}">원 ${i+1}</text></svg></div>`).join('');
+ $('ocount').textContent=fmt(tot)+'개';
+ $('oexp').hidden=!done;$('olock').hidden=done;
+ if(done){const pr=$('opre').value;$('omsg').style.color='var(--ok)';$('omsg').textContent=`껍질을 모두 옮기니 원 ${fmt(tot)}개만큼 채워졌어요!${pr!==''?` (예상 ${pr}개)`:''} 아래 설명을 읽어 보세요.`}
+}
+function place(id){
+ const p=pcs.find(q=>q.id===id);if(!p||p.at===1)return;
+ let rest=p.ang,c=used.findIndex(u=>u<359.99);
+ while(rest>0.01&&c>=0&&c<6){const take=Math.min(rest,360-used[c]);slot[c].push({a0:-90+used[c],ang:take});used[c]+=take;rest-=take;if(used[c]>=359.99)c++}
+ p.at=1;drawOrange();
+}
+{
+ const gh=$('ghost');let pend=null,tm=0;
+ const target=()=>{const c=used.findIndex(u=>u<359.99);const pl=document.querySelectorAll('.plate')[Math.max(c,0)];const b=pl.getBoundingClientRect();return [b.left+b.width/2,b.top+b.height/2]};
+ function fly(id,x,y){
+  const p=pcs.find(q=>q.id===id);if(!p||p.at!==-1)return;
+  if(pend!==null){clearTimeout(tm);const q=pend;pend=null;place(q)}
+  if(RM){place(id);return}
+  pend=id;p.at=-2;gh.innerHTML=pcSvg(p);gh.style.transition='none';gh.style.display='block';gh.style.transform=`translate(${x-48}px,${y-48}px) scale(1.15)`;drawOrange();
+  const [tx,ty]=target();
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{gh.style.transition='transform .45s cubic-bezier(.4,.1,.3,1)';gh.style.transform=`translate(${tx-48}px,${ty-48}px) scale(1) rotate(200deg)`}));
+  tm=setTimeout(()=>{gh.style.display='none';pend=null;place(id)},470);
+ }
+ function hit(e){const b=cv.getBoundingClientRect(),w=b.width,R=w*.4,nx=(e.clientX-b.left-w/2)/R,ny=-(e.clientY-b.top-w*1.08*.47)/R,d=nx*nx+ny*ny;if(d>1)return null;const nz=Math.sqrt(1-d),y=ny*CT+nz*ST,z=-ny*ST+nz*CT;return lune(Math.atan2(nx,z)/D2R-spin)}
+ cv.addEventListener('pointerdown',e=>{e.preventDefault();dragO={x:e.clientX,s:spin,moved:false};cv.setPointerCapture(e.pointerId)});
+ cv.addEventListener('pointermove',e=>{if(!dragO)return;const dx=e.clientX-dragO.x;if(Math.abs(dx)>6)dragO.moved=true;if(dragO.moved)spin=dragO.s+dx*.7});
+ cv.addEventListener('pointerup',e=>{const d=dragO;dragO=null;if(d&&!d.moved){const p=hit(e);if(p)fly(p.id,e.clientX,e.clientY)}});
+ cv.addEventListener('pointercancel',()=>{dragO=null});
+ $('ospin').addEventListener('click',()=>{auto=!auto;$('ospin').textContent=auto?'회전 멈추기':'다시 돌리기'});
+ if(RM)$('ospin').textContent='다시 돌리기';
+ $('oreset').addEventListener('click',oReset);
+ requestAnimationFrame(loop);
+}
+function renderLog(){
+ $('tb').innerHTML=log.length?log.map(v=>`<tr><td>${fmt(v.h)}</td><td>${fmt(v.c)}π</td><td>${fmt(v.w)}</td><td>${fmt(v.c*v.w)}π</td><td>${fmt(v.area)}π</td></tr>`).join(''):'<tr><td colspan="5" class="note">아직 기록이 없어요.</td></tr>';
+}
+function start(id,nm){
+ who={id,nm};$('gate').hidden=true;$('main').hidden=false;
+ $('who').hidden=false;$('who').textContent=id+' '+nm;draw();drawWhy();oReset();window.initVol&&initVol();
+}
+
+$('gf').addEventListener('submit',e=>{
+ e.preventDefault();
+ const id=$('sid').value.trim(),nm=$('sname').value.trim();
+ if(!/^\d{4,6}$/.test(id)){$('gmsg').textContent='학번을 숫자로 정확히 써 주세요.';return}
+ if(!nm){$('gmsg').textContent='이름을 써 주세요.';return}
+ try{localStorage.setItem('sphereWho',JSON.stringify({id,nm}))}catch(_){}
+ start(id,nm);
+});
+$('h').addEventListener('input',draw);$('p').addEventListener('input',drawWhy);$('d').addEventListener('input',draw);
+$('add').addEventListener('click',()=>{log.push(calc());renderLog()});
+$('clr').addEventListener('click',()=>{log=[];renderLog()});
+$('chk').addEventListener('click',()=>{
+ const rv=n=>(document.querySelector(`input[name=${n}]:checked`)||{}).value;
+ const ok=[rv('q1')==='c',parseFloat($('q2').value)===2,parseFloat($('q3').value)===36,rv('q5')==='b',rv('q6')==='a',parseFloat($('q7').value)===36];
+ const msg=['정답! 높이와 상관없이 2πr×Δh예요.','정답! 둘레가 1/2이면 폭은 2배예요.','정답! 4×π×3² = 36π','정답! 넘친 물이 2/3, 남은 물이 1/3이에요.','정답! 원뿔 2개가 구, 3개가 원기둥이에요.','정답! ⁴⁄₃×π×3³ = 36π. 반지름이 3이면 겉넓이와 부피의 수가 같아요.'];
+ ok.forEach((o,i)=>{const f=$('f'+(i+1));f.className='fb '+(o?'ok':'no');f.textContent=o?msg[i]:'다시 생각해 보세요.'});
+ const vs=window.volState?volState():{pS:0,pC:0};
+ $('rt').textContent=`학번: ${who.id}\n이름: ${who.nm}\n점수: ${ok.filter(Boolean).length} / 6 (겉넓이 ${ok.slice(0,3).filter(Boolean).length}, 부피 ${ok.slice(3).filter(Boolean).length})\n귤 활동: 예상 ${$('opre').value||'-'}개 / 채운 원 ${fmt(used.reduce((a,b)=>a+b,0)/360)}개\n띠 기록 수: ${log.length}\n원뿔 붓기: 구 ${vs.pS}번, 원기둥 ${vs.pC}번\n서술 7: ${$('q4').value.trim()||'(미작성)'}\n서술 8: ${$('q8').value.trim()||'(미작성)'}`;
+ $('res').hidden=false;
+});
+$('cp').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('rt').textContent);$('cpm').textContent='복사했어요.'}catch(_){$('cpm').textContent='복사가 막혀 있어요. 화면을 캡처해 주세요.'}});
+
+try{const s=JSON.parse(localStorage.getItem('sphereWho')||'null');if(s){$('sid').value=s.id;$('sname').value=s.nm}}catch(_){}
+renderLog();
+}
+</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const fmt=x=>(+x.toFixed(2)).toString();
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let out=false,pS=0,pC=0;
+const W='#3aa0ff';
+/* 탐구 1 */
+function cap(d){return d*d*(3-d)/3}
+function draw1(){
+ const d=+$('vd').value,S=60,ax=70,bx=330,top=150,bot=270,ov=cap(d),rem=2-ov;
+ const cy=out?90:top+d*S-S;
+ const wl=out?bot-rem*S:top, bl=bot-ov*S;
+ const sph=`<circle cx="${ax+S}" cy="${cy}" r="${S}" fill="#e0115f" fill-opacity="${out?.35:.85}" stroke="#a00c45" stroke-width="1.5"/><ellipse cx="${ax+S-20}" cy="${cy-22}" rx="16" ry="10" fill="#fff" opacity=".35"/>`;
+ const cyl=(x,l)=>`<ellipse cx="${x+S}" cy="${top}" rx="${S}" ry="10" fill="none" stroke="var(--ink)" stroke-opacity=".7" stroke-width="1.5"/>
+ <path d="M${x} ${top}V${bot}A${S} 10 0 0 0 ${x+2*S} ${bot}V${top}" fill="none" stroke="var(--ink)" stroke-opacity=".7" stroke-width="2"/>${l}`;
+ const water=(x,y)=>y<bot-0.5?`<path d="M${x} ${y}V${bot}A${S} 10 0 0 0 ${x+2*S} ${bot}V${y}Z" fill="${W}" fill-opacity=".55"/><ellipse cx="${x+S}" cy="${y}" rx="${S}" ry="10" fill="${W}" fill-opacity=".8"/>`:'';
+ const tick=(x,f,t)=>`<line x1="${x+2*S+4}" y1="${bot-f*2*S}" x2="${x+2*S+14}" y2="${bot-f*2*S}" stroke="var(--ink)" stroke-opacity=".6"/><text x="${x+2*S+18}" y="${bot-f*2*S+5}" font-size="13" fill="var(--ink)">${t}</text>`;
+ $('vs1').innerHTML=`${water(ax,wl)}${cyl(ax,'')}
+ ${out?'':sph}
+ ${tick(ax,1/3,'1/3')}${tick(ax,2/3,'2/3')}
+ ${ov>0.005&&!out?`<path d="M${ax+2*S} ${top-4}C${ax+2*S+50} ${top-40},${bx-40} ${top-40},${bx+20} ${top+6}" fill="none" stroke="${W}" stroke-width="5" stroke-linecap="round" stroke-dasharray="2 9"/>`:''}
+ ${water(bx,bl)}${cyl(bx,'')}${tick(bx,1/3,'1/3')}${tick(bx,2/3,'2/3')}
+ ${out?sph:''}
+ <text x="${ax+S}" y="${bot+26}" font-size="14" font-weight="700" text-anchor="middle" fill="var(--ink)">처음 그릇</text>
+ <text x="${bx+S}" y="${bot+26}" font-size="14" font-weight="700" text-anchor="middle" fill="var(--ink)">넘친 물</text>`;
+ $('vdv').textContent=d>=2?'끝까지':fmt(d)+'r';
+ $('vov').textContent=fmt(ov)+'πr³'+(d>=2?' = ⁴⁄₃πr³':'');
+ $('vrm').textContent=(d>=2?'⅔πr³ (1/3)':fmt(rem)+'πr³');
+ if(d>=2&&out){$('vexp1').hidden=false;$('vlock1').hidden=true}
+ $('vdout').textContent=out?'구 다시 넣기':'구 꺼내서 남은 물 보기';
+}
+$('vd').addEventListener('input',()=>{out=false;draw1()});
+$('vdfull').addEventListener('click',()=>{out=false;if(RM){$('vd').value=2;draw1();return}const st=+$('vd').value,t0=performance.now();const f=t=>{const k=Math.min(1,(t-t0)/900);$('vd').value=st+(2-st)*k;draw1();if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)});
+$('vdout').addEventListener('click',()=>{out=!out;draw1()});
+
+/* 탐구 2 */
+function sphH(v){let lo=0,hi=2;for(let i=0;i<40;i++){const m=(lo+hi)/2;cap(m)<v?lo=m:hi=m}return lo}
+function draw2(){
+ const S=50,t=50,b=150,cone=2/3,vS=Math.min(pS*cone,4/3),vC=Math.min(pC*cone,2);
+ const hS=sphH(vS),hC=vC;
+ const lab=(x,a,c)=>`<text x="${x}" y="${b+34}" font-size="14" font-weight="700" text-anchor="middle" fill="var(--ink)">${a}</text><text x="${x}" y="${b+54}" font-size="13" text-anchor="middle" fill="var(--ink)" fill-opacity=".75">${c}</text>`;
+ $('vs2').innerHTML=`<defs><clipPath id="vcs"><circle cx="280" cy="${t+S}" r="${S}"/></clipPath></defs>
+ <path d="M40 ${t}L140 ${t}L90 ${b}Z" fill="${W}" fill-opacity=".6"/><ellipse cx="90" cy="${t}" rx="50" ry="8" fill="${W}" fill-opacity=".85"/>
+ <path d="M40 ${t}L90 ${b}L140 ${t}" fill="none" stroke="var(--ink)" stroke-opacity=".7" stroke-width="2"/><ellipse cx="90" cy="${t}" rx="50" ry="8" fill="none" stroke="var(--ink)" stroke-opacity=".7" stroke-width="1.5"/>
+ <rect x="230" y="${b-hS*S}" width="100" height="${hS*S}" fill="${W}" fill-opacity=".6" clip-path="url(#vcs)"/>
+ <circle cx="280" cy="${t+S}" r="${S}" fill="none" stroke="var(--ink)" stroke-opacity=".7" stroke-width="2"/>
+ ${hC>0?`<path d="M410 ${b-hC*S}V${b}A50 8 0 0 0 510 ${b}V${b-hC*S}Z" fill="${W}" fill-opacity=".6"/><ellipse cx="460" cy="${b-hC*S}" rx="50" ry="8" fill="${W}" fill-opacity=".85"/>`:''}
+ <ellipse cx="460" cy="${t}" rx="50" ry="8" fill="none" stroke="var(--ink)" stroke-opacity=".7" stroke-width="1.5"/><path d="M410 ${t}V${b}A50 8 0 0 0 510 ${b}V${t}" fill="none" stroke="var(--ink)" stroke-opacity=".7" stroke-width="2"/>
+ <text x="280" y="${t-12}" font-size="15" font-weight="900" text-anchor="middle" fill="#e0115f">${pS}번</text>
+ <text x="460" y="${t-16}" font-size="15" font-weight="900" text-anchor="middle" fill="#e0115f">${pC}번</text>
+ ${lab(90,'원뿔 (국자)','⅓ × πr² × 2r')}${lab(280,'구','?')}${lab(460,'원기둥','πr² × 2r')}`;
+ const bar=(n,c,w,lbl)=>`<div style="display:grid;grid-template-columns:4.5em minmax(0,1fr);gap:8px;align-items:center;margin:6px 0;font-size:14px"><span>${n}</span><div style="height:22px;background:var(--panel);border-radius:6px;overflow:hidden"><div style="height:100%;width:${w}%;background:${c};color:#fff;font-weight:700;font-size:13px;padding-left:8px;line-height:22px;transition:width .3s">${lbl}</div></div></div>`;
+ $('vbars').innerHTML=bar('원뿔',W,100/3,'1')+bar('구','#e0115f',pS>=2?200/3:pS*100/3,pS>=2?'2':'')+bar('원기둥','#2f6bff',pC>=3?100:pC*100/3,pC>=3?'3':'');
+ const done=pS>=2&&pC>=3;$('vexp2').hidden=!done;$('vlock2').hidden=done;
+}
+function pour(k){
+ if(k==='s'){if(pS>=2){$('vpmsg').style.color='#e0115f';$('vpmsg').textContent='구 그릇은 이미 가득 찼어요!';return}pS++;$('vpmsg').style.color='var(--ink)';$('vpmsg').textContent=pS>=2?'구 그릇이 원뿔 2번으로 가득 찼어요.':'구 그릇에 한 번 부었어요.'}
+ else{if(pC>=3){$('vpmsg').style.color='#e0115f';$('vpmsg').textContent='원기둥 그릇은 이미 가득 찼어요!';return}pC++;$('vpmsg').style.color='var(--ink)';$('vpmsg').textContent=pC>=3?'원기둥 그릇이 원뿔 3번으로 가득 찼어요.':`원기둥 그릇에 ${pC}번 부었어요.`}
+ draw2();
+}
+$('vtoS').addEventListener('click',()=>pour('s'));$('vtoC').addEventListener('click',()=>pour('c'));
+$('vemp').addEventListener('click',()=>{pS=0;pC=0;$('vpmsg').textContent='';draw2()});
+
+/* 탐구 3 */
+const cv=$('vs3'),g=cv.getContext('2d');let spin=0,mesh=null;
+const TL=.35,CT=Math.cos(TL),ST=Math.sin(TL);
+function sp(la,lo){const c=Math.cos(la);return [c*Math.sin(lo),Math.sin(la),c*Math.cos(lo)]}
+function build(m){
+ const n=2*m,f=[];let V=0,A=0;
+ for(let i=0;i<m;i++)for(let j=0;j<n;j++){
+  const la0=-Math.PI/2+Math.PI*i/m,la1=la0+Math.PI/m,lo0=2*Math.PI*j/n,lo1=lo0+2*Math.PI/n;
+  let q=[sp(la0,lo0),sp(la0,lo1),sp(la1,lo1),sp(la1,lo0)];
+  if(i===0)q=[q[0],q[2],q[3]];else if(i===m-1)q=[q[0],q[1],q[2]];
+  for(let k=1;k<q.length-1;k++){const a=q[0],b=q[k],c=q[k+1];
+   const det=a[0]*(b[1]*c[2]-b[2]*c[1])-a[1]*(b[0]*c[2]-b[2]*c[0])+a[2]*(b[0]*c[1]-b[1]*c[0]);V+=Math.abs(det)/6;
+   const u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],v=[c[0]-a[0],c[1]-a[1],c[2]-a[2]];A+=Math.hypot(u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0])/2}
+  f.push(q);
+ }
+ return{f,V,A,N:f.length,pick:Math.floor(m/2)*n+Math.floor(n/8)};
+}
+function rot(p){const x=p[0]*Math.cos(spin)+p[2]*Math.sin(spin),z=-p[0]*Math.sin(spin)+p[2]*Math.cos(spin),y=p[1];return [x,y*CT-z*ST,y*ST+z*CT]}
+function render3(){
+ const w=cv.clientWidth;if(!w||!mesh)return;const dpr=devicePixelRatio||1,h=w*.8;
+ if(cv.width!==Math.round(w*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr)}
+ g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);
+ const R=w*.3,X=w*.4,Y=h*.55,P=p=>[X+p[0]*R,Y-p[1]*R],L=[-.4,.5,.77];
+ const dark=matchMedia('(prefers-color-scheme: dark)').matches&&document.documentElement.dataset.theme!=='light'||document.documentElement.dataset.theme==='dark';
+ mesh.f.forEach((q,i)=>{if(i===mesh.pick)return;const r=q.map(rot);
+  const c=[0,1,2].map(k=>r.reduce((s,p)=>s+p[k],0)/r.length),nl=Math.hypot(...c);if(c[2]/nl<=0)return;
+  const sh=Math.max(0,(c[0]*L[0]+c[1]*L[1]+c[2]*L[2])/nl),b=.45+.55*sh;
+  g.fillStyle=`rgb(${Math.round(47*b+40)},${Math.round(107*b+30)},${Math.round(255*b)})`;g.strokeStyle=dark?'rgba(255,255,255,.35)':'rgba(255,255,255,.7)';g.lineWidth=.8;
+  g.beginPath();r.map(P).forEach((p,k)=>k?g.lineTo(...p):g.moveTo(...p));g.closePath();g.fill();g.stroke()});
+ const q=mesh.f[mesh.pick].map(rot),c=[0,1,2].map(k=>q.reduce((s,p)=>s+p[k],0)/q.length),nl=Math.hypot(...c),off=c.map(v=>v/nl*.9);
+ const qa=q.map(p=>p.map((v,k)=>v+off[k])),ap=off;
+ g.strokeStyle='#e0115f';g.lineWidth=2;g.fillStyle='rgba(224,17,95,.25)';
+ qa.forEach((p,k)=>{const n=qa[(k+1)%qa.length];g.beginPath();g.moveTo(...P(ap));g.lineTo(...P(p));g.lineTo(...P(n));g.closePath();g.fill();g.stroke()});
+ g.fillStyle='rgba(224,17,95,.7)';g.beginPath();qa.map(P).forEach((p,k)=>k?g.lineTo(...p):g.moveTo(...p));g.closePath();g.fill();g.stroke();
+ g.setLineDash([4,4]);g.strokeStyle=dark?'#fff':'#141a2b';g.lineWidth=1.2;g.beginPath();g.moveTo(X,Y);g.lineTo(...P(ap));g.stroke();g.setLineDash([]);
+ g.fillStyle=dark?'#fff':'#141a2b';g.beginPath();g.arc(X,Y,3,0,7);g.fill();g.font='700 14px "Noto Sans KR",sans-serif';g.fillText('중심',X-14,Y+20);
+ const lp=P(qa[0]);g.fillStyle='#e0115f';g.fillText('뿔 하나',Math.min(lp[0]+8,w-60),lp[1]-8);
+}
+function set3(){const m=+$('vm').value;mesh=build(m);$('vmv').textContent=m<8?'크게':m<18?'중간':'잘게';
+ $('vnf').textContent=mesh.N.toLocaleString()+'개';$('vsf').textContent='≈ '+(mesh.A/Math.PI).toFixed(3)+'πr²';$('vvf').textContent='≈ '+(mesh.V/Math.PI).toFixed(3)+'πr³'}
+$('vm').addEventListener('input',set3);
+let last=0;function vloop(t){if(!RM)spin+=((t-last)||0)*.0004;last=t;render3();requestAnimationFrame(vloop)}
+
+
+window.initVol=()=>{draw1();draw2();set3();requestAnimationFrame(vloop)};
+window.volState=()=>({pS,pC});
+}
+</script>
+<a href="../index.html" id="home-btn" aria-label="수학 활동실로 돌아가기" style="position:fixed;left:12px;bottom:12px;z-index:99999;background:#24303a;color:#fff;font:600 13px 'Noto Sans KR',sans-serif;padding:7px 12px;border-radius:999px;text-decoration:none;opacity:.85;box-shadow:0 2px 8px rgba(0,0,0,.2)">⌂ 활동실</a>
+</body>
+</html>
