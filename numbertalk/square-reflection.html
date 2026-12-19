@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>넘버토크 제곱수 생각 돌아보기 — 답 확인 연습</title>
+<style>
+:root{color-scheme:light;--ink:#1d2433;--sub:#5d6678;--line:#d5dae3;--bg:#f5f3ee;--card:#fff;--ok:#2e7d32;--bad:#c62828;
+  --p:#7e57c2;--pf:#ede7f6;--g:#2e7d32;--gf:#e8f5e9;--o:#e65100;--of:#fff3e0;--b:#1565c0;--bf:#d6e8fb;--r:#c62828;--rf:#ffcdd2}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;line-height:1.5}
+.wrap{max-width:980px;margin:0 auto;padding:18px 14px 40px}
+.kick{font-size:13px;font-weight:800;color:var(--g)}
+h1{margin:2px 0 4px;font-size:clamp(22px,4vw,30px);letter-spacing:-.02em}
+.lead{color:var(--sub);font-size:14px;margin:0 0 14px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.tab{border:2px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:7px 14px;font:inherit;font-weight:800;font-size:14px;cursor:pointer}
+.tab[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.q{font-weight:800;font-size:17px;margin:0 0 4px}
+.desc{color:var(--sub);font-size:14px;margin:0 0 10px}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:6px 0 12px}
+.big{font-size:26px;font-weight:900;margin-right:6px}
+.btn{border:1.5px solid var(--line);background:#fff;color:var(--ink);border-radius:10px;padding:7px 12px;font:inherit;font-weight:700;font-size:14px;cursor:pointer}
+.btn.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btn.on{background:var(--o);color:#fff;border-color:var(--o)}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0;font-size:16px}
+.lab{display:inline-block;min-width:96px;font-weight:700;font-size:14px;padding:2px 8px;border-radius:6px}
+input.n{width:78px;font:inherit;font-size:17px;font-weight:700;text-align:center;padding:5px 4px;border:2px solid #b8c0cc;border-radius:8px;background:#fff;color:#1d2433;-webkit-text-fill-color:#1d2433}
+input.n.w{width:110px}
+input.n.ex{width:min(320px,70vw);text-align:left;padding-left:10px}
+.key{min-width:44px;font-size:18px;padding:5px 10px}
+input.n.s{width:56px;font-size:16px;padding:4px 2px}
+input.n.s.sw{width:76px}
+.row.nw{flex-wrap:nowrap;white-space:nowrap;gap:5px}
+input.n.ok{border-color:var(--ok);background:#e8f5e9}
+input.n.bad{border-color:var(--bad);background:#ffebee}
+.res{margin-top:10px;font-weight:800;min-height:24px}
+.res.ok{color:var(--ok)} .res.bad{color:var(--bad)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:720px){.grid2{grid-template-columns:1fr}}
+.fig{border:1px dashed var(--line);border-radius:12px;padding:8px;background:#fbfbfd;text-align:center}
+.fig svg{width:100%;max-width:420px;height:auto}
+.fig .cap{font-size:13px;color:var(--sub)}
+.friend{background:#f3f4f6;border-radius:10px;padding:10px 12px;font-size:18px;font-weight:800;text-align:center;margin:6px 0 10px}
+.opt{display:block;border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;margin:6px 0;cursor:pointer;font-size:15px}
+.opt input{margin-right:8px}
+.opt.ok{border-color:var(--ok);background:#e8f5e9} .opt.bad{border-color:var(--bad);background:#ffebee}
+.sub{border-top:1px solid var(--line);margin-top:12px;padding-top:10px}
+.count{font-size:13px;color:var(--sub);margin-top:14px}
+.hide{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="kick">넘버토크 (Number Talk) · 1부터 50까지 제곱수</div>
+  <h1>제곱수 생각 돌아보기 — 답 확인 연습</h1>
+  <p class="lead">학습지에 먼저 그림과 식으로 풀어 본 뒤, 여기에서 답이 맞는지 확인해요. 🎲 다른 수로 바꿔 더 연습할 수도 있어요.</p>
+  <div class="tabs" id="tabs"></div>
+  <div class="card" id="main"></div>
+  <div class="count" id="count"></div>
+</div>
+<script>
+const TABS=[['line','1 선 긋기'],['block','2 자리 블럭'],['strip','3 띠 옮기기'],['err','4 친구 풀이'],['pick','5 내가 고른 방법']];
+const DEF={line:23,block:34,strip:38,err:27,pick:[41,47]};
+let cur='line', S={line:23,block:34,strip:38,err:null,pick:[41,47]}, score={line:0,block:0,strip:0,err:0,pick:0};
+const $=id=>document.getElementById(id);
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const rn=()=>{let n;do{n=ri(11,49);}while(n%10===0);return n;};
+const NS='http://www.w3.org/2000/svg';
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;}
+function txt(p,x,y,s,o={}){const t=el('text',{x,y,'text-anchor':o.a||'middle','dominant-baseline':'central','font-size':o.fs||5,'font-weight':o.w||800,fill:o.c||'#1d2433',...(o.rot?{transform:`rotate(${o.rot} ${x} ${y})`}:{})},p);t.textContent=s;return t;}
+function sinp(ans,w){return `<input class="n s${w?' sw':''}" inputmode="numeric" data-ans="${ans}" aria-label="답">`;}
+function inp(ans,w){return `<input class="n${w?' w':''}" inputmode="numeric" data-ans="${ans}" aria-label="답">`;}
+function check(box){let all=true;box.querySelectorAll('input.n[data-ans]').forEach(i=>{const ok=String(i.value).trim()===String(i.dataset.ans);i.classList.toggle('ok',ok);i.classList.toggle('bad',!ok);if(!ok)all=false;});return all;}
+function tens(n){return [Math.floor(n/10),n%10];}
+
+// ---------- figures ----------
+function figLine(n){
+  const [a,b]=tens(n), svg=el('svg',{viewBox:'-8 -12 116 124'});
+  const g=el('g',{transform:'translate(50 50) rotate(45) scale(0.66) translate(-50 -50)'},svg);
+  const pos=(cnt,lo,hi)=>[...Array(cnt)].map((_,i)=>lo+(hi-lo)*(i+1)/(cnt+1));
+  const T=pos(a,4,46),U=pos(b,54,96);
+  const xs=[...T.map(x=>[x,'t']),...U.map(x=>[x,'u'])];
+  xs.forEach(([x,k])=>el('line',{x1:x,y1:0,x2:x,y2:100,stroke:k==='t'?'#7e57c2':'#e65100','stroke-width':1.1},g));
+  xs.forEach(([y,k])=>el('line',{x1:0,y1:y,x2:100,y2:y,stroke:k==='t'?'#7e57c2':'#e65100','stroke-width':1.1},g));
+  xs.forEach(([x,k1])=>xs.forEach(([y,k2])=>{const c=k1==='t'&&k2==='t'?'#7e57c2':k1==='u'&&k2==='u'?'#e65100':'#2e7d32';el('circle',{cx:x,cy:y,r:1.7,fill:c},g);}));
+  txt(svg,50,-7,`10²자리 ${a*a}개`,{c:'#7e57c2',fs:5.2});
+  txt(svg,-4,50,`10자리 ${a*b}개`,{c:'#2e7d32',fs:4.6,rot:-90});
+  txt(svg,104,50,`10자리 ${a*b}개`,{c:'#2e7d32',fs:4.6,rot:90});
+  txt(svg,50,107,`1자리 ${b*b}개`,{c:'#e65100',fs:5.2});
+  return svg;
+}
+function figBlock(n){
+  const [a,b]=tens(n),T=a*10,s=Math.max(1,n/40),svg=el('svg',{viewBox:`${-n*.14} ${-n*.14} ${n*1.22} ${n*1.22}`});
+  const R=(x,y,w,h,f,st,lab)=>{if(w<=0||h<=0)return;el('rect',{x,y,width:w,height:h,fill:f,stroke:st,'stroke-width':s*.6},svg);const rot=h>w*1.3,L=rot?h:w,S=rot?w:h,fs=Math.min(n/9,L*.92/(String(lab).length*.62),S*.8);txt(svg,x+w/2,y+h/2,lab,{c:st,fs,rot:rot?-90:0});};
+  R(0,0,T,T,'#ede7f6','#7e57c2',`${a*a} × 10²`);R(T,0,b,T,'#e8f5e9','#2e7d32',`${a*b} × 10`);R(0,T,T,b,'#e8f5e9','#2e7d32',`${a*b} × 10`);R(T,T,b,b,'#fff3e0','#e65100',`${b*b} × 1`);
+  const fs=n/12;txt(svg,T/2,-fs*.7,T,{fs});if(b)txt(svg,T+b/2,-fs*.7,b,{fs});txt(svg,-fs*.7,T/2,T,{fs,rot:-90});if(b)txt(svg,-fs*.7,T+b/2,b,{fs,rot:-90});
+  return svg;
+}
+function figStrip(n,d){
+  const m=n-d,W=n+d,gap=n*.35,fs=n/11,s=Math.max(.3,n/80);
+  const X0=n+gap, bot=Math.max(n+fs*1.9,m+fs*.6+d+fs*1.9), svg=el('svg',{viewBox:`${-fs*1.8} ${-fs*1.8} ${X0+W+fs*3.8} ${bot+fs*1.8}`});
+  const R=(x,y,w,h,f,st,dash)=>{if(w<=0||h<=0)return;el('rect',{x,y,width:w,height:h,fill:f,stroke:st,'stroke-width':s,...(dash?{'stroke-dasharray':`${s*3} ${s*2}`}:{})},svg);};
+  // before
+  R(0,0,n,m,'#d6e8fb','#1565c0');R(0,m,m,d,'#ffe0b2','#e65100');R(m,m,d,d,'#ffcdd2','#c62828');
+  el('line',{x1:-fs*.4,y1:m,x2:n+fs*.4,y2:m,stroke:'#c62828','stroke-width':s*2,'stroke-dasharray':`${s*4} ${s*3}`},svg);
+  txt(svg,n/2,-fs*.8,`${n}`,{fs});txt(svg,-fs*.8,m/2,`${m}`,{fs,rot:-90,c:'#1565c0'});txt(svg,-fs*.8,m+d/2,`${d}`,{fs:Math.min(fs,Math.max(d*.9,fs*.6)),rot:-90,c:'#e65100'});
+  txt(svg,n/2,n+fs*1.1,'자르기 전',{fs:fs*.9,c:'#5d6678'});
+  // arrow
+  txt(svg,n+gap/2,n/2,'→',{fs:fs*1.6,c:'#5d6678'});
+  // after
+  const X=n+gap;
+  R(X,0,n,m,'#d6e8fb','#1565c0');R(X+n,0,d,m,'#ffe0b2','#e65100');R(X+m,m+fs*.6,d,d,'#ffcdd2','#c62828');
+  txt(svg,X+W/2,-fs*.8,`${n} + ${d} = ${W}`,{fs});
+  txt(svg,X+W+fs*.9,m/2,`${n} − ${d} = ${m}`,{fs:fs*.85,rot:90});
+  txt(svg,X+m+d/2,m+fs*.6+d+fs*1.0,`남는 조각 ${d} × ${d}`,{fs:fs*.8,c:'#c62828',a:(m+d/2>W*.6?'end':'middle')});
+  return svg;
+}
+function show(box,svg,cap){box.innerHTML='';box.appendChild(svg);if(cap){const c=document.createElement('div');c.className='cap';c.innerHTML=cap;box.appendChild(c);}box.classList.remove('hide');}
+
+// ---------- forms (reused in tab 5) ----------
+function formLine(n,host,onOk){
+  const [a,b]=tens(n);
+  host.innerHTML=`<div class="grid2"><div>
+    <div class="row"><span class="lab" style="background:var(--pf);color:var(--p)">10²자리 교점</span>${inp(a*a)} 개</div>
+    <div class="row"><span class="lab" style="background:var(--gf);color:var(--g)">10자리 교점</span>${inp(2*a*b)} 개</div>
+    <div class="row"><span class="lab" style="background:var(--of);color:var(--o)">1자리 교점</span>${inp(b*b)} 개</div>
+    <div class="row"><b>${n}² =</b> ${inp(n*n,1)}</div>
+    <button class="btn primary chk">확인</button> <button class="btn fbtn">그림 보기</button>
+    <div class="res"></div></div><div class="fig hide"></div></div>`;
+  wire(host,()=>show(host.querySelector('.fig'),figLine(n),`＼ 방향, ／ 방향 모두 십의 자리 선 ${a}개, 일의 자리 선 ${b}개<br>${a*a} × 100 + ${2*a*b} × 10 + ${b*b} = ${n*n}`),onOk);
+}
+function formBlock(n,host,onOk){
+  const [a,b]=tens(n),T=a*10;
+  host.innerHTML=`<div class="grid2"><div>
+    <p class="desc" style="margin-top:0"><b>1단계 · 블럭 맞추기</b> — 아래 블럭을 끌어서 점선 정사각형(${n} × ${n}) 안에 빈틈없이 채워 보세요. 블럭을 <b>톡 누르면 90° 돌아가요.</b> ${n}을 <b>${T}${b?' + '+b:''}</b>로 나누면 블럭이 생겨요.</p>
+    <div class="eqs hide">
+    <p class="desc"><b>2단계 · 자리별로 세기</b> — 자리별로 블럭이 몇 개인지 세어 쓰고 답을 구해 보세요.</p>
+    <div class="row"><span class="lab" style="background:var(--pf);color:var(--p)">10²자리 블럭</span>${inp(a*a)} 개</div>
+    ${b?`<div class="row"><span class="lab" style="background:var(--gf);color:var(--g)">10자리 블럭</span>${inp(2*a*b)} 개</div>
+    <div class="row"><span class="lab" style="background:var(--of);color:var(--o)">1자리 블럭</span>${inp(b*b)} 개</div>`:''}
+    <div class="row"><b>${n}² =</b> ${inp(n*n,1)}</div>
+    <button class="btn primary chk">확인</button> <button class="btn fbtn">처음부터</button>
+    <div class="res"></div></div></div><div class="fig puz"></div></div>`;
+  const fig=host.querySelector('.puz'), eqs=host.querySelector('.eqs');
+  const g=Math.max(2,Math.round(n*0.08));
+  const slots=[{x:0,y:0,w:T,h:T,k:'h'}];
+  const P=[{x:0,y:n+g,w:T,h:T,k:'h'}];
+  if(b){slots.push({x:T,y:0,w:b,h:T,k:'t'},{x:0,y:T,w:T,h:b,k:'t'},{x:T,y:T,w:b,h:b,k:'u'});
+    const sm=[{w:T,h:b,k:'t'},{w:T,h:b,k:'t'},{w:b,h:b,k:'u'}].sort(()=>Math.random()-.5);let yy=n+g;
+    sm.forEach(p=>{P.push({...p,x:T+g,y:yy});yy+=p.h+Math.max(1,Math.round(g*.6));});}
+  P.forEach(p=>p.on=false);
+  const VW=Math.max(n,T+g+T)+g, VH=n+g+Math.max(T,(b?2*b+b+2*g:0))+g;
+  const COLS={h:['#ede7f6','#7e57c2'],t:['#e8f5e9','#2e7d32'],u:['#fff3e0','#e65100']};
+  const lab=p=>p.k==='h'?`${a*a} × 10²`:p.k==='t'?`${a*b} × 10`:`${b*b} × 1`;
+  let svg, drag=null, done=false;
+  const pt=e=>{const m=svg.getScreenCTM().inverse();return {x:(e.clientX*m.a+e.clientY*m.c+m.e),y:(e.clientX*m.b+e.clientY*m.d+m.f)};};
+  function draw(){
+    fig.innerHTML='';svg=el('svg',{viewBox:`${-n*.12} ${-n*.12} ${(done?n:VW)+n*.14} ${(done?n:VH)+n*.14}`,style:'touch-action:none;max-width:460px'});fig.appendChild(svg);
+    const d=el('defs',{},svg),sw=Math.max(.08,n/250);
+    const p1=el('pattern',{id:'bg1',width:1,height:1,patternUnits:'userSpaceOnUse'},d);el('path',{d:'M1 0V1H0',fill:'none',stroke:'rgba(0,0,0,.16)','stroke-width':sw*.6},p1);
+    const p10=el('pattern',{id:'bg10',width:10,height:10,patternUnits:'userSpaceOnUse'},d);el('path',{d:'M10 0V10H0',fill:'none',stroke:'rgba(0,0,0,.42)','stroke-width':sw*1.6},p10);
+    el('rect',{x:0,y:0,width:n,height:n,fill:'#fff',stroke:'#1d2433','stroke-width':sw*2.4,'stroke-dasharray':`${sw*6} ${sw*4}`},svg);
+    const fs=n/13;txt(svg,n/2,-fs*.7,`${n}`,{fs});txt(svg,-fs*.7,n/2,`${n}`,{fs,rot:-90});
+    P.forEach((p,i)=>{const gg=el('g',{transform:`translate(${p.x} ${p.y})`,style:'cursor:grab'},svg);const [f,st]=COLS[p.k];
+      el('rect',{width:p.w,height:p.h,fill:f},gg);el('rect',{width:p.w,height:p.h,fill:'url(#bg1)'},gg);el('rect',{width:p.w,height:p.h,fill:'url(#bg10)'},gg);
+      el('rect',{width:p.w,height:p.h,fill:'none',stroke:st,'stroke-width':p.on?sw*3.2:sw*2},gg);
+      const L=lab(p),rot=p.h>p.w*1.3,LL=rot?p.h:p.w,SS=rot?p.w:p.h,f2=Math.min(n/10,LL*.9/(L.length*.62),SS*.8);
+      txt(gg,p.w/2,p.h/2,L,{c:st,fs:f2,rot:rot?-90:0});
+      gg.addEventListener('pointerdown',e=>{if(done)return;e.preventDefault();const q=pt(e);svg.setPointerCapture?.(e.pointerId);drag={i,dx:q.x-p.x,dy:q.y-p.y,sx:e.clientX,sy:e.clientY,moved:false,g:gg};p.on=false;});});
+    svg.addEventListener('pointermove',e=>{if(!drag)return;if(Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)>6)drag.moved=true;if(!drag.moved)return;const p=P[drag.i],q=pt(e);p.x=q.x-drag.dx;p.y=q.y-drag.dy;drag.g.setAttribute('transform',`translate(${p.x} ${p.y})`);});
+    const up=()=>{if(!drag)return;const p=P[drag.i];
+      if(!drag.moved){const cx=p.x+p.w/2,cy=p.y+p.h/2;[p.w,p.h]=[p.h,p.w];p.x=Math.round(cx-p.w/2);p.y=Math.round(cy-p.h/2);}
+      const tol=Math.max(2,n*.12);
+      for(const s of slots){if(P.some(o=>o!==p&&o.on&&o.x===s.x&&o.y===s.y&&o.w===s.w&&o.h===s.h))continue;
+        if(Math.abs(p.x-s.x)<tol&&Math.abs(p.y-s.y)<tol){if(s.w===p.w&&s.h===p.h){p.x=s.x;p.y=s.y;p.on=true;break;}
+          if(s.w===p.h&&s.h===p.w&&drag.moved){toastMsg('모양이 안 맞아요. 블럭을 톡 눌러 돌려 보세요!');}}}
+      if(!p.on){p.x=Math.round(Math.min(Math.max(p.x,-n*.1),VW-p.w));p.y=Math.round(Math.min(Math.max(p.y,-n*.1),VH-p.h));}
+      drag=null;draw();
+      if(P.every(o=>o.on)&&!done){done=true;eqs.classList.remove('hide');toastMsg('완성! 이제 자리별로 블럭을 세어 보세요.');draw();}};
+    svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
+    if(!done){const c=document.createElement('div');c.className='cap';c.textContent='블럭을 끌어 정사각형 안에 넣어요 · 톡 누르면 돌아가요';fig.appendChild(c);}
+  }
+  function toastMsg(t){const r=host.querySelector('.tmsg')||(()=>{const d=document.createElement('div');d.className='res tmsg';d.style.color='#1565c0';host.querySelector('.grid2>div').insertBefore(d,eqs);return d;})();r.textContent=t;}
+  draw();
+  const res=host.querySelector('.res');
+  host.querySelector('.chk').onclick=()=>{if(check(host)){res.className='res ok';res.textContent=`정답이에요! ${a*a} × 10²${b?` + ${2*a*b} × 10 + ${b*b} × 1`:''} = ${n*n}`;onOk&&onOk();}else{res.className='res bad';res.textContent='빨간 칸을 다시 세어 보세요.';}};
+  host.querySelector('.fbtn').onclick=()=>formBlock(n,host,onOk);
+  host.querySelectorAll('input.n').forEach(i=>i.addEventListener('keydown',e=>{if(e.key==='Enter')host.querySelector('.chk').click();}));
+}
+function formStrip(n,host,onOk,d0){
+  host.innerHTML=`<div class="row">몇 줄(d)을 잘라 옮길지 정하세요: <input class="n dsel" inputmode="numeric" value="${d0||''}" aria-label="d"> <button class="btn primary dok">정하기</button></div><div class="inner"></div>`;
+  const go=()=>{const d=+host.querySelector('.dsel').value;
+    if(!(d>=1&&d<n)){host.querySelector('.inner').innerHTML=`<div class="res bad">d는 1부터 ${n-1}까지의 수로 정해 주세요.</div>`;return;}
+    const m=n-d,W=n+d, inner=host.querySelector('.inner');
+    inner.innerHTML=`<div class="grid2"><div>
+      <div class="row"><b>내가 정한 d = ${d}</b></div>
+      <div class="row" style="margin-bottom:2px"><span class="lab" style="background:var(--bf);color:var(--b)">새 직사각형</span></div>
+      <div class="row nw">가로 ${sinp(W)} × 세로 ${sinp(m)} = ${sinp(W*m,1)}</div>
+      <div class="row" style="margin:10px 0 2px"><span class="lab" style="background:var(--rf);color:var(--r)">남는 조각</span></div>
+      <div class="row nw">${sinp(d)} × ${sinp(d)} = ${sinp(d*d,1)}</div>
+      <div class="row"><b>${n}² =</b> ${inp(n*n,1)}</div>
+      <button class="btn primary chk">확인</button> <button class="btn fbtn">그림 보기</button>
+      <div class="res"></div></div><div class="fig hide"></div></div>`;
+    wire(inner,()=>show(inner.querySelector('.fig'),figStrip(n,d),`${W} × ${m} + ${d} × ${d} = ${W*m} + ${d*d} = ${n*n}`),onOk);
+  };
+  host.querySelector('.dok').onclick=go;
+  host.querySelector('.dsel').addEventListener('keydown',e=>{if(e.key==='Enter')go();});
+  if(d0)go();
+}
+function wire(host,fig,onOk){
+  const res=host.querySelector('.res');
+  host.querySelector('.chk').onclick=()=>{
+    if(check(host)){res.className='res ok';res.textContent='정답이에요! 그림으로도 확인해 보세요.';fig();onOk&&onOk();}
+    else{res.className='res bad';res.textContent='빨간 칸을 다시 생각해 보세요.';}
+  };
+  host.querySelector('.fbtn').onclick=fig;
+  host.querySelectorAll('input.n').forEach(i=>i.addEventListener('keydown',e=>{if(e.key==='Enter')host.querySelector('.chk').click();}));
+}
+
+// ---------- tabs ----------
+function bar(key,label){
+  return `<div class="bar"><span class="big">${label}</span>
+    <button class="btn" id="bDef">학습지 문제</button><button class="btn" id="bRnd">🎲 다른 수</button>
+    <span style="font-size:14px;color:var(--sub)">직접 입력</span><input class="n" id="bIn" inputmode="numeric" maxlength="2" aria-label="수"><button class="btn" id="bSet">바꾸기</button></div>`;
+}
+function hookBar(key){
+  $('bDef').onclick=()=>{S[key]=key==='err'?null:DEF[key];render();};
+  $('bRnd').onclick=()=>{S[key]=key==='err'?'rnd':rn();render();};
+  $('bSet').onclick=()=>{const v=+$('bIn').value;if(!(v>=11&&v<=99)){alert('11부터 99까지의 수를 넣어 주세요');return;}S[key]=key==='err'?{n:v}:v;render();};
+}
+const pt=k=>()=>{score[k]++;renderCount();};
+function render(){
+  $('tabs').innerHTML=TABS.map(([k,t])=>`<button class="tab" aria-pressed="${k===cur}" data-k="${k}">${t}</button>`).join('');
+  $('tabs').querySelectorAll('.tab').forEach(b=>b.onclick=()=>{cur=b.dataset.k;render();});
+  const m=$('main');
+  if(cur==='line'){const n=S.line;
+    m.innerHTML=`<p class="q">1. 선 긋기로 나타내기</p><p class="desc">학습지에 선을 그어 본 뒤, 교점을 자리별로 몇 개 셌는지 넣어 보세요.</p>${bar('line',n+'²')}<div id="f"></div>`;
+    hookBar('line');formLine(n,$('f'),pt('line'));}
+  else if(cur==='block'){const n=S.block;
+    m.innerHTML=`<p class="q">2. 자리 블럭으로 나타내기</p><p class="desc">블럭을 맞춰 정사각형을 채운 뒤, 10²자리·10자리·1자리 블럭이 각각 몇 개인지 세어 보세요.</p>${bar('block',n+'²')}<div id="f"></div>`;
+    hookBar('block');formBlock(n,$('f'),pt('block'));}
+  else if(cur==='strip'){const n=S.strip;
+    m.innerHTML=`<p class="q">3. 띠 옮기기로 나타내기</p><p class="desc">자를 줄 수 d는 내가 정해요. 학습지에 쓴 d를 넣고 확인해 보세요. 다른 d로도 해 보세요!</p>${bar('strip',n+'²')}<div id="f"></div>`;
+    hookBar('strip');formStrip(n,$('f'),pt('strip'));}
+  else if(cur==='err') renderErr();
+  else renderPick();
+}
+function makeErr(n,type){
+  const b=n%10, d=b<=4?b:10-b, big=n+d, sm=n-d, R=big*sm;
+  const types={A:[`${n}² = ${big} × ${sm} + ${d} = ${R} + ${d} = ${R+d}`,'남는 조각을 d로 더했어요. d × d를 더해야 해요.'],
+    B:[`${n}² = ${big} × ${sm} − ${d*d} = ${R} − ${d*d} = ${R-d*d}`,'남는 조각을 뺐어요. 남는 조각은 더해야 해요.'],
+    C:[`${n}² = ${big} × ${sm} = ${R}`,'남는 조각을 빠뜨렸어요. d × d를 더해야 해요.']};
+  return {n,d,type,text:types[type][0],why:types[type][1],opts:[types.A[1],types.B[1],types.C[1],'틀린 곳이 없어요.']};
+}
+function renderErr(){
+  let E;
+  if(S.err===null) E=makeErr(27,'A');
+  else{ if(S.err==='rnd'||!S.err.type){const n=S.err==='rnd'?rn():S.err.n; if(n%10===0){alert('10의 배수가 아닌 수를 넣어 주세요');S.err=null;return renderErr();}
+      const b=n%10,d=b<=4?b:10-b; const ts=d===1?['B','C']:['A','B','C']; S.err=makeErr(n,ts[ri(0,ts.length-1)]);} E=S.err;}
+  const ansIdx={A:0,B:1,C:2}[E.type];
+  $('main').innerHTML=`<p class="q">4. 친구의 풀이 살펴보기</p><p class="desc">친구가 띠 옮기기로 이렇게 풀었어요. 학습지에 그림으로 이유를 설명한 뒤, 틀린 곳을 골라 보세요.</p>${bar('err',E.n+'²')}
+    <div class="friend">친구의 풀이:  ${E.text}</div>
+    <div id="opts">${E.opts.map((o,i)=>`<label class="opt"><input type="radio" name="o" value="${i}">${o}</label>`).join('')}</div>
+    <div class="row"><b>바르게 고치면 ${E.n}² =</b> <input class="n ex" id="eEx" inputmode="decimal" autocomplete="off" placeholder="식을 써 보세요" aria-label="바르게 고친 식"></div>
+    <div class="row keys">${['+','−','×','²','(',')','='].map(k=>`<button class="btn key" data-k="${k}">${k}</button>`).join('')}<button class="btn key" data-k="⌫">⌫ 지우기</button></div>
+    <button class="btn primary" id="eChk">확인</button> <button class="btn" id="eFig">그림 보기</button>
+    <div class="res" id="eRes"></div><div class="fig hide" id="eF" style="margin-top:10px"></div>`;
+  hookBar('err');
+  const fig=()=>show($('eF'),figStrip(E.n,E.d),`${E.n+E.d} × ${E.n-E.d} + ${E.d} × ${E.d} = ${E.n*E.n}`);
+  $('eFig').onclick=fig;
+  let fails=0;
+  const ex=$('eEx');
+  document.querySelectorAll('.key').forEach(k=>{k.addEventListener('pointerdown',e=>e.preventDefault());k.onclick=()=>{
+    const v=ex.value,st=ex.selectionStart??v.length,en=ex.selectionEnd??v.length;
+    if(k.dataset.k==='⌫'){const a2=st===en?Math.max(0,st-1):st;ex.value=v.slice(0,a2)+v.slice(en);ex.focus();ex.setSelectionRange(a2,a2);return;}
+    const t=' '+k.dataset.k+' ',ins=k.dataset.k==='²'?'²':t;ex.value=v.slice(0,st)+ins+v.slice(en);const p=st+ins.length;ex.focus();ex.setSelectionRange(p,p);};});
+  const evalEx=t=>{const c=t.replace(/[×xX*]/g,'*').replace(/[−–-]/g,'-').replace(/²/g,'**2').replace(/\s+/g,'');if(!/^[0-9+\-*()]+$/.test(c))return NaN;try{return Function('return ('+c+')')();}catch(e){return NaN;}};
+  $('eChk').onclick=()=>{
+    const sel=document.querySelector('input[name=o]:checked'); const box=$('main');
+    document.querySelectorAll('.opt').forEach((l,i)=>{l.classList.remove('ok','bad');});
+    const okSel=sel&&+sel.value===ansIdx; if(sel) sel.parentElement.classList.add(okSel?'ok':'bad');
+    const parts=ex.value.split('=').map(t=>t.trim()), vals=parts.map(t=>t?evalEx(t):NaN), val=vals.every(v=>v===vals[0])?vals[0]:(vals.some(isNaN)?NaN:-1), hasOps=/[×xX*²]/.test(ex.value)&&/\+/.test(ex.value);
+    const okNum=val===E.n*E.n&&hasOps; ex.classList.toggle('ok',okNum);ex.classList.toggle('bad',!okNum);
+    const r=$('eRes');
+    if(okSel&&okNum){r.className='res ok';r.textContent=`정답이에요! ${parts.length>1?ex.value.trim():ex.value.trim()+' = '+E.n*E.n}. 남는 조각이 왜 d × d인지 그림으로 확인해 보세요.`;fig();score.err++;renderCount();}
+    else{fails++;r.className='res bad';r.textContent=!sel?'틀린 곳을 하나 골라 주세요.':!okSel?'틀린 곳을 다시 생각해 보세요. 그림을 떠올려 봐요.':!ex.value.trim()?'바르게 고친 식을 써 주세요.':isNaN(val)?'식을 다시 확인해 보세요. 아래 기호 버튼을 써도 돼요.':!hasOps?`답이 맞는지 보려면 곱하기(×)와 더하기(+)가 들어간 식으로 써 주세요.`:(parts.length>1&&val===-1?'= 양쪽의 값이 서로 달라요. 다시 계산해 보세요.':'고친 식을 다시 계산해 보세요.');
+      if(fails>=2){const big=E.n+E.d,sm=E.n-E.d;
+        document.querySelectorAll('.opt').forEach((l,j)=>{if(j===ansIdx)l.classList.add('ok');});
+        r.innerHTML=`<span style="color:#c62828">두 번 틀렸어요. 정답을 확인해 보세요.</span><br><span style="color:#1d2433">틀린 곳: ${E.opts[ansIdx]}</span><br><span style="color:#2e7d32">바르게 고치면 ${E.n}² = ${big} × ${sm} + ${E.d} × ${E.d} = ${big*sm} + ${E.d*E.d} = ${E.n*E.n}</span><br><span style="font-weight:600;color:#5d6678;font-size:14px">그림을 보고 왜 그런지 학습지에 설명해 보세요. 🎲 다른 수로 다시 도전할 수도 있어요.</span>`;
+        fig();}
+    }
+  };
+}
+function renderPick(){
+  const [p,q]=S.pick;
+  $('main').innerHTML=`<p class="q">5. 내가 고른 방법으로 풀기</p><p class="desc">수마다 내가 원하는 방법을 골라 풀어 보세요. 맞히면 다른 방법으로 다시 풀어 답이 같은지 확인해요.</p>
+    <div class="bar"><span class="big">${p}² 과 ${q}²</span><button class="btn" id="pDef">학습지 문제</button><button class="btn" id="pRnd">🎲 다른 수</button></div>
+    <div id="pa"></div><div id="pb" class="sub"></div>`;
+  $('pDef').onclick=()=>{S.pick=[41,47];render();};
+  $('pRnd').onclick=()=>{let a=rn(),b;do{b=rn();}while(b===a);S.pick=[a,b];render();};
+  pickBox(p,$('pa'));pickBox(q,$('pb'));
+}
+const ro=v=>[0,3,6].includes(v%10)?'으로':'로';
+const MN={line:'선 긋기',block:'자리 블럭',strip:'띠 옮기기'};
+function pickBox(n,host){
+  host.innerHTML=`<div class="row"><span class="big" style="font-size:22px">${n}²</span> 방법 고르기: ${Object.entries(MN).map(([k,t])=>`<button class="btn" data-m="${k}">${t}</button>`).join(' ')}</div><div class="pf"></div><div class="pv"></div>`;
+  const done=[];
+  const run=(k,target)=>{host.querySelectorAll('[data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===k));
+    const f=target; const ok=()=>{if(!done.includes(k))done.push(k);score.pick++;renderCount();after();};
+    if(k==='line')formLine(n,f,ok);else if(k==='block')formBlock(n,f,ok);else formStrip(n,f,ok);};
+  const after=()=>{const pv=host.querySelector('.pv');
+    if(done.length===1){pv.innerHTML=`<div class="sub"><b>검산하기</b> — ${MN[done[0]]}(으)로 ${n*n}을 구했어요. 다른 방법으로도 풀어 볼까요? ${Object.entries(MN).filter(([k])=>k!==done[0]).map(([k,t])=>`<button class="btn" data-v="${k}">${t}로 검산</button>`).join(' ')}<div class="pvf" style="margin-top:8px"></div></div>`;
+      pv.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{pv.querySelectorAll('[data-v]').forEach(x=>x.classList.toggle('on',x===b));const k=b.dataset.v;const f=pv.querySelector('.pvf');
+        const ok=()=>{if(!done.includes(k))done.push(k);score.pick++;renderCount();pv.querySelector('.pvf').insertAdjacentHTML('beforeend',`<div class="res ok">두 방법의 답이 ${n*n}${ro(n*n)} 같아요! ✔ 학습지에 고른 이유도 써 보세요.</div>`);};
+        if(k==='line')formLine(n,f,ok);else if(k==='block')formBlock(n,f,ok);else formStrip(n,f,ok);});}
+  };
+  host.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{done.length=0;host.querySelector('.pv').innerHTML='';run(b.dataset.m,host.querySelector('.pf'));});
+}
+function renderCount(){$('count').innerHTML=`맞힌 횟수 · 선 긋기 <b>${score.line}</b> · 자리 블럭 <b>${score.block}</b> · 띠 옮기기 <b>${score.strip}</b> · 친구 풀이 <b>${score.err}</b> · 내가 고른 방법 <b>${score.pick}</b>`;}
+render();renderCount();
+</script>
+<a href="../index.html" id="home-btn" aria-label="수학 활동실로 돌아가기" style="position:fixed;left:12px;bottom:12px;z-index:99999;background:#24303a;color:#fff;font:600 13px 'Noto Sans KR',sans-serif;padding:7px 12px;border-radius:999px;text-decoration:none;opacity:.85;box-shadow:0 2px 8px rgba(0,0,0,.2)">⌂ 활동실</a>
+</body>
+</html>

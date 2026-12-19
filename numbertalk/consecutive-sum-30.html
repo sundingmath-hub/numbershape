@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>넘버토크 연속된 수의 합 30 도전</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#1d2433;--muted:#5d6678;--line:#d9dee7;--bg:#f6f4ef;--card:#fff;--g:#2e7d32;--gf:#e8f5e9;--r:#c62828;--rf:#fdecea;--b:#1565c0}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Noto Sans KR",system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+.wrap{max-width:720px;margin:0 auto;padding:18px 18px 48px}
+.kicker{font-size:13px;font-weight:700;color:var(--g);letter-spacing:.04em}
+h1{margin:2px 0 4px;font-size:clamp(22px,3.6vw,32px);font-weight:900}
+.sub{color:var(--muted);font-size:14px;margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:12px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.badge{font-size:15px;font-weight:700;color:var(--muted)}
+.timer{font-size:clamp(26px,5vw,36px);font-weight:900;font-variant-numeric:tabular-nums;color:var(--b)}
+.bar{height:10px;background:#eef1f5;border-radius:99px;overflow:hidden;margin:10px 0 4px}
+.bar>div{height:100%;background:var(--g);width:0;transition:width .25s}
+.q{text-align:center;font-size:clamp(28px,6.5vw,46px);font-weight:900;margin:10px 0 6px;letter-spacing:.01em;line-height:1.3}
+.type{display:inline-block;font-size:14px;font-weight:800;padding:3px 12px;border-radius:999px;margin-top:10px}
+.hint{text-align:center;font-size:15px;color:#5d6678;min-height:22px;margin-top:4px}
+.row{display:flex;justify-content:center;gap:8px;align-items:center;flex-wrap:wrap}
+input.num{width:150px;font:inherit;font-size:34px;font-weight:900;padding:8px 12px;border:3px solid var(--line);border-radius:14px;text-align:center;color:var(--ink);background:#fff;-webkit-text-fill-color:var(--ink)}
+input.num:focus{outline:none;border-color:var(--b)}
+input.num.bad{border-color:var(--r);background:var(--rf);animation:shake .3s}
+input.num.ok{border-color:var(--g);background:var(--gf)}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.btn{border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px 18px;font:inherit;font-size:17px;font-weight:800;cursor:pointer;color:var(--ink);min-height:52px}
+.btn.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+.fb{text-align:center;font-weight:800;min-height:28px;margin-top:10px;font-size:17px}
+.fb.ok{color:var(--g)} .fb.bad{color:var(--r)}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:330px;margin:14px auto 0}
+.pad button{font:inherit;font-size:24px;font-weight:800;min-height:58px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+.pad button:active{background:#eef1f5}
+.pad .go{background:var(--ink);color:#fff;border-color:var(--ink)}
+.start{text-align:center}
+.start .big{font-size:clamp(28px,6vw,40px);font-weight:900;margin:6px 0}
+.res{text-align:center}
+.res .t{font-size:clamp(40px,10vw,64px);font-weight:900;color:var(--b);font-variant-numeric:tabular-nums}
+.res .best{font-weight:800;color:var(--g);min-height:24px}
+table{width:100%;border-collapse:collapse;margin-top:12px;font-size:15px}
+th,td{border-bottom:1px solid var(--line);padding:7px 6px;text-align:center}
+th{color:var(--muted);font-weight:700;font-size:13px}
+td.slow{color:var(--r);font-weight:800}
+.hidden{display:none}
+.small{font-size:13px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="kicker">넘버토크 (Number Talk)</div>
+  <h1>연속된 수의 합 30 도전</h1>
+  <p class="sub">직사각형으로 바꾸는 방법으로 다섯 가지 합을 6문제씩, 모두 30문제! 맞혀야 다음 문제로 넘어가요.</p>
+
+  <section class="card start" id="startBox">
+    <div class="big">5가지 유형 × 6문제 = 30문제</div>
+    <p class="small">① 1부터 더하기 · ② 연속된 수 · ③ 홀수의 합 · ④ 제곱의 합 · ⑤ 세제곱의 합<br>문제와 순서는 도전할 때마다 바뀌어요. 시간이 기록돼요.</p>
+    <p class="badge" id="bestLine"></p>
+    <button class="btn primary" id="startBtn">▶ 도전 시작</button>
+  </section>
+
+  <section class="card hidden" id="playBox">
+    <div class="top"><span class="badge" id="prog">1 / 30</span><span class="timer" id="timer">0.0초</span></div>
+    <div class="bar"><div id="barIn"></div></div>
+    <div style="text-align:center"><span class="type" id="type"></span></div>
+    <div class="q" id="q"></div>
+    <div class="hint" id="hintTxt"></div>
+    <div class="row"><input class="num" id="ans" inputmode="numeric" autocomplete="off" aria-label="답"><button class="btn primary" id="ok">확인</button><button class="btn" id="hintBtn">💡 힌트</button></div>
+    <div class="fb" id="fb"></div>
+    <div class="pad" id="pad"></div>
+    <p class="small" style="text-align:center;margin-top:12px">틀린 횟수 <b id="miss">0</b> · <button class="btn" id="quit" style="min-height:34px;padding:4px 12px;font-size:14px">그만하기</button></p>
+  </section>
+
+  <section class="card hidden res" id="resBox">
+    <div class="badge">30문제 완료! 걸린 시간</div>
+    <div class="t" id="total">0.0초</div>
+    <div class="badge" id="missLine"></div>
+    <div class="best" id="bestMsg"></div>
+    <div class="row" style="margin-top:12px"><button class="btn primary" id="again">↻ 다시 도전 (문제 바뀜)</button></div>
+    <table id="tbl"></table>
+  </section>
+</div>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+let order=[],i=0,t0=0,qt0=0,timer=null,miss=0,log=[],qMiss=0;
+const fmt=ms=>(ms/1000).toFixed(1)+'초';
+const getBest=()=>{try{return +localStorage.getItem('nt-sum30-best')||0}catch(e){return 0}};
+const setBest=v=>{try{localStorage.setItem('nt-sum30-best',v)}catch(e){}};
+function showBest(){const b=getBest();$('bestLine').textContent=b?`내 최고 기록: ${fmt(b)}`:'';}
+function shuffle(a){for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]];}return a;}
+
+const TYPES=[
+ {name:'① 1부터 더하기',bg:'#fdecea',fg:'#c0392b',hint:'직사각형: (1 + 끝 수) × 개수 ÷ 2'},
+ {name:'② 연속된 수 더하기',bg:'#f3e8fb',fg:'#8e44ad',hint:'직사각형: (첫 수 + 끝 수) × 개수 ÷ 2,  개수 = 끝 수 − 첫 수 + 1'},
+ {name:'③ 홀수의 합',bg:'#e8eefb',fg:'#1e3a8a',hint:'정사각형: 개수 × 개수,  개수 = (마지막 홀수 + 1) ÷ 2'},
+ {name:'④ 제곱의 합',bg:'#e3f6ef',fg:'#0f8a66',hint:'직사각형 ÷ 3: (1 + 2 + … + n) × (2n + 1) ÷ 3'},
+ {name:'⑤ 세제곱의 합',bg:'#fde9df',fg:'#c4511f',hint:'정사각형: (1 + 2 + … + n)²'}];
+const pick=(arr,k)=>shuffle([...arr]).slice(0,k);
+const range=(a,b)=>[...Array(b-a+1)].map((_,i)=>a+i);
+function makeProblems(){
+  const P=[];
+  pick([6,8,10,12,15,16,20,24,25,30,40,50,100],6).forEach(n=>P.push({t:0,q:`1 + 2 + 3 + … + ${n}`,ans:n*(n+1)/2}));
+  const used=new Set(); while(used.size<6){const a=2+Math.floor(Math.random()*29),c=4+Math.floor(Math.random()*9);const key=a+','+c;if(used.has(key))continue;used.add(key);const b=a+c-1;P.push({t:1,q:c<=5?range(a,b).join(' + '):`${a} + ${a+1} + ${a+2} + … + ${b}`,ans:(a+b)*c/2});}
+  pick(range(4,30),6).forEach(n=>P.push({t:2,q:`1 + 3 + 5 + … + ${2*n-1}`,ans:n*n}));
+  pick(range(3,10),6).forEach(n=>P.push({t:3,q:n<=4?[...Array(n)].map((_,i)=>(i+1)+'²').join(' + '):`1² + 2² + 3² + … + ${n}²`,ans:n*(n+1)*(2*n+1)/6}));
+  pick(range(3,10),6).forEach(n=>P.push({t:4,q:n<=4?[...Array(n)].map((_,i)=>(i+1)+'³').join(' + '):`1³ + 2³ + 3³ + … + ${n}³`,ans:(n*(n+1)/2)**2}));
+  return P;
+}
+let hintUsed=false, hints=0;
+function start(){
+  order=shuffle(makeProblems());
+  i=0;miss=0;log=[];hints=0;
+  $('startBox').classList.add('hidden');$('resBox').classList.add('hidden');$('playBox').classList.remove('hidden');
+  t0=performance.now(); clearInterval(timer);
+  timer=setInterval(()=>{$('timer').textContent=fmt(performance.now()-t0);},100);
+  show();
+}
+function show(){
+  const pr=order[i], T=TYPES[pr.t]; qMiss=0; hintUsed=false;
+  $('type').textContent=T.name; $('type').style.background=T.bg; $('type').style.color=T.fg;
+  $('q').textContent=`${pr.q} = ?`; $('hintTxt').textContent='';
+  $('prog').textContent=`${i+1} / 30`;
+  $('barIn').style.width=(i/30*100)+'%';
+  $('ans').value='';$('ans').className='num';$('fb').textContent='';$('fb').className='fb';
+  $('miss').textContent=miss;
+  qt0=performance.now();
+  if(!matchMedia('(pointer:coarse)').matches){try{$('ans').focus({preventScroll:true})}catch(e){}}
+}
+function submit(){
+  const v=String($('ans').value).trim(); if(!v) return;
+  const pr=order[i];
+  if(v===String(pr.ans)){
+    log.push({...pr,ms:performance.now()-qt0,miss:qMiss,hint:hintUsed});
+    i++;
+    if(i>=30){finish();return;}
+    $('ans').className='num ok';$('fb').className='fb ok';$('fb').textContent='정답!';
+    setTimeout(show,250);
+  }else{
+    miss++;qMiss++;$('miss').textContent=miss;
+    const inp=$('ans'); inp.className='num'; void inp.offsetWidth; inp.className='num bad';
+    $('fb').className='fb bad';$('fb').textContent='다시 계산해 보세요!';
+    inp.select();
+  }
+}
+function finish(){
+  clearInterval(timer);
+  const total=performance.now()-t0;
+  $('barIn').style.width='100%';
+  $('playBox').classList.add('hidden');$('resBox').classList.remove('hidden');
+  $('total').textContent=fmt(total);
+  $('missLine').textContent=`틀린 횟수 ${miss}번 · 힌트 ${hints}번`;
+  const b=getBest();
+  if(!b||total<b){setBest(total);$('bestMsg').textContent=b?`🎉 최고 기록 경신! (이전 ${fmt(b)})`:'🎉 첫 기록이에요!';}
+  else $('bestMsg').textContent=`내 최고 기록: ${fmt(b)}`;
+  const sorted=[...log].sort((a,b)=>b.ms-a.ms);
+  const slow=new Set(sorted.slice(0,5));
+  const avg=TYPES.map((T,t)=>{const xs=log.filter(x=>x.t===t);return {T,avg:xs.reduce((a,x)=>a+x.ms,0)/xs.length,miss:xs.reduce((a,x)=>a+x.miss,0)};});
+  const worst=[...avg].sort((a,b)=>b.avg-a.avg)[0];
+  $('tbl').innerHTML=`<tr><th colspan="3">유형별 평균 시간</th><th>틀린 횟수</th></tr>`+
+    avg.map(a=>`<tr><td colspan="3" style="text-align:left"><span class="type" style="margin:0;background:${a.T.bg};color:${a.T.fg}">${a.T.name}</span></td><td>${fmt(a.avg)} · ${a.miss}번</td></tr>`).join('')+
+    `<tr><td colspan="4" class="small" style="text-align:left">가장 오래 걸린 유형: <b>${worst.T.name}</b> — 그림(직사각형) 방법을 다시 떠올려 보세요!</td></tr>`+
+    `<tr><th>순서</th><th>문제</th><th>답</th><th>시간</th></tr>`+
+    log.map((x,k)=>`<tr><td>${k+1}</td><td style="text-align:left;font-size:14px">${x.q}${x.hint?' 💡':''}</td><td>${x.ans}</td><td class="${slow.has(x)?'slow':''}">${fmt(x.ms)}${x.miss?` (✗${x.miss})`:''}</td></tr>`).join('')+
+    `<tr><td colspan="4" class="small" style="text-align:left">빨간 시간 = 오래 걸린 5문제 · 💡 = 힌트 사용</td></tr>`;
+  showBest();
+}
+// keypad
+['1','2','3','4','5','6','7','8','9','⌫','0','확인'].forEach(k=>{
+  const b=document.createElement('button');b.textContent=k;if(k==='확인')b.className='go';
+  b.onclick=()=>{const a=$('ans');if(k==='⌫')a.value=a.value.slice(0,-1);else if(k==='확인')submit();else if(a.value.length<5)a.value+=k;};
+  $('pad').appendChild(b);
+});
+$('ok').onclick=submit;
+$('hintBtn').onclick=()=>{const pr=order[i];if(!pr)return;if(!hintUsed){hintUsed=true;hints++;}$('hintTxt').textContent='💡 '+TYPES[pr.t].hint;};
+$('ans').addEventListener('keydown',e=>{if(e.key==='Enter')submit();});
+$('startBtn').onclick=start; $('again').onclick=start;
+$('quit').onclick=()=>{clearInterval(timer);$('playBox').classList.add('hidden');$('startBox').classList.remove('hidden');showBest();};
+showBest();
+})();
+</script>
+<a href="../index.html" id="home-btn" aria-label="수학 활동실로 돌아가기" style="position:fixed;left:12px;bottom:12px;z-index:99999;background:#24303a;color:#fff;font:600 13px 'Noto Sans KR',sans-serif;padding:7px 12px;border-radius:999px;text-decoration:none;opacity:.85;box-shadow:0 2px 8px rgba(0,0,0,.2)">⌂ 활동실</a>
+</body>
+</html>

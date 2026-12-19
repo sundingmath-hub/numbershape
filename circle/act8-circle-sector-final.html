@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>[활동8] 원과 부채꼴 마무리</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 수업에서 바로 쓰는 밝은 활동지, 친절한 선생님 말투
+   IDEA: 모눈 노트 위 원 — 반지름과 중심각을 바꾸면 호와 넓이가 함께 변한다; S = ½rl
+   PICTURE: 위쪽 부채꼴 탐구기(반지름·중심각 슬라이더) + 문제마다 그린 색칠 도형
+   COLOUR and TYPE: 흰 모눈 바탕, 잉크 파랑, 형광 주황 둘레, 문제별 분홍·보라·노랑·초록; Do Hyeon + Noto Sans KR
+   LAYOUT: 진행 막대 → 탐구기 → 성질 7 → 둘레·넓이 10 → 활용 3, 좁으면 한 줄 */
+:root{color-scheme:light dark;
+--bg:light-dark(#fbfcff,#0e1530);--grid:light-dark(#e6ebfa,#1a2448);
+--card:light-dark(#ffffff,#16204a);--line:light-dark(#d5dcf3,#2b3870);
+--ink:light-dark(#151a3a,#eef1ff);--sub:light-dark(#5a6189,#a9b2db);
+--blue:light-dark(#2f4ad6,#8fa3ff);--hi:light-dark(#ff6a2b,#ff9363);
+--pink:light-dark(#f2a3b3,#c9677e);--violet:light-dark(#b9b0dc,#7d70b8);
+--yellow:light-dark(#f8d58a,#c99a3a);--green:light-dark(#9fd08f,#5f9c50);--sky:light-dark(#cfe0fb,#2c4382);
+--ok:light-dark(#0f8a5f,#5fe0a8);--no:light-dark(#c8342b,#ff8a80);--sky2:light-dark(#86b8ec,#3f6fae);--rope:light-dark(#a8743a,#d39a5c);--can:light-dark(#e3e7ef,#3a4466);--rope2:light-dark(#2f9fd8,#6cc4f0);
+}
+.am{fill:none;stroke:var(--ink);stroke-width:1.3}.am2{fill:none;stroke:var(--ink);stroke-width:1.3}
+.t.sm{font-size:13px}.t{paint-order:stroke;stroke:var(--card);stroke-width:3px;stroke-linejoin:round}
+.sl{display:flex;align-items:center;gap:10px;font-weight:700;margin-top:4px}.sl b{min-width:4em;font:400 18px "Do Hyeon";color:var(--hi)}.sl input{flex:1}
+.mc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.mc button{border-radius:12px;border-color:var(--line);color:var(--ink);text-align:left;padding:8px 12px;min-height:44px}
+.mc.one{grid-template-columns:minmax(0,1fr)}.mc button.good{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}
+.mc button.bad{border-color:var(--no);background:color-mix(in srgb,var(--no) 10%,transparent)}
+@media(max-width:420px){.mc{grid-template-columns:minmax(0,1fr)}}
+:root{}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;
+background:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
+html{scroll-padding-top:130px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);padding:12px max(5vw,16px)}
+.row{max-width:1180px;margin:0 auto;display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between}
+h1{font:400 clamp(24px,3.6vw,34px)/1.1 "Do Hyeon",sans-serif;margin:0;color:var(--blue)}
+h2{font:400 clamp(24px,3vw,30px)/1.2 "Do Hyeon",sans-serif;margin:36px 0 4px;color:var(--blue)}
+.lead{margin:0 0 16px;color:var(--sub)}
+.score{display:flex;align-items:center;gap:12px;font-weight:700}
+.meter{width:140px;height:12px;border-radius:6px;background:var(--grid);overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:var(--hi);transition:width .4s}
+.dots{display:flex;gap:6px;flex-wrap:wrap}
+.dots a{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;text-decoration:none;font:400 15px "Do Hyeon";color:var(--blue);border:2px solid var(--blue);background:var(--card)}
+.dots a.done{background:var(--blue);color:var(--card)}
+button{font:500 16px "Noto Sans KR",sans-serif;min-height:44px;padding:0 18px;border-radius:22px;border:2px solid var(--blue);background:var(--card);color:var(--blue);cursor:pointer}
+button:hover{background:var(--grid)}
+button:focus-visible,.dots a:focus-visible,input:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+button.main{background:var(--blue);color:var(--card)}
+button.ghost{border-color:var(--line);color:var(--sub)}
+main{max-width:1180px;margin:0 auto;padding:24px max(5vw,16px) 64px}
+.explore{background:var(--card);border:1.5px solid var(--line);border-radius:22px;padding:22px;display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:24px;align-items:center}
+@media(max-width:700px){.explore{grid-template-columns:minmax(0,1fr)}}
+.explore h2{margin:0 0 6px}
+.read{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.read div{background:var(--grid);border-radius:12px;padding:10px 12px}
+.read span{display:block;font-size:13px;color:var(--sub)}
+.read b{font:400 clamp(20px,3vw,28px)/1.2 "Do Hyeon";white-space:nowrap}
+.formula{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 0}
+.formula span{background:color-mix(in srgb,var(--hi) 14%,transparent);border-radius:10px;padding:6px 12px;font:400 20px "Do Hyeon"}
+input[type=range]{width:100%;accent-color:var(--hi);height:32px}
+.list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+@media(max-width:760px){.list{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:12px;transition:border-color .3s}
+.card.solved{border-color:var(--ok)}
+.qh{display:flex;gap:12px;align-items:flex-start}
+.num{font:400 30px/1 "Do Hyeon";color:var(--blue);flex:none}
+.q{font-size:18px;font-weight:500}
+.fig{width:min(100%,260px);aspect-ratio:1;margin:0 auto}
+.fig svg{width:100%;height:100%;display:block;overflow:visible}
+.ring{fill:none;stroke:var(--ink);stroke-width:2}
+.rad{stroke:var(--ink);stroke-width:1.6}
+.dash{stroke:var(--ink);stroke-width:1.3;fill:none;stroke-dasharray:4 4}
+.t{font:500 15px "Noto Sans KR";fill:var(--ink);text-anchor:middle;dominant-baseline:middle}
+.t.big{font:400 22px "Do Hyeon";fill:var(--hi)}
+.t.x{fill:var(--hi);font-weight:700;font-style:italic}
+.dot{fill:var(--ink)}
+.ans{display:flex;flex-direction:column;gap:8px;align-items:center}
+.fld{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;font-size:18px}
+.fld b{min-width:4.2em;text-align:right;color:var(--sub);font-weight:700;font-size:16px}
+.fld input{width:76px;font:500 18px "Noto Sans KR";min-height:44px;padding:0 10px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);text-align:right}
+.fld input.good{border-color:var(--ok)}.fld input.bad{border-color:var(--no)}
+.fld span{white-space:nowrap}
+.btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.fb{border-radius:12px;padding:12px 14px;font-size:15px;display:none}
+.fb.show{display:block}
+.fb.ok{background:color-mix(in srgb,var(--ok) 14%,transparent);border-left:5px solid var(--ok)}
+.fb.no{background:color-mix(in srgb,var(--no) 12%,transparent);border-left:5px solid var(--no)}
+.fb.hint{background:var(--grid);border-left:5px solid var(--blue)}
+.fb strong{display:block;margin-bottom:2px}
+.eq{font:400 20px "Do Hyeon";color:var(--blue);display:block;margin-top:4px}
+.done-all{display:none;text-align:center;margin-top:28px;font:400 28px "Do Hyeon";color:var(--blue)}
+.done-all.show{display:block}
+@media(max-width:600px){.meter{width:90px}.dots a{width:30px;height:30px;font-size:13px}.read b{font-size:20px}.fld b{min-width:0;width:100%;text-align:center}}
+.who{display:flex;flex-wrap:wrap;gap:8px}.who label{display:flex;align-items:center;gap:6px;font-weight:700;font-size:15px}.who input{width:96px;min-height:40px;font:500 16px "Noto Sans KR",sans-serif;border:2px solid var(--line);border-radius:10px;padding:0 10px;background:var(--card);color:var(--ink)}.who input:placeholder-shown{border-color:var(--hi)}
+.gate{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px;background:color-mix(in srgb,var(--bg) 70%,transparent);backdrop-filter:blur(8px)}
+.gate[hidden]{display:none}
+.gate form{width:min(100%,380px);background:var(--card);border:2px solid var(--blue);border-radius:22px;padding:26px 24px;display:flex;flex-direction:column;gap:14px;box-shadow:0 18px 50px rgba(20,30,80,.18)}
+.gate h2{margin:0;font:400 28px/1.2 "Do Hyeon",sans-serif;color:var(--blue)}
+.gate p{margin:0;color:var(--sub);font-size:15px}
+.gate label{display:flex;flex-direction:column;gap:6px;font-weight:700}
+.gate input{min-height:48px;font:500 18px "Noto Sans KR",sans-serif;border:2px solid var(--line);border-radius:12px;padding:0 14px;background:var(--bg);color:var(--ink)}
+.gate .err{color:var(--no);font-size:14px;min-height:20px}
+.gate button{min-height:50px;font-size:18px}
+body.locked{overflow:hidden}
+</style>
+</head>
+<body>
+<header class="top"><div class="row">
+  <h1>[활동8] 원과 부채꼴 마무리</h1>
+  <div class="who"><label>학번 <input id="sid" inputmode="numeric" maxlength="6" placeholder="10101" autocomplete="off"></label><label>이름 <input id="sname" maxlength="12" placeholder="이름" autocomplete="off"></label></div>
+  <div class="score"><span id="sc">0 / 20</span><div class="meter"><i id="bar"></i></div><button class="ghost" id="reset">처음부터</button></div>
+  <nav class="dots" id="dots" aria-label="문제 바로가기"></nav>
+</div></header>
+<main>
+  <section class="explore" aria-label="부채꼴 탐구">
+    <div class="fig"><svg id="ex" viewBox="0 0 300 300" role="img" aria-label="반지름과 중심각에 따라 바뀌는 부채꼴"></svg></div>
+    <div>
+      <h2>먼저 바꿔 보기</h2>
+      <p class="lead" style="margin:0">반지름과 중심각을 바꿔 보세요. 넓이가 항상 ½ × 반지름 × 호의 길이와 같은지 확인해요.</p>
+      <div class="read">
+        <div><span>호의 길이 l</span><b id="rL"></b></div>
+        <div><span>넓이 S</span><b id="rS"></b></div>
+        <div><span>½ × r × l</span><b id="rH"></b></div>
+      </div>
+      <label class="sl">반지름 <b id="vR"></b><input type="range" id="sr" min="2" max="12" step="1" value="6"></label>
+      <label class="sl">중심각 <b id="vA"></b><input type="range" id="sa" min="15" max="360" step="15" value="120"></label>
+      <div class="formula"><span>l = 2πr × x/360</span><span>S = πr² × x/360</span><span>S = ½rl</span></div>
+    </div>
+  </section>
+  <h2>원과 부채꼴의 성질</h2>
+  <p class="lead">중심각이 같으면 호·현의 길이가 같고, 호의 길이와 넓이는 중심각에 정비례해요.</p>
+  <div class="list" id="listA"></div>
+  <h2>둘레의 길이와 넓이</h2>
+  <p class="lead">π 앞의 수만 칸에 적어요(분수는 16/3처럼). 객관식은 보기를 눌러요.</p>
+  <div class="list" id="listB"></div>
+  <h2>생활 속 활용</h2>
+  <p class="lead">끈의 길이, 원이 지나간 자리, 소가 움직이는 영역까지!</p>
+  <div class="list" id="listC"></div>
+  <p class="done-all" id="all">20문제를 모두 해결했어요! 🎉</p>
+</main>
+<script>
+{
+const C=150,P=Math.PI/180;
+const t=(x,y,s,cls='')=>`<text class="t ${cls}" x="${x}" y="${y}">${s}</text>`;
+const brace=(x1,y1,x2,y2,k=14)=>{const mx=(x1+x2)/2,my=(y1+y2)/2,dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy);return `<path class="dash" d="M${x1},${y1} Q${(mx-dy/L*k*2).toFixed(1)},${(my+dx/L*k*2).toFixed(1)} ${x2},${y2}"/>`};
+const sv=(lab,inner,vb='0 0 300 300')=>`<svg viewBox="${vb}" role="img" aria-label="${lab}">${inner}</svg>`;
+const dot=(x,y)=>`<circle class="dot" cx="${x}" cy="${y}" r="3.5"/>`;
+/* 3: 정팔각형 */
+const oct=[...Array(8)].map((_,k)=>{const a=(22.5+45*k)*P;return [(150+120*Math.cos(a)).toFixed(1),(150-120*Math.sin(a)).toFixed(1)]});
+const yel='var(--yellow)',grn='var(--green)',blu='var(--sky2)',vio='var(--violet)',CARD='var(--card)';
+const S2=`stroke="var(--ink)" stroke-width="2"`;
+const ring=(x,y,r,f='none')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${S2}/>`;
+const pp=(cx,cy,r,a)=>[+(cx+r*Math.cos(a*P)).toFixed(1),+(cy-r*Math.sin(a*P)).toFixed(1)];
+const sec=(cx,cy,r,a0,a1,f)=>{const p=pp(cx,cy,r,a0),q=pp(cx,cy,r,a1);return `<path d="M${cx},${cy} L${p} A${r} ${r} 0 ${a1-a0>180?1:0} 0 ${q} Z" fill="${f}" ${S2}/>`};
+const arrowMark=(x1,y1,x2,y2)=>{const mx=(x1+x2)/2,my=(y1+y2)/2,a=Math.atan2(y2-y1,x2-x1),s=7;return `<path d="M${(mx-s*Math.cos(a-0.5)).toFixed(1)},${(my-s*Math.sin(a-0.5)).toFixed(1)} L${mx.toFixed(1)},${my.toFixed(1)} L${(mx-s*Math.cos(a+0.5)).toFixed(1)},${(my-s*Math.sin(a+0.5)).toFixed(1)}" fill="none" stroke="var(--ink)" stroke-width="1.6"/>`};
+/* 18번 끈 */
+const rope=(()=>{const c=[[150,100],[110,169.3],[190,169.3]],r=40,g=[150,146.2],n=[];
+ for(let i=0;i<3;i++){const a=c[i],b=c[(i+1)%3],L=Math.hypot(b[0]-a[0],b[1]-a[1]);let v=[(b[1]-a[1])/L,-(b[0]-a[0])/L];const m=[(a[0]+b[0])/2-g[0],(a[1]+b[1])/2-g[1]];if(v[0]*m[0]+v[1]*m[1]<0)v=[-v[0],-v[1]];n.push(v)}
+ const T=(p,v)=>[(p[0]+r*v[0]).toFixed(1),(p[1]+r*v[1]).toFixed(1)];let d=`M${T(c[0],n[0])}`;
+ for(let i=0;i<3;i++){const j=(i+1)%3;d+=` L${T(c[j],n[i])} A${r} ${r} 0 0 0 ${T(c[j],n[j])}`}
+ return `<path d="${d} Z" fill="none" stroke="var(--rope2)" stroke-width="4"/>`+c.map(([x,y])=>ring(x,y,r,CARD)).join('');})();
+const F={
+f3:sv('원 O, 지름 AB',`${ring(150,150,100)}<line class="rad" x1="50" y1="150" x2="250" y2="150"/><line class="rad" x1="150" y1="150" x2="230.9" y2="91.2"/>
+<path class="am" d="M159.7,142.9 A12 12 0 0 0 138,150"/>${dot(150,150)}${t(132,128,'144°','sm')}${t(150,168,'O')}${t(36,150,'A')}${t(264,162,'B')}${t(238,78,'C')}
+<path d="M240.6,85.6 A112 112 0 0 1 262,150" fill="none" stroke="var(--hi)" stroke-width="2"/>${t(278,112,'6 cm','sm')}`),
+f4:sv('원 O에서 OC와 AB가 평행',`${ring(150,110,100)}<polyline points="250,110 150,110 79.3,180.7 220.7,180.7 150,110" fill="none" ${S2}/>
+${arrowMark(150,110,250,110)}${arrowMark(79.3,180.7,220.7,180.7)}<path class="am" d="M170,110 A20 20 0 0 1 164.1,124.1"/>${dot(150,110)}
+${t(150,94,'O')}${t(260,100,'C')}${t(68,196,'A')}${t(228,198,'B')}${t(184,124,'45°','sm')}${t(276,160,'7 cm','sm')}`),
+f5:sv('원 O의 두 부채꼴',`${ring(150,150,100)}${sec(150,150,100,67.5,112.5,vio)}${sec(150,150,100,202.5,337.5,vio)}${dot(150,150)}
+${t(150,92,'x°','x')}${t(96,36,'4 m²')}${t(164,166,'O')}${t(150,196,'2x° + 45°','sm')}${t(150,224,'12 m²')}`),
+f6:sv('원 O의 두 부채꼴 S1, S2',`${ring(150,130,100,yel)}${sec(150,130,100,240,300,grn)}<line class="rad" x1="100" y1="216.6" x2="200" y2="216.6"/>${dot(150,130)}
+${t(150,114,'O')}${t(150,70,'S₂')}${t(150,190,'S₁')}${t(90,234,'A')}${t(210,234,'B')}${t(206,166,'10 cm','sm')}`),
+f7:sv('지름 AB, AC와 OD가 평행',`${ring(150,130,100)}<polyline points="250,130 50,130 100,216.6 200,216.6 250,130" fill="none" ${S2}/><line class="rad" x1="150" y1="130" x2="200" y2="216.6"/>
+${arrowMark(50,130,100,216.6)}${arrowMark(150,130,200,216.6)}${dot(150,130)}${t(150,114,'O')}${t(36,130,'A')}${t(264,130,'B')}${t(96,234,'C')}${t(206,234,'D')}${t(150,204,'8 cm','sm')}`),
+f8:sv('원 안의 색칠한 부분',`${ring(150,150,100,vio)}<path d="M110,150 A30 30 0 0 0 50,150 A70 70 0 0 1 190,150 A30 30 0 0 0 250,150 A70 70 0 0 1 110,150 Z" fill="${CARD}" ${S2}/>
+<line class="dash" x1="50" y1="150" x2="250" y2="150"/>${[80,110,190,220].map(x=>dot(x,150)).join('')}${t(80,168,'6 cm','sm')}${t(150,164,'8 cm','sm')}${t(220,134,'6 cm','sm')}`),
+f9:sv('반원 안의 색칠한 부분',`<path d="M40,220 A108 108 0 0 1 256,220 Z" fill="${grn}" ${S2}/><path d="M40,220 A72 72 0 0 1 184,220 Z" fill="${CARD}" ${S2}/><path d="M40,220 A36 36 0 0 1 112,220 Z" fill="${grn}" ${S2}/>
+${dot(76,220)}${dot(148,220)}${brace(42,222,110,222,8)}${brace(114,222,182,222,8)}${brace(186,222,254,222,8)}${t(76,252,'6 cm','sm')}${t(148,252,'6 cm','sm')}${t(220,252,'6 cm','sm')}`),
+f10:sv('부채꼴과 반원',`<path d="M260,240 L160,66.8 A200 200 0 0 0 60,240 Z" fill="none" ${S2}/><path d="M60,240 A100 100 0 0 1 260,240" fill="none" ${S2}/>
+<path class="am" d="M244,240 A16 16 0 0 0 252,226.1"/>${dot(160,240)}${t(160,52,'A')}${t(56,258,'B')}${t(266,258,'O')}${t(228,226,'60°','sm')}`),
+f11:sv('중심각 135°인 부채꼴',`${sec(150,230,150,22.5,157.5,yel)}<path class="am" d="M168.5,222.3 A20 20 0 0 0 131.5,222.3"/>${t(150,140,'75/2 π cm²')}${t(150,200,'135°','sm')}`),
+f12:sv('넓이가 같은 두 부채꼴',`<path d="M95,150 L65,98 A60 60 0 1 1 65,202 Z" fill="${blu}" ${S2}/><path d="M200,150 L230.6,76.1 A80 80 0 0 1 230.6,223.9 Z" fill="${grn}" ${S2}/>
+${t(100,112,'6 cm','sm')}${t(112,232,'8π cm','sm')}${t(196,104,'8 cm','sm')}<path class="am" d="M206.1,135.2 A16 16 0 0 1 206.1,164.8"/>${t(222,150,'x°','x')}`),
+f13:sv('서로의 중심을 지나는 두 원',`${ring(150,115,70)}${ring(150,185,70)}<path d="M89.4,150 A70 70 0 0 1 210.6,150 A70 70 0 0 1 89.4,150 Z" fill="${grn}" ${S2}/>
+${dot(150,115)}${dot(150,185)}${t(150,100,'O')}${t(150,202,"O′")}`),
+f14:sv('반원에서 두 작은 반원을 뺀 부분',`<path d="M54,220 A96 96 0 0 1 246,220 Z" fill="${blu}" ${S2}/><path d="M54,220 A48 48 0 0 1 150,220 Z" fill="${CARD}" ${S2}/><path d="M150,220 A48 48 0 0 1 246,220 Z" fill="${CARD}" ${S2}/>
+${dot(102,220)}${dot(150,220)}${dot(198,220)}${brace(56,222,148,222,8)}${brace(152,222,244,222,8)}${t(102,252,'8 cm','sm')}${t(198,252,'8 cm','sm')}`),
+f15:sv('정사각형 안의 색칠한 부분',`<rect x="60" y="40" width="180" height="180" fill="${yel}" ${S2}/><path d="M60,220 A180 180 0 0 1 240,40 L240,220 Z" fill="${CARD}" ${S2}/><path d="M60,220 A90 90 0 0 1 240,220 Z" fill="${yel}" ${S2}/>
+<path class="am" d="M60,52 H72 V40"/><path class="am" d="M60,208 H72 V220"/>${dot(150,220)}${brace(62,222,238,222)}${t(150,256,'6 cm')}`),
+f16:sv('정사각형 안의 네 잎 모양',`<rect x="50" y="50" width="200" height="200" fill="none" ${S2}/>
+${[0,90,180,270].map(r=>`<path transform="rotate(${r} 150 150)" d="M50,50 A100 100 0 0 0 150,150 A100 100 0 0 0 50,50 Z" fill="${yel}" ${S2}/>`).join('')}
+<path d="M150,50 V250 M50,150 H250" stroke="var(--ink)" stroke-width="1.2"/>${brace(52,252,248,252)}${t(150,284,'12 cm')}${brace(48,52,48,248,10)}${t(14,150,'12 cm','sm')}`,'-20 0 320 300'),
+f17:sv('동심원을 60°씩 나눈 그림',`${ring(150,150,100)}${[60,180,300].map(a=>sec(150,150,100,a,a+60,yel)).join('')}${ring(150,150,50,CARD)}${[0,120,240].map(a=>sec(150,150,50,a,a+60,yel)).join('')}
+${[0,60,120].map(a=>{const p=pp(150,150,100,a),q=pp(150,150,100,a+180);return `<line class="rad" x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}"/>`}).join('')}${dot(150,150)}
+${[30,90,150,210,270,330].map(a=>{const p=pp(150,150,34,a);return t(p[0],p[1],'60°','sm')}).join('')}${t(76,140,'4 cm','sm')}${t(128,151,'4 cm','sm')}`),
+f18:sv('컵 3개를 끈으로 묶은 모습',`${rope}${dot(150,100)}<line class="rad" x1="150" y1="100" x2="150" y2="60"/>${t(178,44,'3 cm','sm')}`),
+f19:sv('정사각형 둘레를 도는 원',`<rect x="75" y="80" width="150" height="150" fill="none" ${S2}/>${ring(150,65,15)}${dot(150,65)}<line class="rad" x1="150" y1="65" x2="165" y2="65"/>
+<path d="M130,74 H104 M110,69 L104,74 L110,79" fill="none" stroke="var(--ink)" stroke-width="1.6"/>${t(190,58,'1 cm','sm')}${brace(227,82,227,228,-10)}${t(266,155,'10 cm','sm')}`),
+f20:sv('공터 모서리 A에 묶인 소',`<rect x="110" y="40" width="80" height="80" fill="${grn}" ${S2}/>${t(150,80,'공터')}<line x1="110" y1="120" x2="223" y2="233" stroke="var(--rope)" stroke-width="2.5"/>
+${dot(110,120)}<circle cx="226" cy="236" r="9" fill="var(--rope)"/>${t(250,248,'소','sm')}${t(96,128,'A')}${brace(108,42,108,118,10)}${t(76,80,'1 m','sm')}${brace(112,122,221,231,-8)}${t(154,196,'2 m','sm')}`)
+};
+const QS=[
+{n:1,k:'A',q:'다음 중 옳지 <u>않은</u> 것은?',mc:['반원은 활꼴이다.','원 위의 두 점을 이은 선분을 현이라고 한다.','원 위의 모든 점은 중심으로부터 같은 거리에 있다.','원에서 가장 긴 현은 지름이다.','부채꼴은 두 반지름과 현으로 이루어진 도형이다.'],a:5,one:1,
+ h:'부채꼴과 활꼴의 뜻을 다시 떠올려 보세요. 부채꼴은 두 반지름과 무엇으로 둘러싸인 도형일까요?',eq:'부채꼴 = 두 반지름 + 호',sol:'부채꼴은 두 반지름과 <b>호</b>로 이루어진 도형이에요. 반원은 지름(현)과 호로 이루어진 활꼴이 맞아요.'},
+{n:2,k:'A',q:'반지름의 길이가 10 cm인 원에서 길이가 가장 긴 현의 길이와 지름의 길이의 차를 구하시오.',f:[{lab:'차',tpl:'{} cm',ans:[0]}],
+ h:'원에서 가장 긴 현은 무엇일까요?',eq:'가장 긴 현 = 지름',sol:'가장 긴 현이 곧 지름(20 cm)이므로 차는 0 cm'},
+{n:3,k:'A',q:'다음 그림에서 AB가 원 O의 지름일 때, 원 O의 둘레의 길이를 구하시오.',fig:F.f3,f:[{lab:'둘레',tpl:'{} cm',ans:[60]}],
+ h:'AB가 지름이니 ∠BOC = 180° − 144°. 호의 길이는 중심각에 정비례해요.',eq:'36 : 360 = 6 : (둘레)',sol:'∠BOC = 36°, 둘레는 호 BC의 10배 → 60 cm'},
+{n:4,k:'A',q:'다음 그림의 원 O에서 OC ∥ AB이고 호 BC = 7 cm일 때, 호 AB의 길이는?',fig:F.f4,mc:['11 cm','12 cm','13 cm','14 cm','15 cm'],a:4,
+ h:'OC ∥ AB이면 ∠OBA = ∠COB = 45° (엇각). △OAB는 OA = OB인 이등변삼각형!',eq:'∠AOB = 180° − 45° × 2 = 90°',sol:'중심각 45° ↔ 7 cm, 90° ↔ 14 cm → 호 AB = 14 cm'},
+{n:5,k:'A',q:'다음 그림의 원 O에서 x의 값을 구하시오.',fig:F.f5,f:[{lab:'x',tpl:'x = {}',ans:[45]}],
+ h:'부채꼴의 넓이는 중심각에 정비례해요. 넓이가 3배이면 중심각도 3배!',eq:'3x = 2x + 45',sol:'x = 45'},
+{n:6,k:'A',q:'다음 그림에서 두 부채꼴 S₁, S₂의 넓이의 비가 1 : 5일 때, AB의 길이를 구하시오.',fig:F.f6,f:[{lab:'AB',tpl:'{} cm',ans:[10]}],
+ h:'S₁의 중심각은 360°를 1 : 5로 나눈 것 중 1이에요.',eq:'∠AOB = 360° × 1/6 = 60°',sol:'OA = OB이고 ∠AOB = 60°이면 △OAB는 정삼각형 → AB = 10 cm'},
+{n:7,k:'A',q:'다음 그림과 같이 AB를 지름으로 하는 원 O에서 AC ∥ OD, CD = 8 cm일 때, BD의 길이는?',fig:F.f7,mc:['6 cm','7 cm','8 cm','9 cm','10 cm'],a:3,
+ h:'OC를 그어 보세요. AC ∥ OD에서 ∠OAC = ∠BOD(동위각), ∠OCA = ∠COD(엇각). 그리고 ∠OAC = ∠OCA!',eq:'∠COD = ∠BOD',sol:'중심각이 같으면 현의 길이도 같아요 → BD = CD = 8 cm'},
+{n:8,k:'B',q:'다음 그림과 같은 원에서 색칠한 부분의 둘레의 길이를 구하시오.',fig:F.f8,f:[{lab:'둘레',tpl:'{}π cm',ans:[40]}],
+ h:'큰 원의 지름은 6 + 8 + 6 = 20 cm. 둘레 = 큰 원 + 안쪽 반원들(지름 6, 14, 14, 6)',eq:'20π + (3π + 7π + 7π + 3π)',sol:'20π + 20π = 40π cm'},
+{n:9,k:'B',q:'다음 그림과 같은 반원에서 색칠한 부분의 넓이는?',fig:F.f9,mc:['26π cm²','27π cm²','28π cm²','29π cm²','30π cm²'],a:2,
+ h:'반지름 9, 6, 3인 세 반원이 있어요. 색칠 = 큰 반원 − 중간 반원 + 작은 반원',eq:'(81π − 36π + 9π) × ½',sol:'54π × ½ = 27π cm²'},
+{n:10,k:'B',q:'다음 그림에서 호 AB와 호 OB의 길이의 비를 가장 간단한 자연수의 비로 나타내시오.',fig:F.f10,f:[{lab:'비',tpl:'{} : {}',ans:[2,3]}],
+ h:'OB = r이라 하면 호 AB는 반지름 r, 중심각 60°인 부채꼴의 호, 호 OB는 지름이 r인 반원의 호예요.',eq:'2πr × 60/360 : πr × ½',sol:'πr/3 : πr/2 = 2 : 3'},
+{n:11,k:'B',q:'다음 그림과 같이 중심각의 크기가 135°이고 넓이가 75/2 π cm²인 부채꼴의 반지름의 길이는?',fig:F.f11,mc:['10 cm','11 cm','12 cm','13 cm','14 cm'],a:1,
+ h:'πr² × 135/360 = 75/2 π에서 r²을 구해요.',eq:'r² × 3/8 = 75/2',sol:'r² = 100 → r = 10 cm'},
+{n:12,k:'B',q:'다음 그림에서 두 부채꼴의 넓이가 같을 때, x의 값을 구하시오.',fig:F.f12,f:[{lab:'x',tpl:'x = {}',ans:[135]}],
+ h:'왼쪽 부채꼴은 S = ½rl로 넓이를 구할 수 있어요.',eq:'½ × 6 × 8π = π × 8² × x/360',sol:'24π = 64π × x/360 → x = 135'},
+{n:13,k:'B',q:'다음 그림과 같이 반지름의 길이가 4 cm인 두 원 O, O′이 서로 다른 원의 중심을 지날 때, 색칠한 부분의 둘레의 길이를 구하시오.',fig:F.f13,f:[{lab:'둘레',tpl:'{}π cm',ans:[16/3],show:['16/3']}],
+ h:'두 원의 교점과 O, O′을 이으면 정삼각형 2개가 생겨요. 각 호의 중심각은 120°!',eq:'(2π × 4 × 120/360) × 2',sol:'8π/3 × 2 = 16π/3 cm (칸에는 16/3)'},
+{n:14,k:'B',q:'다음 그림에서 색칠한 부분의 넓이는?',fig:F.f14,mc:['4π cm²','8π cm²','12π cm²','16π cm²','20π cm²'],a:4,
+ h:'큰 반원의 반지름 8, 작은 반원의 반지름 4.',eq:'π×8² × ½ − (π×4² × ½) × 2',sol:'32π − 16π = 16π cm²'},
+{n:15,k:'B',q:'다음 그림과 같이 한 변의 길이가 6 cm인 정사각형에서 색칠한 부분의 넓이는?',fig:F.f15,mc:['(9 − 3/2 π) cm²','(18 − 3π) cm²','(36 − 9/2 π) cm²','(18 + 3π) cm²','(36 + 3/2 π) cm²'],a:3,
+ h:'색칠 = (정사각형 − 사분원) + 반원. 사분원 반지름 6, 반원 반지름 3.',eq:'36 − 9π + 9/2 π',sol:'36 − 9/2 π cm²'},
+{n:16,k:'B',q:'다음 그림에서 색칠한 부분의 넓이는?',fig:F.f16,mc:['(36π − 72) cm²','(72π − 144) cm²','36π cm²','72π cm²','144π cm²'],a:2,
+ h:'잎 1개 = (사분원 − 직각삼각형) × 2. 작은 정사각형의 한 변은 6 cm.',eq:'잎 1개 = (9π − 18) × 2',sol:'잎 1개 18π − 36, 4개 → (72π − 144) cm²'},
+{n:17,k:'B',q:'다음 그림에서 색칠한 부분의 넓이를 구하시오.',fig:F.f17,f:[{lab:'넓이',tpl:'{}π cm²',ans:[32]}],
+ h:'색칠한 조각을 옆 칸으로 옮겨 보세요. 큰 원의 절반이 돼요! (큰 원 반지름 8 cm)',eq:'π × 8² × ½',sol:'32π cm²'},
+{n:18,k:'C',q:'밑면의 반지름의 길이가 3 cm인 컵 3개를 붙여서 끈으로 묶은 것을 위에서 본 것이다. 사용한 끈의 최소 길이는? (끈의 두께와 매듭은 생각하지 않는다.)',fig:F.f18,mc:['(3π + 12) cm','(3π + 18) cm','(3π + 24) cm','(6π + 10) cm','(6π + 18) cm'],a:5,
+ h:'곡선 부분 3개를 모으면 원 한 바퀴! 직선 부분은 지름(6 cm) 3개.',eq:'2π × 3 + 6 × 3',sol:'(6π + 18) cm'},
+{n:19,k:'C',q:'반지름의 길이가 1 cm인 원이 한 변의 길이가 10 cm인 정사각형의 둘레를 따라 한 바퀴 돌아서 제자리로 왔을 때, 원이 지나간 자리의 넓이는?',fig:F.f19,mc:['(3π + 40) cm²','(3π + 80) cm²','(4π + 40) cm²','(4π + 80) cm²','(16π + 80) cm²'],a:4,
+ h:'지나간 자리 = 각 변 옆의 직사각형(10 × 2) 4개 + 모서리의 사분원(반지름 2) 4개',eq:'20 × 4 + π × 2² × ¼ × 4',sol:'80 + 4π → (4π + 80) cm²'},
+{n:20,k:'C',q:'한 변의 길이가 1 m인 정사각형 공터의 A 지점에 소가 2 m 끈으로 묶여 있을 때, 소가 움직일 수 있는 영역의 넓이는? (공터는 울타리로 막혀 있다.)',fig:F.f20,mc:['3/2 π m²','2π m²','5/2 π m²','3π m²','7/2 π m²'],a:5,
+ h:'반지름 2 m인 원의 ¾ + 공터 모서리를 돌아 남은 1 m로 그리는 사분원 2개',eq:'π×2² × ¾ + (π×1² × ¼) × 2',sol:'3π + π/2 = 7/2 π m²'}
+].map(q=>({...q,id:'q'+q.n}));
+
+
+const CIR='①②③④⑤';
+const fld=(q,f,i)=>{let j=0;return `<div class="fld"><b>${f.lab}</b>`+f.tpl.split('{}').map((s,k,a)=>`<span>${s}</span>`+(k<a.length-1?`<input data-f="${i}" data-j="${j++}" type="text" inputmode="decimal" autocomplete="off" aria-label="${q.n}번 ${f.lab} 칸 ${j}">`:'')).join('')+'</div>'};
+const card=q=>`<article class="card" id="${q.id}" data-id="${q.id}">
+  <div class="qh"><span class="num">${String(q.n).padStart(2,'0')}.</span><div class="q">${q.q}</div></div>
+  ${q.fig?`<div class="fig">${q.fig}</div>`:''}
+  ${q.mc?`<div class="mc${q.one?' one':''}">${q.mc.map((m,i)=>`<button type="button" data-c="${i+1}">${CIR[i]} ${m}</button>`).join('')}</div>`
+   :`<form class="ans" data-form>${q.f.map((f,i)=>fld(q,f,i)).join('')}<button class="main" type="submit">확인</button></form>`}
+  <div class="btns"><button type="button" data-act="hint">힌트</button><button type="button" class="ghost" data-act="sol">풀이 보기</button></div>
+  <div class="fb" role="status"></div></article>`;
+const st={};
+const byId=id=>QS.find(q=>q.id===id);
+const fb=(id,cls,title,html)=>{const f=document.querySelector(`#${id} .fb`);f.className='fb show '+cls;f.innerHTML=`<strong>${title}</strong>${html}`};
+const ansTxt=q=>q.mc?CIR[q.a-1]+' '+q.mc[q.a-1]:q.f.map(f=>{let j=0;return f.tpl.replace(/\{\}/g,()=>{const v=f.ans[j++];return f.show?f.show[j-1]:v})}).join(', ');
+const N=QS.length;
+const score=()=>{
+  const d=QS.filter(q=>st[q.id].done).length;
+  document.getElementById('sc').textContent=`${d} / ${N}`;
+  document.getElementById('bar').style.width=d/N*100+'%';
+  document.getElementById('dots').innerHTML=QS.map(q=>`<a href="#${q.id}" class="${st[q.id].done?'done':''}" aria-label="${q.n}번">${q.n}</a>`).join('');
+  document.getElementById('all').classList.toggle('show',d===N);
+};
+const init=()=>{
+  QS.forEach(q=>st[q.id]={done:false,hint:0});
+  for(const k of 'ABC')document.getElementById('list'+k).innerHTML=QS.filter(q=>q.k===k).map(card).join('');
+  score();
+};
+const num=v=>{v=v.replace(/[π\s()]|cm²?|pi/gi,'');if(v==='')return NaN;const m=v.match(/^(-?[\d.]+)\/([\d.]+)$/);return m?m[1]/m[2]:Number(v)};
+const solved=(q,c)=>{st[q.id].done=true;c.classList.add('solved');score()};
+const wrongMsg=q=>st[q.id].hint?`<span class="eq">${q.eq}</span>`:'힌트를 눌러 보세요.';
+document.querySelector('main').addEventListener('submit',e=>{
+  e.preventDefault();
+  const c=e.target.closest('.card');if(!c)return;
+  const q=byId(c.dataset.id),ins=[...c.querySelectorAll('.ans input')];
+  if(ins.some(x=>x.value.trim()==='')){fb(q.id,'no','빈칸이 있어요','모든 칸에 수를 적고 확인을 누르세요.');return}
+  let bad=0;
+  ins.forEach(x=>{const ok=Math.abs(num(x.value)-q.f[x.dataset.f].ans[x.dataset.j])<1e-6;x.className=ok?'good':'bad';if(!ok)bad++});
+  if(!bad){fb(q.id,'ok','정답이에요!',q.sol);solved(q,c)}
+  else fb(q.id,'no','다시 해 볼까요?',`빨간 칸을 다시 확인해 보세요. `+wrongMsg(q));
+});
+document.querySelector('main').addEventListener('click',e=>{
+  const ch=e.target.closest('button[data-c]');
+  if(ch){const c=ch.closest('.card'),q=byId(c.dataset.id),v=+ch.dataset.c;
+    c.querySelectorAll('.mc button').forEach(b=>b.classList.remove('pick','good','bad'));
+    ch.classList.add(v===q.a?'good':'bad');
+    if(v===q.a){fb(q.id,'ok',`정답이에요! ${CIR[v-1]}`,q.sol);solved(q,c)}
+    else fb(q.id,'no','다시 골라 볼까요?',wrongMsg(q));
+    return}
+  const b=e.target.closest('button[data-act]');if(!b)return;
+  const c=b.closest('.card'),q=byId(c.dataset.id),s=st[q.id];
+  if(b.dataset.act==='hint'){
+    s.hint=Math.min(s.hint+1,2);
+    fb(q.id,'hint',`힌트 ${s.hint}`,s.hint===1?q.h:`${q.h}<span class="eq">${q.eq}</span>`);
+    b.textContent=s.hint===2?'힌트 (모두 봄)':'힌트 더 보기';
+  }
+  if(b.dataset.act==='sol')fb(q.id,'hint',`풀이 · 답: ${ansTxt(q)}`,`<span class="eq">${q.eq}</span>${q.sol}`);
+});
+document.getElementById('reset').addEventListener('click',init);
+/* 탐구기 */
+const ex=document.getElementById('ex'),sr=document.getElementById('sr'),sa=document.getElementById('sa');
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+const pf=(num,den)=>{const g=gcd(num,den),n=num/g,d=den/g;return d===1?(n===1?'π':n+'π'):`${n}π/${d}`};
+const draw=()=>{
+  const r=+sr.value,a=+sa.value,R=r*10,e=[(C+R*Math.cos(a*P)).toFixed(1),(C-R*Math.sin(a*P)).toFixed(1)];
+  const sec=a>=360?`<circle cx="${C}" cy="${C}" r="${R}" fill="var(--sky)"/><circle cx="${C}" cy="${C}" r="${R}" fill="none" stroke="var(--hi)" stroke-width="6"/>`
+   :`<path d="M${C},${C} L${C+R},${C} A${R} ${R} 0 ${a>180?1:0} 0 ${e} Z" fill="var(--sky)"/><path d="M${C+R},${C} A${R} ${R} 0 ${a>180?1:0} 0 ${e}" fill="none" stroke="var(--hi)" stroke-width="6" stroke-linecap="round"/>`;
+  ex.innerHTML=`<circle cx="${C}" cy="${C}" r="120" fill="none" stroke="var(--line)" stroke-dasharray="3 5"/>${sec}
+<line class="rad" x1="${C}" y1="${C}" x2="${C+R}" y2="${C}"/>${a<360?`<line class="rad" x1="${C}" y1="${C}" x2="${e[0]}" y2="${e[1]}"/>`:''}${dot(C,C)}`;
+  document.getElementById('vR').textContent=r+' cm';document.getElementById('vA').textContent=a+'°';
+  const L=pf(2*r*a,360),S=pf(r*r*a,360);
+  document.getElementById('rL').textContent=L+' cm';document.getElementById('rS').textContent=S+' cm²';document.getElementById('rH').textContent=S+' cm²';
+};
+sr.addEventListener('input',draw);sa.addEventListener('input',draw);
+draw();init();
+}
+</script>
+<div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gateT"><form id="gateF" novalidate>
+<h2 id="gateT">입장하기</h2><p>학번과 이름을 적어야 활동을 시작할 수 있어요.</p>
+<label>학번 <input id="gS" inputmode="numeric" maxlength="6" placeholder="예) 10101" autocomplete="off"></label>
+<label>이름 <input id="gN" maxlength="12" placeholder="예) 홍길동" autocomplete="off"></label>
+<div class="err" id="gE" role="alert"></div>
+<button class="main" type="submit">시작하기</button></form></div>
+<script>
+{
+const sid=document.getElementById('sid'),nm=document.getElementById('sname'),all=document.getElementById('all'),base=all.textContent,key='circle-act-who';
+try{const v=JSON.parse(localStorage.getItem(key)||'{}');sid.value=v.s||'';nm.value=v.n||''}catch(e){}
+const save=()=>{try{localStorage.setItem(key,JSON.stringify({s:sid.value,n:nm.value}))}catch(e){}};
+const paint=()=>{if(!all.classList.contains('show')){all.textContent=base;return}
+  const who=[sid.value.trim(),nm.value.trim()].filter(Boolean).join(' ');const d=new Date(),tm=`${d.getMonth()+1}월 ${d.getDate()}일 ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+  all.textContent=(who?who+' 학생, ':'학번과 이름을 적어 주세요! ')+base+' ('+tm+' 완료)'};
+sid.addEventListener('input',()=>{save();paint()});nm.addEventListener('input',()=>{save();paint()});
+const watch=new MutationObserver(()=>{watch.disconnect();paint();watch.observe(all,{attributes:true,attributeFilter:['class']})});
+watch.observe(all,{attributes:true,attributeFilter:['class']});
+const gate=document.getElementById('gate'),gS=document.getElementById('gS'),gN=document.getElementById('gN'),gE=document.getElementById('gE');
+gS.value=sid.value;gN.value=nm.value;document.body.classList.add('locked');setTimeout(()=>(gS.value?gN:gS).focus(),50);
+gS.addEventListener('input',()=>{gS.value=gS.value.replace(/[^0-9]/g,'')});
+document.getElementById('gateF').addEventListener('submit',e=>{e.preventDefault();
+  const s=gS.value.trim(),n=gN.value.trim();
+  if(!/^[0-9]{4,6}$/.test(s)){gE.textContent='학번을 숫자로 바르게 적어 주세요. (예: 10101)';gS.focus();return}
+  if(n.length<2){gE.textContent='이름을 적어 주세요.';gN.focus();return}
+  sid.value=s;nm.value=n;save();paint();gate.hidden=true;document.body.classList.remove('locked')});
+}
+</script>
+<style>.send{max-width:1180px;margin:0 auto 56px;padding:0 max(5vw,16px)}.send div{background:var(--card);border:2px solid var(--blue);border-radius:18px;padding:18px 20px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}.send p{margin:0;font-weight:700;font-size:18px}.send small{display:block;font-weight:400;font-size:14px;color:var(--sub);margin-top:2px}.send a{display:inline-flex;align-items:center;min-height:50px;padding:0 24px;border-radius:25px;background:var(--blue);color:var(--card);font-weight:700;font-size:17px;text-decoration:none}.send a:focus-visible{outline:3px solid var(--hi);outline-offset:2px}.send a[aria-disabled=true]{opacity:.45;pointer-events:none}</style>
+<section class="send" aria-label="결과 제출"><div><p><span id="sendT">결과 제출</span><small>다 풀었으면 버튼을 눌러 선생님께 결과를 보내세요. 새 창에 ‘제출 완료!’가 보이면 끝이에요.</small></p><a id="sendA" href="#" target="_blank" rel="noopener">결과 제출하기</a></div></section>
+<script>
+{
+const U="https://script.google.com/macros/s/AKfycbyoM94f15XixO9wxhp8C96UDISVd4RnfT_Yo7WMgO6EyD9ZFEItAGWdto8Kzr3URbLX/exec",ACT="활동8 원과 부채꼴 마무리";
+const a=document.getElementById('sendA'),sc=document.getElementById('sc'),sid=document.getElementById('sid'),nm=document.getElementById('sname');
+const upd=()=>{const m=(sc&&(sc.textContent||'').match(/(\d+)\s*\/\s*(\d+)/))||['',String(document.querySelectorAll('.card.solved').length),String(document.querySelectorAll('.card').length)];const s=sid.value.trim(),n=nm.value.trim();
+  a.setAttribute('aria-disabled',String(!(/^[0-9]{4,6}$/.test(s)&&n.length>=2)));
+  a.href=U+'?'+new URLSearchParams({act:ACT,sid:s,name:n,score:m[1],total:m[2]}).toString();
+  document.getElementById('sendT').textContent='결과 제출 · '+m[1]+' / '+m[2]+' 해결'};
+const ob=new MutationObserver(upd);ob.observe(sc||document.querySelector('main'),{childList:true,characterData:true,subtree:true,attributes:!sc});
+sid.addEventListener('input',upd);nm.addEventListener('input',upd);
+const gf=document.getElementById('gateF');if(gf)gf.addEventListener('submit',()=>setTimeout(upd,0));
+upd();
+}
+</script>
+<a href="../index.html" id="home-btn" aria-label="수학 활동실로 돌아가기" style="position:fixed;left:12px;bottom:12px;z-index:99999;background:#24303a;color:#fff;font:600 13px 'Noto Sans KR',sans-serif;padding:7px 12px;border-radius:999px;text-decoration:none;opacity:.85;box-shadow:0 2px 8px rgba(0,0,0,.2)">⌂ 활동실</a>
+</body>
+</html>

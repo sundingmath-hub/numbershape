@@ -1,0 +1,197 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>파라오 코드 수 만들기</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Gowun+Dodum&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+/* Layout: single column workbook — sticky score band, six numbered activity tabs, dice chips + expression inputs */
+:root{
+  --bg:#f5efe3; --paper:#fffaf1; --ink:#2a2118; --muted:#76685a; --line:#e2d6c2;
+  --lapis:#1f4e8c; --gold:#b5800f; --clay:#b5570f;
+  --ok:#1f7a4a; --ok-bg:#e3f3ea; --bad:#b3362c; --bad-bg:#fbe7e4;
+  --display:"Do Hyeon","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --body:"Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#1a1611; --paper:#241e17; --ink:#f1e8da; --muted:#b3a593; --line:#3d3328;
+  --lapis:#8db4ec; --gold:#e3b54f; --clay:#ec9a63;
+  --ok:#7fd6a5; --ok-bg:#1d3a2a; --bad:#f19a90; --bad-bg:#3e2220; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#1a1611; --paper:#241e17; --ink:#f1e8da; --muted:#b3a593; --line:#3d3328;
+  --lapis:#8db4ec; --gold:#e3b54f; --clay:#ec9a63;
+  --ok:#7fd6a5; --ok-bg:#1d3a2a; --bad:#f19a90; --bad-bg:#3e2220; color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.55}
+.wrap{max-width:720px;margin:0 auto;padding-block:20px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:18px}
+header{display:flex;flex-direction:column;gap:4px}
+.eyebrow{margin:0;color:var(--muted);font-size:.85rem;letter-spacing:.04em}
+h1{font-family:var(--display);font-weight:400;font-size:2.1rem;line-height:1.15;margin:0;text-wrap:balance}
+.rules{background:var(--paper);border:1px solid var(--line);border-left:5px solid var(--gold);border-radius:10px;padding:12px 14px;font-size:.95rem}
+.rules p{margin:0 0 4px}.rules p:last-child{margin:0}
+.band{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:8px;display:flex;align-items:center;gap:12px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.score{font-family:var(--mono);font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar{flex:1;height:10px;border-radius:5px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .3s}
+.tabs{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.tab{font:inherit;cursor:pointer;border:2px solid var(--line);background:var(--paper);color:var(--ink);border-radius:10px;padding:8px 2px;display:flex;flex-direction:column;align-items:center;gap:0}
+.tab b{font-family:var(--display);font-weight:400;font-size:1.25rem;line-height:1.1}
+.tab small{font-family:var(--mono);font-size:.7rem;color:var(--muted)}
+.tab[aria-selected="true"]{border-color:var(--lapis);color:var(--lapis)}
+.tab.done{background:var(--ok-bg);border-color:var(--ok)}
+.tab.done small{color:var(--ok)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--lapis);outline-offset:2px}
+.panel{display:flex;flex-direction:column;gap:12px}
+.panel h2{font-family:var(--display);font-weight:400;font-size:1.5rem;margin:0}
+.panel .sub{margin:0;color:var(--muted);font-size:.95rem}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.card.ok{border-color:var(--ok)}
+.qrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.qn{font-family:var(--mono);color:var(--muted);font-size:.85rem;min-width:2.4em}
+.qexp{font-family:var(--mono);font-weight:600;font-size:1.2rem}
+.dice{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.die{font-family:var(--mono);font-weight:600;font-size:1.1rem;min-width:2.2em;text-align:center;padding:4px 8px;border-radius:8px;background:var(--lapis);color:var(--paper)}
+.target{font-family:var(--display);font-size:1.6rem;color:var(--clay);line-height:1}
+.inrow{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.inrow input{font-family:var(--mono);font-size:1.1rem;font-weight:600;flex:1;min-width:0;padding:8px 10px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.inrow input.short{flex:0 0 7em}
+.btn{font:inherit;font-weight:700;cursor:pointer;border:0;border-radius:8px;padding:9px 14px;background:var(--lapis);color:var(--paper)}
+.keys{display:flex;gap:4px;flex-wrap:wrap}
+.key{font-family:var(--mono);font-weight:600;font-size:1rem;cursor:pointer;min-width:2.4em;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.fb{margin:0;font-size:.92rem;border-radius:8px;padding:6px 10px}
+.fb.ok{background:var(--ok-bg);color:var(--ok)}.fb.bad{background:var(--bad-bg);color:var(--bad)}
+.found{display:flex;flex-direction:column;gap:4px;margin:0;padding:0;list-style:none}
+.found li{font-family:var(--mono);background:var(--ok-bg);color:var(--ok);border-radius:6px;padding:4px 10px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media (max-width:520px){.grid{grid-template-columns:minmax(0,1fr)}.tabs{grid-template-columns:repeat(3,1fr)}}
+.rhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.rhead h3{margin:0;font-family:var(--display);font-weight:400;font-size:1.25rem;color:var(--clay)}
+.rscore{font-family:var(--mono);color:var(--muted);font-size:.9rem}
+textarea{font:inherit;width:100%;box-sizing:border-box;min-height:5em;padding:10px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.donebox{background:var(--ok-bg);color:var(--ok);border:2px solid var(--ok);border-radius:12px;padding:14px;font-weight:700;text-align:center}
+.donebox[hidden]{display:none}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+
+<div class="wrap">
+  <header>
+    <p class="eyebrow">넘버토크 · 파라오 코드 준비</p>
+    <h1>사칙연산으로 수 만들기</h1>
+  </header>
+  <div class="rules">
+    <p><b>규칙</b> 주사위 수 중 <b>2개 또는 3개</b>를 골라 <b>한 번씩만</b> 써요.</p>
+    <p>+, −, ×, ÷와 괄호로 목표 수를 만들어요. 계산 순서는 괄호 → 곱셈·나눗셈 → 덧셈·뺄셈이에요.</p>
+    <p>× 는 * 나 x 로, ÷ 는 / 로 입력해도 돼요. 아래 기호 버튼을 눌러도 돼요.</p>
+  </div>
+  <div class="band"><span class="score" id="score">0 / 0</span><div class="bar" aria-hidden="true"><i id="barfill"></i></div></div>
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <section class="panel" id="panel"></section>
+  <div class="donebox" id="alldone" hidden>모든 활동을 마쳤어요! 이제 조원들과 파라오 코드를 시작해요.</div>
+</div>
+
+<script>
+// ---------- 유리수 계산 ----------
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1};
+const fr=(n,d=1)=>{if(d<0){n=-n;d=-d}const g=gcd(n,d);return{n:n/g,d:d/g}};
+const OPS={'+':(a,b)=>fr(a.n*b.d+b.n*a.d,a.d*b.d),'-':(a,b)=>fr(a.n*b.d-b.n*a.d,a.d*b.d),'*':(a,b)=>fr(a.n*b.n,a.d*b.d),'/':(a,b)=>b.n===0?null:fr(a.n*b.d,a.d*b.n)};
+function normalize(s){return s.replace(/[×xX✕]/g,'*').replace(/[÷:]/g,'/').replace(/[−–—]/g,'-').replace(/（/g,'(').replace(/）/g,')').replace(/\s+/g,'')}
+function parse(src){
+  const s=normalize(src);let i=0;
+  if(!s)throw '식을 입력해 주세요.';
+  if(/[^0-9+\-*/()]/.test(s))throw '숫자와 +, −, ×, ÷, 괄호만 쓸 수 있어요.';
+  function num(){let j=i;while(i<s.length&&/[0-9]/.test(s[i]))i++;if(j===i)throw '식의 모양을 다시 확인해 주세요.';return{t:'n',v:parseInt(s.slice(j,i),10)}}
+  function factor(){if(s[i]==='('){i++;const e=expr();if(s[i]!==')')throw '괄호가 닫히지 않았어요.';i++;return e}return num()}
+  function term(){let a=factor();while(s[i]==='*'||s[i]==='/'){const o=s[i++];a={t:o,l:a,r:factor()}}return a}
+  function expr(){let a=term();while(s[i]==='+'||s[i]==='-'){const o=s[i++];a={t:o,l:a,r:term()}}return a}
+  const tree=expr();if(i!==s.length)throw '식의 모양을 다시 확인해 주세요.';return tree}
+function evalT(t){if(t.t==='n')return fr(t.v);const a=evalT(t.l),b=evalT(t.r);if(!a||!b)return null;return OPS[t.t](a,b)}
+function nums(t,out=[]){if(t.t==='n')out.push(t.v);else{nums(t.l,out);nums(t.r,out)}return out}
+function canon(t){if(t.t==='n')return String(t.v);
+  if(t.t==='+'||t.t==='*'){const parts=[];(function flat(x){if(x.t===t.t){flat(x.l);flat(x.r)}else parts.push(canon(x))})(t);return '('+parts.sort().join(t.t)+')'}
+  return '('+canon(t.l)+t.t+canon(t.r)+')'}
+const show=s=>normalize(s).replace(/\*/g,' × ').replace(/\//g,' ÷ ').replace(/\+/g,' + ').replace(/-/g,' − ');
+const fstr=f=>f.d===1?String(f.n):`${f.n}/${f.d}`;
+// 주사위 규칙 검사
+function checkDice(src,dice,target){
+  let t;try{t=parse(src)}catch(e){return{ok:false,msg:e}}
+  const used=nums(t);if(used.length<2)return{ok:false,msg:'주사위 수를 2개 이상 써야 해요.'};
+  const pool=[...dice];for(const u of used){const k=pool.indexOf(u);if(k<0)return{ok:false,msg:dice.includes(u)?`${u}을(를) 두 번 썼어요. 주사위 수는 한 번씩만 써요.`:`${u}은(는) 주사위에 없는 수예요.`};pool.splice(k,1)}
+  const v=evalT(t);if(!v)return{ok:false,msg:'0으로 나눌 수는 없어요.'};
+  if(v.d===1&&v.n===target)return{ok:true,canon:canon(t)};
+  return{ok:false,msg:`이 식의 값은 ${fstr(v)}이에요. 목표 수 ${target}과(와) 달라요.`}}
+// ---------- 문제 ----------
+const A1=[['2 + 3 × 4',14],['(2 + 3) × 4',20],['12 ÷ (6 − 2)',3],['12 ÷ 6 − 2',0],['8 − 6 ÷ 2',5],['(8 − 6) ÷ 2',1]];
+const A2=[[[2,3,4],20],[[8,4,2],1],[[9,5,3],12],[[6,3,2],4],[[7,5,4],48]];
+const A3=[{dice:[2,4,6],target:12,need:3},{dice:[3,5,8],target:16,need:2}];
+const A4={dice:[3,5,8],targets:[2,6,7,9,10,11,12,13,14,15,16,19,23,24,31,40],impossible:[12,14,31]};
+const A5=[{name:'라운드 1',dice:[2,7,10],targets:[5,9,12,14,17,20],impossible:[]},{name:'라운드 2',dice:[4,6,9],targets:[10,15,19,30,33,45],impossible:[45]},{name:'라운드 3',dice:[5,6,12],targets:[6,13,17,30,42,72],impossible:[]}];
+const TABS=[{n:1,label:'순서',total:A1.length},{n:2,label:'괄호',total:A2.length},{n:3,label:'여러 식',total:A3.length},{n:4,label:'수 사냥',total:A4.targets.length},{n:5,label:'모의 게임',total:A5.reduce((a,r)=>a+r.targets.length,0)},{n:6,label:'다짐',total:1}];
+const S={done:new Set(),found:{0:[],1:[]},pledge:'',cur:0};
+const TOTAL=TABS.reduce((a,t)=>a+t.total,0);
+function key(...p){return p.join('-')}
+function tabDone(i){const pre=String(i+1)+'-';return [...S.done].filter(k=>k.startsWith(pre)).length}
+function updateScore(){const k=S.done.size;document.getElementById('score').textContent=`${k} / ${TOTAL}`;document.getElementById('barfill').style.width=(k/TOTAL*100)+'%';
+  document.querySelectorAll('.tab').forEach((t,i)=>{const d=tabDone(i),tot=TABS[i].total;t.querySelector('small').textContent=`${d}/${tot}`;t.classList.toggle('done',d===tot)});
+  document.getElementById('alldone').hidden=k!==TOTAL}
+function el(h){const d=document.createElement('div');d.innerHTML=h.trim();return d.firstChild}
+function keypad(input){const k=el('<div class="keys"></div>');['+','−','×','÷','(',')'].forEach(s=>{const b=el(`<button type="button" class="key">${s}</button>`);b.onclick=()=>{const p=input.selectionStart??input.value.length;input.value=input.value.slice(0,p)+s+input.value.slice(input.selectionEnd??p);input.focus();const q=p+s.length;input.setSelectionRange(q,q)};k.appendChild(b)});return k}
+function fbSet(fb,ok,msg){fb.hidden=false;fb.className='fb '+(ok?'ok':'bad');fb.textContent=msg}
+function render(){
+  document.querySelectorAll('.tab').forEach((t,i)=>t.setAttribute('aria-selected',i===S.cur));
+  const p=document.getElementById('panel');p.innerHTML='';
+  [r1,r2,r3,r4,r5,r6][S.cur](p);updateScore()}
+// 활동 1
+function r1(p){p.append(el('<h2>활동 1. 계산 순서 확인하기</h2>'),el('<p class="sub">식을 계산한 값을 쓰세요.</p>'));
+  A1.forEach(([e,v],i)=>{const k=key(1,i),ok=S.done.has(k);
+    const c=el(`<form class="card${ok?' ok':''}"><div class="qrow"><span class="qn">(${i+1})</span><span class="qexp">${e}</span><span>=</span><div class="inrow"><input class="short" inputmode="numeric" autocomplete="off" aria-label="${e}의 값" value="${ok?v:''}"><button class="btn">확인</button></div></div><p class="fb" hidden></p></form>`);
+    const inp=c.querySelector('input'),fb=c.querySelector('.fb');if(ok)fbSet(fb,true,'정답!');
+    c.onsubmit=ev=>{ev.preventDefault();const s=inp.value.trim();if(!/^-?\d+$/.test(s))return fbSet(fb,false,'값을 숫자로 써 주세요.');
+      if(+s===v){S.done.add(k);c.classList.add('ok');fbSet(fb,true,'정답!');updateScore()}else fbSet(fb,false,'다시 계산해 보세요. 괄호 → 곱셈·나눗셈 → 덧셈·뺄셈 순서예요.')};p.append(c)})}
+// 활동 2
+function r2(p){p.append(el('<h2>활동 2. 기호와 괄호 넣기</h2>'),el('<p class="sub">수의 순서는 그대로 두고 기호와 괄호를 넣어 식 전체를 써요. 예: (2+3)×4</p>'));
+  A2.forEach(([ns,tg],i)=>{const k=key(2,i),ok=S.done.has(k);
+    const c=el(`<form class="card${ok?' ok':''}"><div class="qrow"><span class="qn">(${i+1})</span><span class="qexp">${ns.join(' □ ')} = ${tg}</span></div><div class="inrow"><input autocomplete="off" aria-label="${ns.join(', ')}로 ${tg} 만들기"><button class="btn">확인</button></div><p class="fb" hidden></p></form>`);
+    const inp=c.querySelector('input'),fb=c.querySelector('.fb');c.insertBefore(keypad(inp),fb);
+    if(ok){inp.value=S[k]||'';fbSet(fb,true,'정답!')}
+    c.onsubmit=ev=>{ev.preventDefault();let t;try{t=parse(inp.value)}catch(e){return fbSet(fb,false,e)}
+      const u=nums(t);if(u.join(',')!==ns.join(','))return fbSet(fb,false,`${ns.join(', ')}을(를) 이 순서대로 한 번씩 써야 해요.`);
+      const v=evalT(t);if(!v)return fbSet(fb,false,'0으로 나눌 수는 없어요.');
+      if(v.d===1&&v.n===tg){S.done.add(k);S[k]=inp.value;c.classList.add('ok');fbSet(fb,true,`정답! ${show(inp.value)} = ${tg}`);updateScore()}else fbSet(fb,false,`이 식의 값은 ${fstr(v)}이에요. 괄호 위치를 바꿔 보세요.`)};p.append(c)})}
+// 활동 3
+function r3(p){p.append(el('<h2>활동 3. 같은 수, 다른 식</h2>'),el('<p class="sub">같은 목표 수를 서로 다른 식으로 만들어 보세요. 순서만 바꾼 식(2×6과 6×2)은 같은 식으로 세요.</p>'));
+  A3.forEach((q,i)=>{const k=key(3,i);
+    const c=el(`<form class="card${S.done.has(k)?' ok':''}"><div class="qrow"><span class="qn">(${i+1})</span><span class="dice">${q.dice.map(d=>`<span class="die">${d}</span>`).join('')}</span><span>→</span><span class="target">${q.target}</span><span class="rscore">${q.need}가지 이상</span></div><ul class="found"></ul><div class="inrow"><input autocomplete="off" aria-label="${q.target} 만드는 식"><button class="btn">추가</button></div><p class="fb" hidden></p></form>`);
+    const inp=c.querySelector('input'),fb=c.querySelector('.fb'),ul=c.querySelector('.found');c.insertBefore(keypad(inp),fb);
+    const draw=()=>{ul.innerHTML='';S.found[i].forEach((f,j)=>ul.append(el(`<li>${j+1}. ${show(f.src)} = ${q.target}</li>`)))};draw();
+    if(S.done.has(k))fbSet(fb,true,`${q.need}가지를 모두 찾았어요! 더 찾아도 좋아요.`);
+    c.onsubmit=ev=>{ev.preventDefault();const r=checkDice(inp.value,q.dice,q.target);if(!r.ok)return fbSet(fb,false,r.msg);
+      if(S.found[i].some(f=>f.canon===r.canon))return fbSet(fb,false,'이미 찾은 식과 같아요. 다른 방법을 찾아보세요.');
+      S.found[i].push({src:inp.value,canon:r.canon});inp.value='';draw();
+      const n=S.found[i].length;if(n>=q.need&&!S.done.has(k)){S.done.add(k);c.classList.add('ok');updateScore()}
+      fbSet(fb,true,n>=q.need?`${n}가지 찾았어요! 더 찾아도 좋아요.`:`좋아요! ${q.need-n}가지 더 찾아보세요.`)};p.append(c)})}
+// 수 사냥형 (활동 4, 5)
+function hunt(p,dice,targets,impossible,prefix){
+  const g=el('<div class="grid"></div>');
+  targets.forEach(tg=>{const k=key(...prefix,tg),ok=S.done.has(k);
+    const c=el(`<form class="card${ok?' ok':''}"><div class="qrow"><span class="target">${tg}</span><span class="rscore">만들 수 없으면 X</span></div><div class="inrow"><input autocomplete="off" aria-label="${tg} 만드는 식 또는 X"><button class="btn">확인</button></div><p class="fb" hidden></p></form>`);
+    const inp=c.querySelector('input'),fb=c.querySelector('.fb');
+    if(ok){inp.value=S[k]||'';fbSet(fb,true,impossible.includes(tg)?'맞아요. 만들 수 없는 수예요.':'정답!')}
+    inp.addEventListener('focus',()=>{document.querySelectorAll('.keys.float').forEach(x=>x.remove());const kp=keypad(inp);kp.classList.add('float');c.insertBefore(kp,fb)});
+    c.onsubmit=ev=>{ev.preventDefault();const s=inp.value.trim();
+      if(/^[xX✕×]$/.test(s)){if(impossible.includes(tg)){S.done.add(k);S[k]='X';c.classList.add('ok');fbSet(fb,true,'맞아요. 만들 수 없는 수예요.');updateScore()}else fbSet(fb,false,'만들 수 있는 수예요. 다시 찾아보세요!');return}
+      const r=checkDice(s,dice,tg);if(r.ok){S.done.add(k);S[k]=s;c.classList.add('ok');fbSet(fb,true,`정답! ${show(s)} = ${tg}`);updateScore()}else fbSet(fb,false,r.msg)};
+    g.append(c)});p.append(g)}
+function r4(p){p.append(el('<h2>활동 4. 수 사냥</h2>'),el(`<p class="sub">주사위 ${A4.dice.join(', ')}이 나왔어요. 만들 수 있으면 식을, 만들 수 없으면 X를 쓰세요.</p>`),el(`<div class="dice">${A4.dice.map(d=>`<span class="die">${d}</span>`).join('')}</div>`));hunt(p,A4.dice,A4.targets,A4.impossible,[4])}
+function r5(p){p.append(el('<h2>활동 5. 모의 파라오 코드</h2>'),el('<p class="sub">라운드마다 목표 수 6개를 만들어 보세요. 만든 수 하나에 1점이에요. 짝과 시간을 재며 해 봐도 좋아요.</p>'));
+  A5.forEach((r,ri)=>{const got=r.targets.filter(tg=>S.done.has(key(5,ri,tg))&&!r.impossible.includes(tg)).length;
+    p.append(el(`<div class="rhead"><h3>${r.name}</h3><span class="dice">${r.dice.map(d=>`<span class="die">${d}</span>`).join('')}</span><span class="rscore">점수 ${got}점</span></div>`));hunt(p,r.dice,r.targets,r.impossible,[5,ri])})}
+function r6(p){p.append(el('<h2>활동 6. 게임 전 다짐</h2>'),el('<p class="sub">오늘 게임에서 써 보고 싶은 나만의 방법을 한 문장으로 써 보세요.</p>'));
+  const c=el(`<form class="card${S.done.has('6-0')?' ok':''}"><textarea id="pledge" aria-label="게임 전 다짐"></textarea><div class="inrow"><button class="btn">다 썼어요</button></div><p class="fb" hidden></p></form>`);
+  const ta=c.querySelector('textarea'),fb=c.querySelector('.fb');ta.value=S.pledge;if(S.done.has('6-0'))fbSet(fb,true,'좋아요! 게임에서 꼭 써 보세요.');
+  c.onsubmit=ev=>{ev.preventDefault();S.pledge=ta.value.trim();if(S.pledge.length<5)return fbSet(fb,false,'한 문장으로 조금 더 써 주세요.');S.done.add('6-0');c.classList.add('ok');fbSet(fb,true,'좋아요! 게임에서 꼭 써 보세요.');updateScore()};p.append(c)}
+const tabs=document.getElementById('tabs');
+TABS.forEach((t,i)=>{const b=el(`<button class="tab" role="tab" type="button"><b>${t.n}</b><small>0/${t.total}</small></button>`);b.setAttribute('aria-label',`활동 ${t.n} ${t.label}`);b.onclick=()=>{S.cur=i;render();window.scrollTo({top:0})};tabs.append(b)});
+render();
+</script>
+
+<a href="../index.html" id="home-btn" aria-label="수학 활동실로 돌아가기" style="position:fixed;left:12px;bottom:12px;z-index:99999;background:#24303a;color:#fff;font:600 13px 'Noto Sans KR',sans-serif;padding:7px 12px;border-radius:999px;text-decoration:none;opacity:.85;box-shadow:0 2px 8px rgba(0,0,0,.2)">⌂ 활동실</a>
+</body></html>

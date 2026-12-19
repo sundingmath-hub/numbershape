@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>점 잇기로 일차방정식 풀기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 칠판 앞 선생님처럼 차분하고 또박또박, 한 단계씩.
+   IDEA: 모눈 공책 한 장 — 좌변과 우변을 각각 점으로 찍고 이어서 만나는 곳을 찾는다.
+   PICTURE: 큰 모눈 그래프에 파란 점(좌변)·빨간 점(우변)이 찍히고 선으로 이어져 교점이 형광펜으로 빛난다.
+   COLOUR and TYPE: 흰 모눈 종이, 잉크 #14213d, 좌변 파랑 #1f6feb, 우변 빨강 #e5484d, 형광 노랑 #ffd84a. 제목 Do Hyeon, 본문 Noto Sans KR.
+   LAYOUT: 위에 식 입력과 단계 버튼, 가운데 큰 그래프 + 옆에 값 표, 아래에 단계 설명과 확인. 600px 이하에서 세로로 쌓기. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1724);--paper:light-dark(#f7fbff,#152033);--grid:light-dark(#d8e6f5,#24344d);--grid2:light-dark(#b7cde6,#34496a);--ink:light-dark(#14213d,#e8eef8);--mut:light-dark(#5b6b86,#9fb0c8);--L:light-dark(#1f6feb,#5c9dff);--R:light-dark(#e5484d,#ff6b70);--hi:#ffd84a;--line:light-dark(#dbe3ee,#2a3a55)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px);max-width:1240px;margin:0 auto}
+h1{font:400 clamp(32px,5vw,48px)/1.05 "Do Hyeon",sans-serif;margin:0 0 6px;text-wrap:balance}
+.sub{color:var(--mut);margin:0 0 18px;max-width:68ch}
+.eqbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.eq{font:400 clamp(26px,4vw,36px)/1.1 "Do Hyeon",sans-serif;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.eq .l{color:var(--L)}.eq .r{color:var(--R)}
+.ins{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-inline-start:auto}
+.ins label{font-size:14px;color:var(--mut);display:flex;align-items:center;gap:4px}
+.ins input{width:62px;height:44px;font:16px "Noto Sans KR";text-align:center;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+select{height:44px;font:15px "Noto Sans KR";border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:0 10px;max-width:100%}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+.steps{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+.steps button{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:500 15px "Noto Sans KR";cursor:pointer}
+.steps button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.steps button.done{border-color:var(--grid2)}
+.main{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:18px}
+.fig{position:relative;min-height:440px;background:var(--paper);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.side{display:flex;flex-direction:column;gap:14px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;background:var(--paper);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+th,td{padding:7px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-weight:700;font-size:14px}th.l,td.l{color:var(--L)}th.r,td.r{color:var(--R)}
+td.x,th.x{text-align:center}
+tr.hit td{background:color-mix(in srgb,var(--hi) 55%,transparent);color:#14213d;font-weight:700}
+.note{font-size:14px;color:var(--mut)}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.card h2{font:400 24px/1.2 "Do Hyeon",sans-serif;margin:0 0 6px}
+.card p{margin:4px 0}
+.ans{font:400 clamp(28px,4vw,40px)/1.1 "Do Hyeon",sans-serif;background:var(--hi);color:#14213d;display:inline-block;padding:2px 10px;border-radius:8px}
+.nav{display:flex;gap:8px;margin-top:10px}
+.nav button{min-height:44px;flex:1;border-radius:10px;border:0;background:var(--ink);color:var(--bg);font:700 16px "Noto Sans KR";cursor:pointer}
+.nav button:disabled{opacity:.35;cursor:default}
+.nav button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.calc{font-variant-numeric:tabular-nums;line-height:1.9}
+.dot{animation:pop .35s ease-out both}
+.ln{stroke-dasharray:2000;stroke-dashoffset:2000;animation:draw 1s ease-out forwards}
+@keyframes pop{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes draw{to{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){.dot,.ln{animation:none;stroke-dashoffset:0}}
+@media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}.fig{min-height:360px}}
+@media(max-width:600px){.ins{margin-inline-start:0}.fig{min-height:320px}table{font-size:13px}}
+</style>
+</head>
+<body>
+<div class="band">
+  <h1>점 잇기로 일차방정식 풀기</h1>
+  <p class="sub">좌변과 우변을 각각 하나의 식으로 보고, x에 여러 수를 넣어 점을 찍은 뒤 이어 봅니다. 두 선이 만나는 점의 x좌표가 바로 방정식의 해입니다.</p>
+
+  <div class="eqbar">
+    <div class="eq" id="eq"></div>
+    <div class="ins">
+      <select id="preset" aria-label="예제 고르기"></select>
+      <label>a<input id="a" type="number" step="1"></label>
+      <label>b<input id="b" type="number" step="1"></label>
+      <label>c<input id="c" type="number" step="1"></label>
+      <label>d<input id="d" type="number" step="1"></label>
+    </div>
+  </div>
+
+  <div class="steps" id="steps" role="tablist" aria-label="풀이 단계"></div>
+
+  <div class="main">
+    <div class="fig" id="fig"><svg id="svg" role="img" aria-label="좌변과 우변의 점과 직선 그래프"></svg></div>
+    <div class="side">
+      <table id="tbl"></table>
+      <div class="card" id="card"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const PRESETS=[
+  {n:'2x + 1 = x + 4',v:[2,1,1,4]},
+  {n:'3x − 2 = x + 6',v:[3,-2,1,6]},
+  {n:'−x + 5 = 2x − 1',v:[-1,5,2,-1]},
+  {n:'4x − 3 = 2x + 7',v:[4,-3,2,7]},
+  {n:'2x + 3 = 4x − 2 (해가 분수)',v:[2,3,4,-2]},
+  {n:'x + 2 = x + 5 (해가 없음)',v:[1,2,1,5]},
+  {n:'2x + 2 = 2x + 2 (해가 무수히 많음)',v:[2,2,2,2]}
+];
+const STEPS=['식 나누기','표 채우기','점 찍기','점 잇기','만나는 점 찾기'];
+let S={a:2,b:1,c:1,d:4,stage:0};
+
+const gcd=(p,q)=>{p=Math.abs(p);q=Math.abs(q);while(q){[p,q]=[q,p%q]}return p||1};
+const neg=n=>n<0?'−'+Math.abs(n):''+n;
+function lin(a,b){
+  let s='';
+  if(a!==0)s=(a===1?'':a===-1?'−':neg(a))+'x';
+  if(b!==0)s+=s?(b>0?' + ':' − ')+Math.abs(b):neg(b);
+  return s||'0';
+}
+function frac(p,q){if(q<0){p=-p;q=-q}const g=gcd(p,q);p/=g;q/=g;return q===1?neg(p):neg(p)+'/'+q}
+const L=x=>S.a*x+S.b, R=x=>S.c*x+S.d;
+function kind(){const k=S.a-S.c;if(k!==0)return'one';return S.b===S.d?'all':'none'}
+function sol(){return(S.d-S.b)/(S.a-S.c)}
+function xs(){const c=kind()==='one'?Math.round(sol()):1;const r=[];for(let x=c-4;x<=c+4;x++)r.push(x);return r}
+
+function renderEq(){
+  $('eq').innerHTML=`<span class="l">${lin(S.a,S.b)}</span><span>=</span><span class="r">${lin(S.c,S.d)}</span>`;
+  for(const k of['a','b','c','d'])$(k).value=S[k];
+}
+function renderSteps(){
+  $('steps').innerHTML=STEPS.map((t,i)=>`<button role="tab" aria-selected="${i===S.stage}" class="${i===S.stage?'on':i<S.stage?'done':''}" data-i="${i}">${i+1}. ${t}</button>`).join('');
+}
+function renderTable(){
+  const show=S.stage>=1, hitX=kind()==='one'?sol():null;
+  $('tbl').innerHTML=`<thead><tr><th class="x">x</th><th class="l">좌변 ${lin(S.a,S.b)}</th><th class="r">우변 ${lin(S.c,S.d)}</th></tr></thead><tbody>`+
+    xs().map(x=>{const hit=S.stage>=4&&(hitX===x||kind()==='all');
+      return `<tr class="${hit?'hit':''}"><td class="x">${neg(x)}</td><td class="l">${show?neg(L(x)):'?'}</td><td class="r">${show?neg(R(x)):'?'}</td></tr>`}).join('')+'</tbody>';
+}
+function renderCard(){
+  const k=kind(), s=k==='one'?frac(S.d-S.b,S.a-S.c):'';
+  let h='';
+  if(S.stage===0)h=`<h2>1. 식을 둘로 나누기</h2><p>등호(=)를 기준으로 왼쪽과 오른쪽을 따로 봅니다.</p><p><b style="color:var(--L)">y = ${lin(S.a,S.b)}</b> (좌변)<br><b style="color:var(--R)">y = ${lin(S.c,S.d)}</b> (우변)</p><p class="note">방정식의 해는 두 값이 똑같아지는 x입니다.</p>`;
+  if(S.stage===1)h=`<h2>2. 표 채우기</h2><p>x에 정수를 차례로 넣어 좌변과 우변의 값을 계산합니다.</p><p class="note">예: x = ${xs()[4]}일 때 좌변 ${neg(L(xs()[4]))}, 우변 ${neg(R(xs()[4]))}</p>`;
+  if(S.stage===2)h=`<h2>3. 점 찍기</h2><p>표의 (x, 좌변) 쌍은 <b style="color:var(--L)">파란 점</b>, (x, 우변) 쌍은 <b style="color:var(--R)">빨간 점</b>으로 모눈 위에 찍습니다.</p><p class="note">점들이 일정한 간격으로 한 줄로 늘어서는 것을 관찰해 보세요.</p>`;
+  if(S.stage===3)h=`<h2>4. 점 잇기</h2><p>같은 색 점끼리 자를 대고 이으면 각각 곧은 직선이 됩니다.</p><p class="note">${k==='one'?'두 직선의 기울어진 정도가 달라서 어딘가에서 반드시 만납니다.':k==='none'?'두 직선의 기울어진 정도가 같아서 나란히 갑니다.':'두 직선이 완전히 겹칩니다.'}</p>`;
+  if(S.stage===4){
+    if(k==='one'){
+      const n=S.d-S.b, m=S.a-S.c, isInt=n%m===0;
+      h=`<h2>5. 만나는 점 찾기</h2><p>두 선이 만나는 점의 x좌표가 해입니다.</p><p><span class="ans">x = ${s}</span></p>
+      ${isInt?'':`<p class="note">교점이 모눈 칸 사이(${frac(n,m)} = ${(n/m).toFixed(2).replace(/\.?0+$/,'')})에 있어요. 표에서 좌변과 우변의 크기가 뒤바뀌는 두 x 사이를 보면 해가 숨어 있습니다.</p>`}
+      <p class="calc"><b>대입하여 확인</b><br>좌변: ${S.a}×(${s}) ${S.b<0?'−':'+'} ${Math.abs(S.b)} = ${frac(S.a*n+S.b*m,m)}<br>우변: ${S.c}×(${s}) ${S.d<0?'−':'+'} ${Math.abs(S.d)} = ${frac(S.c*n+S.d*m,m)} ✓</p>
+      <p class="calc"><b>이항으로 풀면</b><br>${lin(S.a,0)} ${S.c<0?'+':'−'} ${lin(Math.abs(S.c),0)} = ${neg(S.d)} ${S.b<0?'+':'−'} ${Math.abs(S.b)}<br>${lin(m,0)} = ${neg(n)} → x = ${s}</p>`;
+    } else if(k==='none'){
+      h=`<h2>5. 만나는 점 찾기</h2><p>두 직선이 평행해서 <b>만나는 점이 없습니다.</b></p><p><span class="ans">해가 없음</span></p><p class="note">표를 보면 우변 − 좌변이 항상 ${neg(S.d-S.b)}로 일정해요. 어떤 x를 넣어도 같아질 수 없습니다.</p>`;
+    } else {
+      h=`<h2>5. 만나는 점 찾기</h2><p>두 직선이 완전히 겹쳐 <b>모든 점에서 만납니다.</b></p><p><span class="ans">해가 무수히 많음</span></p><p class="note">이런 식을 항등식이라고 해요. 어떤 x를 넣어도 좌변과 우변이 같습니다.</p>`;
+    }
+  }
+  h+=`<div class="nav"><button class="ghost" id="prev" ${S.stage===0?'disabled':''}>이전</button><button id="next" ${S.stage===4?'disabled':''}>다음 단계</button></div>`;
+  $('card').innerHTML=h;
+  $('prev').onclick=()=>go(S.stage-1);
+  $('next').onclick=()=>go(S.stage+1);
+}
+
+const svg=$('svg');
+function niceStep(r){for(const s of[1,2,5,10,20,50,100])if(r/s<=12)return s;return 200}
+function draw(){
+  const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
+  const X=xs(), small=W<520;
+  let ys=X.flatMap(x=>[L(x),R(x)]).concat(0);
+  let y0=Math.min(...ys),y1=Math.max(...ys);
+  const st=niceStep(y1-y0);
+  y0=Math.floor(y0/st)*st-st;y1=Math.ceil(y1/st)*st+st;
+  const x0=X[0]-.6,x1=X[X.length-1]+.6;
+  const pl=small?30:44,pr=small?12:20,pt=16,pb=30;
+  const sx=x=>pl+(x-x0)/(x1-x0)*(W-pl-pr), sy=y=>pt+(y1-y)/(y1-y0)*(H-pt-pb);
+  let g='';
+  for(let x=Math.ceil(x0);x<=x1;x++)g+=`<line x1="${sx(x)}" x2="${sx(x)}" y1="${pt}" y2="${H-pb}" stroke="var(--grid)"/>`;
+  for(let y=y0;y<=y1;y+=st)g+=`<line x1="${pl}" x2="${W-pr}" y1="${sy(y)}" y2="${sy(y)}" stroke="var(--grid)"/>`;
+  // axes
+  if(0>=x0&&0<=x1)g+=`<line x1="${sx(0)}" x2="${sx(0)}" y1="${pt}" y2="${H-pb}" stroke="var(--grid2)" stroke-width="1.6"/>`;
+  g+=`<line x1="${pl}" x2="${W-pr}" y1="${sy(0)}" y2="${sy(0)}" stroke="var(--grid2)" stroke-width="1.6"/>`;
+  for(const x of X)if(!small||x%2===0)g+=`<text x="${sx(x)}" y="${H-10}" text-anchor="middle" font-size="12" fill="var(--mut)">${neg(x)}</text>`;
+  for(let y=y0+st;y<y1;y+=st*(small?2:1))g+=`<text x="${pl-6}" y="${sy(y)+4}" text-anchor="end" font-size="12" fill="var(--mut)">${neg(y)}</text>`;
+  g+=`<text x="${W-pr-4}" y="${sy(0)-6}" text-anchor="end" font-size="13" fill="var(--mut)">x</text>`;
+  const k=kind();
+  if(S.stage>=3){
+    const ln=(f,c,lab,dy)=>{const xa=x0,xb=x1;return `<line class="ln" x1="${sx(xa)}" y1="${sy(f(xa))}" x2="${sx(xb)}" y2="${sy(f(xb))}" stroke="${c}" stroke-width="3" stroke-linecap="round"/>`};
+    g+=ln(L,'var(--L)')+(k==='all'?'':ln(R,'var(--R)'));
+  }
+  if(S.stage>=4&&k==='one'){
+    const s=sol(),v=L(s);
+    g+=`<line x1="${sx(s)}" x2="${sx(s)}" y1="${sy(v)}" y2="${sy(0)}" stroke="var(--ink)" stroke-dasharray="5 5" stroke-width="1.5"/>`;
+    g+=`<circle cx="${sx(s)}" cy="${sy(v)}" r="18" fill="var(--hi)" opacity=".7"/>`;
+    g+=`<circle cx="${sx(s)}" cy="${sy(0)}" r="6" fill="var(--hi)" stroke="#14213d" stroke-width="2"/>`;
+    const lbl='x = '+frac(S.d-S.b,S.a-S.c), lx=Math.min(Math.max(sx(s),pl+50),W-pr-50), ly=sy(0)>pt+60?sy(0)-16:sy(0)+26;
+    g+=`<rect x="${lx-46}" y="${ly-18}" width="92" height="26" rx="6" fill="var(--hi)"/><text x="${lx}" y="${ly}" text-anchor="middle" font-family="Do Hyeon" font-size="19" fill="#14213d">${lbl}</text>`;
+  }
+  if(S.stage>=2){
+    X.forEach((x,i)=>{
+      const d=`style="transform-origin:${sx(x)}px ${sy(L(x))}px;animation-delay:${i*.08}s"`;
+      const e=`style="transform-origin:${sx(x)}px ${sy(R(x))}px;animation-delay:${.3+i*.08}s"`;
+      g+=`<circle class="dot" ${d} cx="${sx(x)}" cy="${sy(L(x))}" r="6" fill="var(--L)" stroke="var(--paper)" stroke-width="2"/>`;
+      if(k!=='all'||S.stage<3)g+=`<circle class="dot" ${e} cx="${sx(x)}" cy="${sy(R(x))}" r="${k==='all'?4:6}" fill="var(--R)" stroke="var(--paper)" stroke-width="2"/>`;
+    });
+  }
+  // legend
+  g+=`<g font-size="13" font-weight="700"><rect x="${pl+8}" y="${pt+6}" width="${small?150:190}" height="46" rx="8" fill="var(--paper)" opacity=".92"/>
+     <circle cx="${pl+20}" cy="${pt+20}" r="5" fill="var(--L)"/><text x="${pl+32}" y="${pt+24}" fill="var(--L)">좌변 y = ${lin(S.a,S.b)}</text>
+     <circle cx="${pl+20}" cy="${pt+40}" r="5" fill="var(--R)"/><text x="${pl+32}" y="${pt+44}" fill="var(--R)">우변 y = ${lin(S.c,S.d)}</text></g>`;
+  svg.innerHTML=g;
+}
+const ro=new ResizeObserver(draw);ro.observe(svg);
+
+function render(){renderEq();renderSteps();renderTable();renderCard();draw()}
+function go(i){S.stage=Math.max(0,Math.min(4,i));render()}
+
+$('preset').innerHTML='<option value="">예제 고르기</option>'+PRESETS.map((p,i)=>`<option value="${i}">${p.n}</option>`).join('');
+$('preset').onchange=e=>{const p=PRESETS[e.target.value];if(!p)return;[S.a,S.b,S.c,S.d]=p.v;S.stage=0;render()};
+for(const k of['a','b','c','d'])$(k).addEventListener('change',e=>{const v=Math.round(+e.target.value);S[k]=Number.isFinite(v)?Math.max(-20,Math.min(20,v)):0;S.stage=0;$('preset').value='';render()});
+$('steps').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)});
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;if(e.key==='ArrowRight')go(S.stage+1);if(e.key==='ArrowLeft')go(S.stage-1)});
+render();
+}
+</script>
+<a href="../index.html" id="home-btn" aria-label="수학 활동실로 돌아가기" style="position:fixed;left:12px;bottom:12px;z-index:99999;background:#24303a;color:#fff;font:600 13px 'Noto Sans KR',sans-serif;padding:7px 12px;border-radius:999px;text-decoration:none;opacity:.85;box-shadow:0 2px 8px rgba(0,0,0,.2)">⌂ 활동실</a>
+</body>
+</html>

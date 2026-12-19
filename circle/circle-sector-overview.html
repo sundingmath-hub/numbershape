@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>원과 부채꼴 종합 활동</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 수업에서 바로 쓰는 밝은 활동지, 친절한 선생님 말투
+   IDEA: 모눈 노트 위 원 — 단계별 힌트를 한 장씩 넘기며 스스로 푼다
+   PICTURE: 문제마다 다시 그린 원 그림, 구할 호는 주황 '?'로 강조
+   COLOUR and TYPE: 흰 모눈 바탕, 잉크 파랑, 노랑 부채꼴, 형광 주황 강조; Do Hyeon + Noto Sans KR
+   LAYOUT: 진행 막대와 1~12 바로가기 → 문제 카드 두 줄, 좁으면 한 줄 */
+:root{color-scheme:light dark;
+--bg:light-dark(#fbfcff,#0e1530);--grid:light-dark(#e6ebfa,#1a2448);
+--card:light-dark(#ffffff,#16204a);--line:light-dark(#d5dcf3,#2b3870);
+--ink:light-dark(#151a3a,#eef1ff);--sub:light-dark(#5a6189,#a9b2db);
+--blue:light-dark(#2f4ad6,#8fa3ff);--hi:light-dark(#ff6a2b,#ff9363);
+--c1:light-dark(#2f7de0,#6fb0ff);--fill:light-dark(#ffdf8a,#8a6a1e);--fill2:light-dark(#9fd9a8,#2f7a45);
+--ok:light-dark(#0f8a5f,#5fe0a8);--no:light-dark(#c8342b,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;
+background:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
+html{scroll-padding-top:130px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);padding:12px max(5vw,16px)}
+.row{max-width:1180px;margin:0 auto;display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between}
+h1{font:400 clamp(24px,3.6vw,34px)/1.1 "Do Hyeon",sans-serif;margin:0;color:var(--blue)}
+.lead{margin:0 0 18px;color:var(--sub)}
+.score{display:flex;align-items:center;gap:12px;font-weight:700}
+.meter{width:140px;height:12px;border-radius:6px;background:var(--grid);overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:var(--hi);transition:width .4s}
+.dots{display:flex;gap:5px;flex-wrap:wrap}
+.dots a{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;text-decoration:none;font:400 16px "Do Hyeon";color:var(--blue);border:2px solid var(--blue);background:var(--card)}
+.dots a.done{background:var(--blue);color:var(--card)}
+button{font:500 16px "Noto Sans KR",sans-serif;min-height:44px;padding:0 18px;border-radius:22px;border:2px solid var(--blue);background:var(--card);color:var(--blue);cursor:pointer}
+button:hover{background:var(--grid)}
+button:focus-visible,.dots a:focus-visible,input:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+button.main{background:var(--blue);color:var(--card)}
+button.ghost{border-color:var(--line);color:var(--sub)}
+main{max-width:1180px;margin:0 auto;padding:24px max(5vw,16px) 64px}
+.list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}
+@media(max-width:780px){.list{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:12px;transition:border-color .3s}
+.card.solved{border-color:var(--ok)}
+.tag{font-size:13px;color:var(--sub)}
+.qh{display:flex;gap:12px;align-items:flex-start}
+.num{font:400 30px/1 "Do Hyeon";color:var(--blue);flex:none}
+.q{font-size:17px;font-weight:500;line-height:1.65}
+.ov{text-decoration:overline}
+.fig{width:min(100%,290px);margin:0 auto}
+.fig svg{width:100%;height:auto;display:block;overflow:visible}
+.ring{fill:none;stroke:var(--ink);stroke-width:2}
+.ln{stroke:var(--ink);stroke-width:1.7;fill:none}
+.dash{stroke-dasharray:4 3}
+.lead-l{stroke:var(--sub);stroke-width:1;fill:none}
+.am{fill:none;stroke:var(--ink);stroke-width:1.3}
+.f1{fill:var(--fill)}.f2{fill:var(--fill2)}
+.h1{fill:none;stroke:var(--c1);stroke-width:6;stroke-opacity:.55}
+.h2{fill:none;stroke:var(--hi);stroke-width:6;stroke-opacity:.8}
+.t{font:500 15px "Noto Sans KR";fill:var(--ink);text-anchor:middle;dominant-baseline:middle}
+.t.sm{font-size:13px}
+.t.x{fill:var(--hi);font-weight:700;font-style:italic}
+.dot{fill:var(--ink)}
+.opts{display:flex;flex-direction:column;gap:6px}
+.opts button{text-align:left;border-radius:12px;border-color:var(--line);color:var(--ink);font-weight:400;padding:8px 14px;line-height:1.5;display:flex;gap:8px}
+.opts button b{color:var(--blue);flex:none}
+.opts button.wrong{border-color:var(--no);background:color-mix(in srgb,var(--no) 10%,transparent)}
+.opts button.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}
+.ans{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;justify-content:center}
+.ans label{font-size:18px;font-weight:700;white-space:nowrap}
+.ans input{width:96px;font:500 18px "Noto Sans KR";min-height:44px;padding:0 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);text-align:right}
+.ans .u{color:var(--sub);white-space:nowrap}
+.btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.fb{border-radius:12px;padding:12px 14px;font-size:15px;display:none}
+.fb.show{display:block}
+.fb.ok{background:color-mix(in srgb,var(--ok) 14%,transparent);border-left:5px solid var(--ok)}
+.fb.no{background:color-mix(in srgb,var(--no) 12%,transparent);border-left:5px solid var(--no)}
+.fb.hint{background:var(--grid);border-left:5px solid var(--blue)}
+.fb strong{display:block;margin-bottom:4px}
+.fb ol{margin:0;padding-left:1.3em}.fb li{margin:2px 0}
+.done-all{display:none;text-align:center;margin-top:28px;font:400 28px "Do Hyeon";color:var(--blue)}
+.done-all.show{display:block}
+@media(max-width:600px){.meter{width:80px}.dots a{width:28px;height:28px;font-size:14px}}
+.who{display:flex;flex-wrap:wrap;gap:8px}.who label{display:flex;align-items:center;gap:6px;font-weight:700;font-size:15px}.who input{width:96px;min-height:40px;font:500 16px "Noto Sans KR",sans-serif;border:2px solid var(--line);border-radius:10px;padding:0 10px;background:var(--card);color:var(--ink)}.who input:placeholder-shown{border-color:var(--hi)}.who input:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+.gate{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px;background:color-mix(in srgb,var(--bg) 70%,transparent);backdrop-filter:blur(8px)}
+.gate[hidden]{display:none}
+.gate form{width:min(100%,380px);background:var(--card);border:2px solid var(--blue);border-radius:22px;padding:26px 24px;display:flex;flex-direction:column;gap:14px;box-shadow:0 18px 50px rgba(20,30,80,.18)}
+.gate h2{margin:0;font:400 28px/1.2 "Do Hyeon",sans-serif;color:var(--blue)}
+.gate p{margin:0;color:var(--sub);font-size:15px}
+.gate label{display:flex;flex-direction:column;gap:6px;font-weight:700}
+.gate input{min-height:48px;font:500 18px "Noto Sans KR",sans-serif;border:2px solid var(--line);border-radius:12px;padding:0 14px;background:var(--bg);color:var(--ink)}
+.gate input:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+.gate .err{color:var(--no);font-size:14px;min-height:20px}
+.gate button{min-height:50px;font-size:18px}
+body.locked{overflow:hidden}
+</style>
+</head>
+<body>
+<header class="top"><div class="row">
+  <h1>원과 부채꼴 종합 연습</h1>
+  <div class="who"><label>학번 <input id="sid" inputmode="numeric" maxlength="6" placeholder="10101" autocomplete="off"></label><label>이름 <input id="sname" maxlength="12" placeholder="이름" autocomplete="off"></label></div>
+  <div class="score"><span id="sc">0 / 12</span><div class="meter"><i id="bar"></i></div><button class="ghost" id="reset">처음부터</button></div>
+  <nav class="dots" id="dots" aria-label="문제 바로가기"></nav>
+</div></header>
+<main>
+  <p class="lead">답을 고르거나 입력하고 확인하세요. 막히면 <b>힌트</b>를 누를 때마다 한 단계씩 더 열려요. 그림의 주황 <b style="color:var(--hi)">?</b>가 구할 부분이에요.</p>
+  <div class="list" id="list"></div>
+  <p class="done-all" id="all">12문제를 모두 해결했어요! 🎉</p>
+</main>
+<script>
+{
+const R=100,C=150,DG=Math.PI/180;
+const mk=(vb='0 0 300 300')=>{
+  const o=[];
+  const P=(a,r=R,c=[C,C])=>[+(c[0]+r*Math.cos(a*DG)).toFixed(1),+(c[1]-r*Math.sin(a*DG)).toFixed(1)];
+  const dir=(v,p)=>Math.atan2(v[1]-p[1],p[0]-v[0])/DG;
+  const g={O:[C,C],P,
+    raw:s=>o.push(s),
+    ring:()=>o.push(`<circle class="ring" cx="${C}" cy="${C}" r="${R}"/>`),
+    line:(p,q,c='ln')=>o.push(`<line class="${c}" x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}"/>`),
+    poly:(ps,c)=>o.push(`<polygon class="${c}" points="${ps.join(' ')}"/>`),
+    sec:(a0,d,c)=>o.push(`<path class="${c}" d="M${C},${C} L${P(a0)} A${R} ${R} 0 ${d>180?1:0} 0 ${P(a0+d)} Z"/>`),
+    hl:(a0,d,c,r=R,cen=[C,C])=>o.push(`<path class="${c}" d="M${P(a0,r,cen)} A${r} ${r} 0 ${d>180?1:0} 0 ${P(a0+d,r,cen)}"/>`),
+    t:(p,s,c='')=>o.push(`<text class="t ${c}" x="${p[0]}" y="${p[1]}">${s}</text>`),
+    pl:(a,s,r=R+16)=>g.t(P(a,r),s),
+    dot:(p=[C,C])=>o.push(`<circle class="dot" cx="${p[0]}" cy="${p[1]}" r="3.8"/>`),
+    ang:(v,p1,p2,l,c='',r=18,lr=34)=>{
+      let d1=dir(v,p1),d=(dir(v,p2)-d1+720)%360;if(d>180){d1=dir(v,p2);d=360-d}
+      o.push(`<path class="am" d="M${P(d1,r,v)} A${r} ${r} 0 0 0 ${P(d1+d,r,v)}"/>`);
+      if(l)g.t(P(d1+d/2,lr,v),l,c?c:'sm');
+    },
+    ca:(a0,d,l,c='')=>{const r=d<30?26:18;o.push(`<path class="am" d="M${P(a0,r)} A${r} ${r} 0 ${d>180?1:0} 0 ${P(a0+d,r)}"/>`);if(l)g.t(P(a0+d/2,d<30?46:(l.length>4?50:36)),l,c||'sm')},
+    rt:(v,a0,s=12)=>{const a=P(a0,s,v),b=P(a0+90,s,v);o.push(`<path class="am" d="M${a} L${a[0]+b[0]-v[0]},${a[1]+b[1]-v[1]} L${b}"/>`)},
+    tick:(p,q,n=1)=>{const mx=(p[0]+q[0])/2,my=(p[1]+q[1])/2,dx=q[0]-p[0],dy=q[1]-p[1],L=Math.hypot(dx,dy),nx=-dy/L*6,ny=dx/L*6,ux=dx/L*2.5,uy=dy/L*2.5;
+      for(let i=0;i<n;i++){const k=(i-(n-1)/2)*2;g.line([mx+nx+ux*k,my+ny+uy*k],[mx-nx+ux*k,my-ny+uy*k])}},
+    par:(p,q)=>{const mx=(p[0]+q[0])/2,my=(p[1]+q[1])/2,dx=q[0]-p[0],dy=q[1]-p[1],L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L;
+      o.push(`<path class="ln" d="M${mx-ux*7-uy*5},${my-uy*7+ux*5} L${mx},${my} L${mx-ux*7+uy*5},${my-uy*7-ux*5}"/>`)}
+  };
+  return [g,()=>`<svg viewBox="${vb}" role="img" aria-label="문제 그림">${o.join('')}</svg>`];
+};
+const F={
+1:()=>{const[g,e]=mk();const A=g.P(150),B=g.P(210),Cc=g.P(-30);g.ring();g.line(g.O,A,'ln dash');g.line(A,B);g.line(B,g.O);g.line(g.O,Cc);g.dot();
+  g.pl(150,'A');g.pl(210,'B');g.pl(-30,'C');g.t([C+4,C+18],'O');const m=g.P(150,50);g.t([m[0]+10,m[1]-14],'5 cm','sm');return e()},
+3:()=>{const[g,e]=mk();g.hl(120,60,'h1');g.hl(20,100,'h2');g.ring();g.line(g.P(180),g.P(0));g.line(g.O,g.P(120));g.line(g.O,g.P(20));
+  g.ca(120,60,'60°');g.ca(0,20,'20°');g.dot();g.pl(180,'A');g.pl(0,'B');g.pl(120,'D');g.pl(20,'C');g.t([C,C+18],'O');
+  g.t(g.P(150,R+30),'18 cm');g.t(g.P(70,R+22),'?','x');return e()},
+4:()=>{const[g,e]=mk();g.hl(105,24,'h1');g.hl(-10,40,'h2');g.hl(210,120,'h1');g.ring();
+  [105,129,-10,30,210,330].forEach(a=>g.line(g.O,g.P(a)));
+  g.ca(105,24,'y°','x');g.ca(-10,40,'40°');g.ca(210,120,'120°');g.dot();g.t([C-14,C-10],'O');
+  g.t(g.P(117,R+26),'9 cm');g.t(g.P(10,R+30),'x cm','x');g.t(g.P(270,R+20),'45 cm');return e()},
+5:()=>{const[g,e]=mk();g.hl(60,120,'h1');g.hl(0,60,'h1');g.ring();g.line(g.P(180),g.P(0));g.line(g.O,g.P(60));
+  g.ca(60,120,'?','x');g.dot();g.pl(180,'A');g.pl(60,'B');g.pl(0,'C');g.t([C,C+18],'O');return e()},
+6:()=>{const[g,e]=mk();const A=g.P(180),B=g.P(210),Cc=g.P(330);g.ring();g.line(A,g.O);g.line(g.O,B);g.line(B,Cc);g.line(g.O,Cc);
+  g.par(A,g.O);g.par(B,Cc);g.ang(B,Cc,g.O,'x','x',22,40);g.dot();g.pl(180,'A');g.pl(210,'B');g.pl(330,'C');g.t([C,C-16],'O');return e()},
+7:()=>{const[g,e]=mk('0 70 300 155');const c=[150,205],r=110,P=(a)=>g.P(a,r,c);const A=P(180),B=P(0),Cc=P(90),D=P(45);
+  g.hl(90,90,'h1',r,c);g.hl(0,45,'h2',r,c);g.raw(`<path class="ring" d="M${B} A${r} ${r} 0 0 0 ${A} Z"/>`);
+  g.line(A,Cc);g.line(c,D);g.par(A,Cc);g.par(c,D);g.ang(A,B,Cc,'45°','sm',22,40);g.dot(c);
+  g.t([A[0]-4,A[1]+14],'A');g.t([B[0]+4,B[1]+14],'B');g.t([c[0],c[1]+14],'O');g.t([Cc[0],Cc[1]-12],'C');g.t(g.P(45,r+14,c),'D');
+  g.t(g.P(135,r+26,c),'14 cm');g.t(g.P(22,r+18,c),'?','x');return e()},
+8:()=>{const[g,e]=mk('0 0 360 300');const A=g.P(180),B=g.P(0),D=g.P(-25),Cc=g.P(255),E=[+(C+2*R*Math.cos(25*DG)).toFixed(1),C];
+  g.hl(-25,25,'h1');g.hl(180,75,'h2');g.ring();g.line(A,E);g.line(Cc,E);g.line(g.O,D);g.tick(g.O,D,2);g.tick(D,E,2);g.dot();
+  g.pl(180,'A');g.t([B[0]+8,B[1]-12],'B');g.pl(255,'C');g.t(g.P(-27,R+16),'D');g.t([E[0]+12,E[1]],'E');g.t([C-2,C-14],'O');
+  const m=g.P(-12.5);g.line([m[0]+3,m[1]],[282,122],'lead-l');g.t([296,112],'3 cm');g.t(g.P(217,R+20),'?','x');return e()},
+9:()=>{const[g,e]=mk();g.sec(115,40,'f1');g.sec(240,20,'f1');g.ring();[115,155,240,260].forEach(a=>g.line(g.O,g.P(a)));
+  g.ca(115,40,'');g.ca(240,20,'');g.dot();g.pl(115,'A');g.pl(155,'B');g.pl(240,'C');g.pl(260,'D');g.t([C+14,C-2],'O');
+  g.t([C+60,C-34],'3x°−5°','x');g.t([C+60,C+30],'2x°−10°','x');
+  g.line(g.P(135,30),[C+30,C-34],'lead-l');g.line(g.P(250,30),[C+28,C+30],'lead-l');return e()},
+10:()=>{const[g,e]=mk();g.sec(0,60,'f1');g.sec(180,90,'f1');g.ring();g.line(g.P(180),g.P(0));g.line(g.O,g.P(270));g.line(g.O,g.P(60));
+  g.ca(0,60,'60°');g.rt(g.O,180);g.dot();g.pl(60,'A');g.pl(0,'B');g.pl(180,'C');g.pl(270,'D');g.t([C+10,C-12],'O');
+  g.t(g.P(225,58),'30 cm²');g.t(g.P(30,64),'?','x');return e()},
+11:()=>{const[g,e]=mk();g.sec(135,40,'f2');g.sec(40,40,'f2');g.sec(-105,120,'f2');g.ring();
+  [135,175,40,80,-105,15].forEach(a=>g.line(g.O,g.P(a)));g.line(g.P(-105),g.P(15));
+  g.ca(135,40,'40°');g.ca(40,40,'40°');g.dot();g.t([C+4,C+16],'O');
+  [[135,'E'],[175,'F'],[80,'D'],[40,'C'],[15,'B'],[-105,'A']].forEach(([a,s])=>g.pl(a,s));
+  g.t(g.P(155,70),'12 cm²','sm');g.t(g.P(-45,64),'36 cm²','sm');return e()},
+12:()=>{const[g,e]=mk();const a=[70,22.8,-24.4,-71.6].map(x=>g.P(x));const[A,D,Cc,B]=a;
+  g.poly([g.O,A,D,Cc,B],'f2');g.ring();g.line(g.O,A);g.line(g.O,B);g.line(A,D);g.line(D,Cc);g.line(Cc,B);g.line(g.O,D,'ln dash');g.line(g.O,Cc,'ln dash');
+  g.dot();g.t([C-14,C],'O');g.pl(70,'A');g.pl(22.8,'D');g.pl(-24.4,'C');g.pl(-71.6,'B');
+  const m1=g.P(70,50);g.t([m1[0]-28,m1[1]],'10 cm','sm');g.t([(A[0]+D[0])/2-22,(A[1]+D[1])/2+4],'8 cm','sm');return e()}
+};
+const QS=[
+{n:1,tag:'원과 부채꼴',type:'mc',q:'다음 중 그림의 원 O에 대한 설명으로 옳지 <u>않은</u> 것은?',ans:3,
+ opts:['<span class="ov">AC</span>가 원의 지름이면 ∠AOC의 크기는 180°이다.','원 위의 두 점 B, C를 양 끝 점으로 하는 호는 2개이다.','가장 긴 현의 길이는 알 수 없다.','호 AC와 두 반지름 OA, OC로 둘러싸인 도형은 활꼴이다.','<span class="ov">AB</span> = <span class="ov">OB</span>이면 호 AB에 대한 중심각의 크기는 60°이다.'],
+ why:['A, O, C가 한 직선 위에 있으니 180°예요.','작은 호와 큰 호, 2개가 있어요.','가장 긴 현은 지름이고, 반지름이 5 cm이니 지름은 10 cm로 <b>알 수 있어요</b>.','AC가 지름이면 이 도형은 반원 — 부채꼴이면서 활꼴이에요.','OA = OB = AB이면 정삼각형이라 중심각은 60°예요.'],
+ hints:['그림에서 반지름은 몇 cm인가요?','원에서 가장 긴 현은 무엇일까요?']},
+{n:2,tag:'원과 부채꼴',type:'mc',q:'반지름의 길이가 15 cm인 원에서 길이가 가장 긴 현의 길이는?',ans:3,
+ opts:['20 cm','25 cm','30 cm','35 cm','40 cm'],why:null,sol:'가장 긴 현은 지름이에요. 지름 = 2 × 15 = 30 cm',
+ hints:['원에서 가장 긴 현은 원의 중심을 지나요.','중심을 지나는 현 = 지름 = 반지름 × 2']},
+{n:3,tag:'중심각의 크기와 호의 길이',type:'num',q:'<span class="ov">AB</span>는 원 O의 지름이고 호 AD = 18 cm, ∠AOD = 60°, ∠BOC = 20°일 때, 호 CD의 길이를 구하시오.',
+ inp:[['호 CD =',30,'cm']],hints:['AB가 지름이므로 ∠AOD + ∠DOC + ∠COB = 180°','∠COD = 180° − 60° − 20° = 100°','60 : 100 = 18 : (호 CD)'],sol:'∠COD = 100°이고 60 : 100 = 18 : x → 60x = 1800 → 호 CD = 30 cm'},
+{n:4,tag:'중심각의 크기와 호의 길이',type:'num',q:'다음 그림의 원 O에서 <i>x</i>, <i>y</i>의 값을 차례대로 구하시오.',
+ inp:[['<i>x</i> =',15,''],['<i>y</i> =',24,'']],hints:['기준은 중심각 120° ↔ 호 45 cm예요.','40 : 120 = x : 45','y : 120 = 9 : 45'],sol:'40°는 120°의 1/3 → x = 45 ÷ 3 = 15<br>9 cm는 45 cm의 1/5 → y = 120 ÷ 5 = 24'},
+{n:5,tag:'중심각의 크기와 호의 길이의 비',type:'num',q:'<span class="ov">AC</span>는 원 O의 지름이고 호 AB : 호 BC = 2 : 1일 때, ∠AOB의 크기를 구하시오.',
+ inp:[['∠AOB =',120,'°']],hints:['AC가 지름이므로 ∠AOB + ∠BOC = 180°','호의 길이의 비 = 중심각의 크기의 비 → ∠AOB : ∠BOC = 2 : 1'],sol:'∠AOB = 180° × 2/(2+1) = 120°'},
+{n:6,tag:'호의 길이 구하기 (1) - 평행선이 주어진 경우',type:'num',q:'원 O에서 <span class="ov">AO</span> ∥ <span class="ov">BC</span>이고 호 BC = 4 × 호 AB일 때, ∠<i>x</i>의 크기를 구하시오.',
+ inp:[['∠<i>x</i> =',30,'°']],hints:['AO ∥ BC이므로 엇각: ∠AOB = ∠OBC = ∠x','OB = OC(반지름)이므로 △OBC는 이등변삼각형 → ∠OCB = ∠x, ∠BOC = 180° − 2∠x','호 BC = 4 × 호 AB이므로 ∠BOC = 4 × ∠AOB = 4∠x'],sol:'180 − 2x = 4x → 6x = 180 → ∠x = 30°'},
+{n:7,tag:'호의 길이 구하기 (2) - 보조선을 그어 호의 길이 구하기',type:'num',q:'반원 O에서 <span class="ov">AC</span> ∥ <span class="ov">OD</span>이고 ∠CAO = 45°, 호 AC = 14 cm일 때, 호 BD의 길이를 구하시오.',
+ inp:[['호 BD =',7,'cm']],hints:['보조선 OC를 그어 보세요. OA = OC이므로 △AOC는 이등변삼각형이에요.','∠OCA = 45° → ∠AOC = 180° − 45° − 45° = 90°','AC ∥ OD이므로 동위각: ∠DOB = ∠CAO = 45°'],sol:'∠AOC = 90° ↔ 14 cm, ∠BOD = 45°는 그 절반 → 호 BD = 7 cm'},
+{n:8,tag:'호의 길이 구하기 (3) - 지름과 현의 연장선',type:'num',q:'점 E는 지름 AB의 연장선과 현 CD의 연장선의 교점이다. <span class="ov">DO</span> = <span class="ov">DE</span>, 호 BD = 3 cm일 때, 호 AC의 길이를 구하시오.',
+ inp:[['호 AC =',9,'cm']],hints:['∠BOD = ∠x라 하면, DO = DE이므로 ∠DEO = ∠x','△ODE의 외각: ∠ODC = ∠x + ∠x = 2∠x, OC = OD이므로 ∠OCD = 2∠x','△OCE의 외각: ∠AOC = ∠OCE + ∠OEC = 2∠x + ∠x = 3∠x'],sol:'호 AC의 중심각은 호 BD의 중심각의 3배 → 호 AC = 3 × 3 = 9 cm'},
+{n:9,tag:'중심각의 크기와 부채꼴의 넓이',type:'num',q:'부채꼴 AOB의 넓이가 부채꼴 COD의 넓이의 2배일 때, <i>x</i>의 값을 구하시오.',
+ inp:[['<i>x</i> =',15,'']],hints:['넓이가 2배이면 중심각의 크기도 2배예요.','3x − 5 = 2(2x − 10)'],sol:'3x − 5 = 4x − 20 → x = 15'},
+{n:10,tag:'중심각의 크기와 부채꼴의 넓이',type:'num',q:'<span class="ov">BC</span>를 지름으로 하는 원 O에서 ∠AOB = 60°, ∠COD = 90°이고 부채꼴 COD의 넓이가 30 cm²일 때, 부채꼴 AOB의 넓이를 구하시오.',
+ inp:[['넓이 =',20,'cm²']],hints:['90° ↔ 30 cm²예요.','60 : 90 = (넓이) : 30'],sol:'60°는 90°의 2/3 → 30 × 2/3 = 20 cm²'},
+{n:11,tag:'중심각의 크기와 현의 길이',type:'mc',q:'다음 그림에 대한 설명 중 옳은 것은?',ans:1,
+ opts:['∠AOB = 120°','<span class="ov">CD</span> = 호 EF','3 × 호 AB = 호 CD','<span class="ov">AB</span> = 3<span class="ov">CD</span>','삼각형 AOB의 넓이는 부채꼴 EOF의 넓이의 3배이다.'],
+ why:['넓이 36 cm²는 12 cm²의 3배 → 중심각도 3배, 40° × 3 = 120°','현(선분)과 호(곡선)는 길이가 달라요. 같은 건 현 CD = 현 EF예요.','호 AB가 호 CD의 3배예요. 반대로 쓰여 있어요.','현의 길이는 중심각에 정비례하지 않아요.','3배인 것은 <b>부채꼴</b> AOB예요. 삼각형 AOB는 부채꼴보다 작아요.'],
+ hints:['40° ↔ 12 cm²이면 36 cm²인 부채꼴의 중심각은?','현의 길이는 중심각에 정비례할까요?']},
+{n:12,tag:'중심각의 크기와 현의 길이',type:'num',q:'반지름의 길이가 10 cm인 원 O에서 ∠BOC = ∠COD = ∠DOA이고 <span class="ov">AD</span> = 8 cm일 때, 색칠한 부분의 둘레의 길이를 구하시오.',
+ inp:[['둘레 =',44,'cm']],hints:['중심각의 크기가 같으면 현의 길이도 같아요: AD = DC = CB','둘레 = OA + OB + AD + DC + CB'],sol:'10 + 10 + 8 × 3 = 44 cm'}
+];
+const N=QS.length,st={};
+const card=q=>{
+  const nn=String(q.n).padStart(2,'0');
+  let b=`<article class="card" id="q${q.n}" data-n="${q.n}"><div class="tag">[${q.tag}]</div>
+  <div class="qh"><span class="num">${nn}.</span><div class="q">${q.q}</div></div>`;
+  if(F[q.n])b+=`<div class="fig">${F[q.n]()}</div>`;
+  if(q.type==='mc')b+=`<div class="opts">${q.opts.map((o,i)=>`<button type="button" data-act="mc" data-i="${i+1}"><b>${'①②③④⑤'[i]}</b><span>${o}</span></button>`).join('')}</div>`;
+  else b+=`<form class="ans">${q.inp.map((x,i)=>`<label for="in${q.n}-${i}">${x[0]}</label><input id="in${q.n}-${i}" type="number" inputmode="decimal" step="any" autocomplete="off">${x[2]?`<span class="u">${x[2]}</span>`:''}`).join('')}<button class="main" type="submit">확인</button></form>`;
+  b+=`<div class="btns"><button type="button" data-act="hint">힌트 (0/${q.hints.length})</button><button type="button" class="ghost" data-act="sol">풀이 보기</button></div><div class="fb" role="status"></div></article>`;
+  return b;
+};
+const fb=(n,cls,title,html)=>{const f=document.querySelector(`#q${n} .fb`);f.className='fb show '+cls;f.innerHTML=`<strong>${title}</strong>${html}`};
+const ansText=q=>q.type==='mc'?'①②③④⑤'[q.ans-1]:q.inp.map(x=>`${x[0].replace(' =','').replace(/<[^>]+>/g,'')} = ${x[1]}${x[2]==='°'?'°':x[2]?' '+x[2]:''}`).join(', ');
+const solHtml=(q,c)=>{
+  if(q.type==='mc'&&q.why){c.querySelectorAll('.opts button').forEach((b,i)=>b.classList.add(i+1===q.ans?'right':'x'));
+    return q.why.map((w,i)=>`<div>${i+1===q.ans?'👉':'·'} <b>${'①②③④⑤'[i]}</b> ${w}</div>`).join('')}
+  return `<ol>${q.hints.map(h=>`<li>${h}</li>`).join('')}</ol><div style="margin-top:6px"><b>${q.sol}</b></div>`;
+};
+const score=()=>{
+  const d=QS.filter(q=>st[q.n].done).length;
+  document.getElementById('sc').textContent=`${d} / ${N}`;
+  document.getElementById('bar').style.width=d/N*100+'%';
+  document.getElementById('dots').innerHTML=QS.map(q=>`<a href="#q${q.n}" class="${st[q.n].done?'done':''}" aria-label="${q.n}번 문제">${q.n}</a>`).join('');
+  document.getElementById('all').classList.toggle('show',d===N);
+};
+const solve=n=>{st[n].done=true;document.getElementById('q'+n).classList.add('solved');score()};
+const init=()=>{QS.forEach(q=>st[q.n]={done:false,h:0});document.getElementById('list').innerHTML=QS.map(card).join('');score()};
+const list=document.getElementById('list');
+list.addEventListener('submit',e=>{
+  e.preventDefault();
+  const c=e.target.closest('.card'),q=QS[c.dataset.n-1];
+  const vals=[...c.querySelectorAll('.ans input')].map(i=>i.value.trim());
+  if(vals.some(v=>v==='')){fb(q.n,'no','값을 입력해 주세요','빈칸을 모두 채우고 확인을 누르세요.');return}
+  const right=q.inp.map((x,i)=>Math.abs(Number(vals[i])-x[1])<1e-9);
+  if(right.every(Boolean)){fb(q.n,'ok',`정답이에요! ${ansText(q)}`,`<b>${q.sol}</b>`);solve(q.n)}
+  else fb(q.n,'no','다시 해 볼까요?',q.inp.length>1?`${q.inp.map((x,i)=>`${x[0].replace(/<[^>]+>/g,'').replace(' =','')}: ${right[i]?'맞았어요 ✔':'다시!'}`).join(' · ')}`:'힌트를 열어 단계별로 따라가 보세요.');
+});
+list.addEventListener('click',e=>{
+  const b=e.target.closest('button[data-act]');if(!b)return;
+  const c=b.closest('.card'),q=QS[c.dataset.n-1],s=st[q.n],a=b.dataset.act;
+  if(a==='mc'){
+    const i=+b.dataset.i;
+    if(i===q.ans){c.querySelectorAll('.opts button').forEach(x=>x.classList.remove('wrong'));b.classList.add('right');
+      fb(q.n,'ok',`정답이에요! ${'①②③④⑤'[i-1]}`,q.why?solHtml(q,c):`<b>${q.sol}</b>`);solve(q.n)}
+    else{b.classList.add('wrong');fb(q.n,'no','다시 생각해 볼까요?',q.why?q.why[i-1].replace(/^/,'이 보기는 '+(q.n===1?'옳은 설명이에요. ':'옳지 않아요. ')):'힌트를 열어 보세요.')}
+  }
+  if(a==='hint'){
+    s.h=Math.min(s.h+1,q.hints.length);
+    fb(q.n,'hint',`힌트 ${s.h} / ${q.hints.length}`,`<ol>${q.hints.slice(0,s.h).map(h=>`<li>${h}</li>`).join('')}</ol>`);
+    b.textContent=`힌트 (${s.h}/${q.hints.length})`;
+  }
+  if(a==='sol')fb(q.n,'hint',`풀이 · 답 ${ansText(q)}`,solHtml(q,c));
+});
+document.getElementById('reset').addEventListener('click',init);
+init();
+}
+</script>
+<div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gateT"><form id="gateF" novalidate>
+<h2 id="gateT">입장하기</h2><p>학번과 이름을 적어야 활동을 시작할 수 있어요.</p>
+<label>학번 <input id="gS" inputmode="numeric" maxlength="6" placeholder="예) 10101" autocomplete="off"></label>
+<label>이름 <input id="gN" maxlength="12" placeholder="예) 홍길동" autocomplete="off"></label>
+<div class="err" id="gE" role="alert"></div>
+<button class="main" type="submit">시작하기</button></form></div>
+<script>
+{
+const sid=document.getElementById('sid'),nm=document.getElementById('sname'),all=document.getElementById('all'),base=all.textContent,key='circle-act-who';
+try{const v=JSON.parse(localStorage.getItem(key)||'{}');sid.value=v.s||'';nm.value=v.n||''}catch(e){}
+const save=()=>{try{localStorage.setItem(key,JSON.stringify({s:sid.value,n:nm.value}))}catch(e){}};
+const paint=()=>{if(!all.classList.contains('show')){all.textContent=base;return}
+  const who=[sid.value.trim(),nm.value.trim()].filter(Boolean).join(' ');const d=new Date(),t=`${d.getMonth()+1}월 ${d.getDate()}일 ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+  all.textContent=(who?who+' 학생, ':'학번과 이름을 적어 주세요! ')+base+' ('+t+' 완료)'};
+sid.addEventListener('input',()=>{save();paint()});nm.addEventListener('input',()=>{save();paint()});
+const watch=new MutationObserver(()=>{watch.disconnect();paint();watch.observe(all,{attributes:true,attributeFilter:['class']})});
+watch.observe(all,{attributes:true,attributeFilter:['class']});
+const gate=document.getElementById('gate'),gS=document.getElementById('gS'),gN=document.getElementById('gN'),gE=document.getElementById('gE');
+gS.value=sid.value;gN.value=nm.value;document.body.classList.add('locked');setTimeout(()=>(gS.value?gN:gS).focus(),50);
+gS.addEventListener('input',()=>{gS.value=gS.value.replace(/[^0-9]/g,'')});
+document.getElementById('gateF').addEventListener('submit',e=>{e.preventDefault();
+  const s=gS.value.trim(),n=gN.value.trim();
+  if(!/^[0-9]{4,6}$/.test(s)){gE.textContent='학번을 숫자로 바르게 적어 주세요. (예: 10101)';gS.focus();return}
+  if(n.length<2){gE.textContent='이름을 적어 주세요.';gN.focus();return}
+  sid.value=s;nm.value=n;save();paint();gate.hidden=true;document.body.classList.remove('locked')});
+}
+</script>
+<style>.send{max-width:1180px;margin:0 auto 56px;padding:0 max(5vw,16px)}.send div{background:var(--card);border:2px solid var(--blue);border-radius:18px;padding:18px 20px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}.send p{margin:0;font-weight:700;font-size:18px}.send small{display:block;font-weight:400;font-size:14px;color:var(--sub);margin-top:2px}.send a{display:inline-flex;align-items:center;min-height:50px;padding:0 24px;border-radius:25px;background:var(--blue);color:var(--card);font-weight:700;font-size:17px;text-decoration:none}.send a:focus-visible{outline:3px solid var(--hi);outline-offset:2px}.send a[aria-disabled=true]{opacity:.45;pointer-events:none}</style>
+<section class="send" aria-label="결과 제출"><div><p><span id="sendT">결과 제출</span><small>다 풀었으면 버튼을 눌러 선생님께 결과를 보내세요. 새 창에 ‘제출 완료!’가 보이면 끝이에요.</small></p><a id="sendA" href="#" target="_blank" rel="noopener">결과 제출하기</a></div></section>
+<script>
+{
+const U="https://script.google.com/macros/s/AKfycbyoM94f15XixO9wxhp8C96UDISVd4RnfT_Yo7WMgO6EyD9ZFEItAGWdto8Kzr3URbLX/exec",ACT="활동4 원과 부채꼴 종합 연습";
+const a=document.getElementById('sendA'),sc=document.getElementById('sc'),sid=document.getElementById('sid'),nm=document.getElementById('sname');
+const upd=()=>{const m=(sc&&(sc.textContent||'').match(/(\d+)\s*\/\s*(\d+)/))||['',String(document.querySelectorAll('.card.solved').length),String(document.querySelectorAll('.card').length)];const s=sid.value.trim(),n=nm.value.trim();
+  a.setAttribute('aria-disabled',String(!(/^[0-9]{4,6}$/.test(s)&&n.length>=2)));
+  a.href=U+'?'+new URLSearchParams({act:ACT,sid:s,name:n,score:m[1],total:m[2]}).toString();
+  document.getElementById('sendT').textContent='결과 제출 · '+m[1]+' / '+m[2]+' 해결'};
+const ob=new MutationObserver(upd);ob.observe(sc||document.querySelector('main'),{childList:true,characterData:true,subtree:true,attributes:!sc});
+sid.addEventListener('input',upd);nm.addEventListener('input',upd);
+const gf=document.getElementById('gateF');if(gf)gf.addEventListener('submit',()=>setTimeout(upd,0));
+upd();
+}
+</script>
+<a href="../index.html" id="home-btn" aria-label="수학 활동실로 돌아가기" style="position:fixed;left:12px;bottom:12px;z-index:99999;background:#24303a;color:#fff;font:600 13px 'Noto Sans KR',sans-serif;padding:7px 12px;border-radius:999px;text-decoration:none;opacity:.85;box-shadow:0 2px 8px rgba(0,0,0,.2)">⌂ 활동실</a>
+</body>
+</html>

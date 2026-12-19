@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>방정식 하늘 계단</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 쉬는 시간 미니게임처럼 빠르고 경쾌하게, 틀리면 짧고 친절하게 이유를 보여 준다.
+   IDEA: 구름 위로 이어진 100층 계단 — 방정식 하나가 계단 한 칸, O/X로 한 칸씩 오른다.
+   PICTURE: 하늘 장면 속 대각선 계단 위의 수달, 정답마다 한 칸 폴짝, 카메라가 따라 올라간다.
+   COLOUR and TYPE: 하늘 파랑 그라데이션 필드, 흰 계단과 카드, O 파랑 #2f80ed, X 코랄 #ff5a5f, 수달 갈색. 제목·숫자 Jua, 본문 Noto Sans KR.
+   LAYOUT: 상단 상태 바, 장면이 위 절반, 아래에 큰 방정식 카드와 O/X 버튼. 넓은 화면은 장면과 문제를 나란히. */
+:root{color-scheme:light dark;--sky1:light-dark(#6ec1ff,#0d2244);--sky2:light-dark(#d9f0ff,#1d3a66);--card:light-dark(#ffffff,#14223a);--ink:light-dark(#16304f,#e7f0fb);--mut:light-dark(#5d7593,#9db3cf);--line:light-dark(#e3edf7,#2a3d5c);--o:#2f80ed;--x:#ff5a5f;--gold:#ffc23c;--step:light-dark(#ffffff,#d9e6f5);--stepS:light-dark(#b9d6f0,#7d97b8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:linear-gradient(var(--sky1),var(--sky2)) fixed;color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:1100px;margin:0 auto;padding:clamp(12px,2.4vw,26px) max(3vw,12px)}
+.bar{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin-bottom:12px}
+.bar h1{font:400 clamp(26px,3.6vw,36px)/1.05 "Jua";color:#fff;margin:0;flex:1 1 220px;text-shadow:0 2px 0 rgba(0,0,0,.12)}
+.chip{background:rgba(255,255,255,.85);color:#16304f;border-radius:999px;padding:5px 14px;font:400 20px "Jua";white-space:nowrap}
+.chip.warn{background:var(--x);color:#fff}
+.btn{min-height:48px;padding:0 20px;border-radius:16px;border:0;background:#fff;color:#16304f;font-weight:700;font-size:17px;box-shadow:0 5px 0 rgba(22,48,79,.22)}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(22,48,79,.22)}
+.btn.go{background:var(--gold)}
+.btn.sm{min-height:44px;font-size:15px;padding:0 14px}
+.play{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:stretch}
+.scene{position:relative;border-radius:24px;overflow:hidden;background:linear-gradient(var(--sky1),var(--sky2));box-shadow:0 8px 0 rgba(22,48,79,.18);min-height:340px}
+.scene svg{position:absolute;inset:0;width:100%;height:100%}
+.cam,.ot{transition:transform .45s cubic-bezier(.3,1.4,.5,1)}
+.fx{position:absolute;left:50%;top:18%;transform:translateX(-50%);font:400 30px "Jua";color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.2);pointer-events:none;opacity:0}
+.fx.show{animation:fx .8s ease-out}
+@keyframes fx{0%{opacity:0;transform:translate(-50%,10px)}20%{opacity:1}100%{opacity:0;transform:translate(-50%,-30px)}}
+.qcard{background:var(--card);border-radius:24px;padding:20px;box-shadow:0 8px 0 rgba(22,48,79,.18);display:flex;flex-direction:column;gap:12px}
+.zone{font-size:14px;color:var(--mut);margin:0}
+.eq{font:400 clamp(34px,5vw,50px)/1.1 "Jua";margin:0;word-break:keep-all}
+.cand{font:400 clamp(22px,3vw,28px)/1.2 "Jua";margin:0}
+.cand b{background:var(--gold);color:#16304f;border-radius:10px;padding:0 10px;font-weight:400}
+.ox{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:auto}
+.ox button{min-height:96px;border:0;border-radius:22px;color:#fff;font:400 54px/1 "Jua";box-shadow:0 7px 0 rgba(0,0,0,.2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.ox button small{font:500 13px "Noto Sans KR";opacity:.9}
+.ox .o{background:var(--o)}.ox .x{background:var(--x)}
+.ox button:active{transform:translateY(4px);box-shadow:0 3px 0 rgba(0,0,0,.2)}
+.tbar{height:10px;background:var(--line);border-radius:999px;overflow:hidden}
+.tbar i{display:block;height:100%;background:var(--o);transition:width .25s linear}
+/* screens */
+.screen{background:var(--card);border-radius:26px;padding:clamp(18px,3vw,30px);box-shadow:0 8px 0 rgba(22,48,79,.18)}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,260px);gap:18px;align-items:center}
+.hero h2{font:400 clamp(30px,4.4vw,44px)/1.08 "Jua";margin:0 0 8px;text-wrap:balance}
+.seg{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+.seg button{min-height:48px;padding:0 18px;border-radius:14px;border:2px solid var(--line);background:transparent;color:var(--ink);font:400 20px "Jua"}
+.seg button.on{border-color:var(--o);background:color-mix(in srgb,var(--o) 14%,transparent)}
+.keys{color:var(--mut);font-size:14px}
+details{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+summary{font:400 20px "Jua";cursor:pointer;min-height:44px;display:flex;align-items:center}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:8px}
+.sum div{background:color-mix(in srgb,var(--o) 8%,var(--card));border-radius:14px;padding:12px 14px}
+.sum b{font:400 19px "Jua";display:block;margin-bottom:2px}
+.modal{position:fixed;inset:0;background:rgba(10,25,50,.5);display:none;align-items:center;justify-content:center;padding:14px;z-index:5}
+.modal.show{display:flex}
+.mbox{background:var(--card);border-radius:24px;padding:22px;max-width:460px;width:100%;box-shadow:0 10px 0 rgba(0,0,0,.2)}
+.mbox h2{font:400 32px/1.1 "Jua";margin:0 0 8px}
+.mbox .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.mbox .row .btn{flex:1}
+.calc{background:color-mix(in srgb,var(--x) 10%,var(--card));border-radius:14px;padding:10px 14px;line-height:1.8;font-variant-numeric:tabular-nums}
+.stat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;text-align:center;margin:10px 0}
+.stat div{background:color-mix(in srgb,var(--o) 8%,var(--card));border-radius:14px;padding:8px}
+.stat b{font:400 30px "Jua";display:block}.stat span{font-size:13px;color:var(--mut)}
+.review{max-height:170px;overflow:auto;font-size:14px;border-top:1px solid var(--line);margin-top:6px;padding-top:6px}
+.review p{margin:4px 0}
+@media(prefers-reduced-motion:reduce){.cam,.ot{transition:none}.fx.show{animation:none}}
+@media(max-width:820px){.play{grid-template-columns:minmax(0,1fr)}.scene{min-height:260px}.hero{grid-template-columns:minmax(0,1fr)}.hero svg{max-width:180px;margin:auto}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <g id="otter">
+    <ellipse cx="0" cy="-4" rx="20" ry="5" fill="rgba(0,0,0,.15)"/>
+    <path d="M14,-14 q18,2 20,-16 q-8,10 -20,8z" fill="#7a4a2e"/>
+    <ellipse cx="0" cy="-24" rx="16" ry="19" fill="#9a6240"/>
+    <ellipse cx="0" cy="-20" rx="10" ry="13" fill="#e8c9a4"/>
+    <circle cx="0" cy="-50" r="15" fill="#9a6240"/>
+    <circle cx="-12" cy="-61" r="4.5" fill="#7a4a2e"/><circle cx="12" cy="-61" r="4.5" fill="#7a4a2e"/>
+    <ellipse cx="0" cy="-44" rx="10" ry="7.5" fill="#e8c9a4"/>
+    <circle cx="-6" cy="-53" r="2.4" fill="#1d1d1d"/><circle cx="6" cy="-53" r="2.4" fill="#1d1d1d"/>
+    <circle cx="-5.3" cy="-53.8" r=".8" fill="#fff"/><circle cx="6.7" cy="-53.8" r=".8" fill="#fff"/>
+    <ellipse cx="0" cy="-47" rx="3.4" ry="2.4" fill="#3a2418"/>
+    <path d="M-3,-43 q3,3 6,0" stroke="#3a2418" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+    <path d="M-8,-45 l-9,-2 M-8,-43 l-9,1 M8,-45 l9,-2 M8,-43 l9,1" stroke="#3a2418" stroke-width=".8"/>
+    <ellipse cx="-13" cy="-28" rx="4" ry="7" fill="#7a4a2e" transform="rotate(25 -13 -28)"/>
+    <ellipse cx="13" cy="-28" rx="4" ry="7" fill="#7a4a2e" transform="rotate(-25 13 -28)"/>
+    <ellipse cx="-7" cy="-6" rx="6" ry="3.5" fill="#7a4a2e"/><ellipse cx="7" cy="-6" rx="6" ry="3.5" fill="#7a4a2e"/>
+  </g>
+  <g id="cloud"><ellipse cx="0" cy="0" rx="34" ry="13" fill="#fff"/><ellipse cx="-14" cy="-8" rx="16" ry="12" fill="#fff"/><ellipse cx="10" cy="-11" rx="18" ry="14" fill="#fff"/></g>
+</defs></svg>
+
+<div class="wrap">
+  <div class="bar">
+    <h1>방정식 하늘 계단</h1>
+    <span class="chip" id="cFloor" hidden></span>
+    <span class="chip" id="cHeart" hidden></span>
+    <span class="chip" id="cCombo" hidden></span>
+    <span class="chip" id="cTime" hidden></span>
+    <button class="btn sm" id="pauseBtn" hidden>일시 정지</button>
+  </div>
+
+  <section class="screen" id="home">
+    <div class="hero">
+      <div>
+        <h2>100층 O/X 등반</h2>
+        <p style="margin:0">계단마다 일차방정식과 x의 값이 하나씩 나와요. 그 값이 방정식의 <b>해가 맞으면 O</b>, 아니면 <b>X</b>! 맞힐 때마다 한 층씩 올라가요. 하트는 3개, 시간은 정해져 있어요.</p>
+        <div class="seg" id="timeSel" role="radiogroup" aria-label="제한 시간">
+          <button data-m="5" role="radio">5분</button><button data-m="10" role="radio">10분</button>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center">
+          <button class="btn go" id="startBtn">등반 시작하기</button>
+          <span class="keys">키보드: ← O · → X · Enter 계속 · Esc 일시 정지</span>
+        </div>
+        <p class="keys" id="bestTxt"></p>
+      </div>
+      <svg viewBox="-60 -90 120 100" aria-hidden="true"><use href="#cloud" x="-30" y="-60" opacity=".9"/><rect x="-46" y="-6" width="92" height="12" rx="4" fill="#fff" stroke="#b9d6f0"/><use href="#otter"/></svg>
+    </div>
+    <details>
+      <summary>핵심 정리 — 해인지 빠르게 판단하는 법</summary>
+      <div class="sum">
+        <div><b>대입해서 확인</b>x 자리에 그 값을 넣어 좌변과 우변을 계산해요. 두 값이 같으면 해(O), 다르면 해가 아니에요(X).</div>
+        <div><b>이항하면 부호가 바뀐다</b>x + 5 = 9 → x = 9 − 5. 반대쪽으로 넘긴 항은 +가 −로, −가 +로 바뀌어요.</div>
+        <div><b>x끼리, 수끼리</b>5x + 1 = 2x + 10 → 5x − 2x = 10 − 1 → 3x = 9 → x = 3</div>
+        <div><b>괄호는 분배법칙 먼저</b>2(x − 3) = x + 4 → 2x − 6 = x + 4 → x = 10. 괄호 안의 모든 항에 곱해요.</div>
+        <div><b>층별 난이도</b>1–20층 x ± a = b · 21–50층 ax + b = c · 51–80층 양변에 x · 81–100층 괄호</div>
+      </div>
+    </details>
+  </section>
+
+  <section class="play" id="play" hidden>
+    <div class="scene" id="scene">
+      <svg id="sky" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" role="img" aria-label="수달이 계단을 오르는 장면"></svg>
+      <div class="fx" id="fx"></div>
+    </div>
+    <div class="qcard">
+      <p class="zone" id="zone"></p>
+      <p class="eq" id="eq"></p>
+      <p class="cand">x = <b id="cand"></b> 은(는) 해일까?</p>
+      <div class="tbar" aria-hidden="true"><i id="tb"></i></div>
+      <div class="ox">
+        <button class="o" id="oBtn" aria-label="O, 해가 맞다">O<small>← 맞다</small></button>
+        <button class="x" id="xBtn" aria-label="X, 해가 아니다">X<small>→ 아니다</small></button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="modal" id="mWrong" role="dialog" aria-modal="true"><div class="mbox">
+  <h2 id="wTitle">앗, 하트 −1</h2>
+  <div id="wBody"></div>
+  <div class="row"><button class="btn go" id="wNext">계속 오르기</button></div>
+</div></div>
+<div class="modal" id="mPause" role="dialog" aria-modal="true"><div class="mbox" style="text-align:center">
+  <h2>일시 정지</h2><p>숨 고르고 다시 올라가요.</p>
+  <div class="row"><button class="btn" id="pHome">처음으로</button><button class="btn go" id="pResume">계속하기</button></div>
+</div></div>
+<div class="modal" id="mEnd" role="dialog" aria-modal="true"><div class="mbox">
+  <h2 id="eTitle">등반 종료!</h2>
+  <div class="stat"><div><b id="eFloor"></b><span>도달한 층</span></div><div><b id="eCombo"></b><span>최대 콤보</span></div><div><b id="eAcc"></b><span>정답률</span></div></div>
+  <p id="eMsg" style="margin:4px 0"></p>
+  <div class="review" id="eRev"></div>
+  <div class="row"><button class="btn" id="eHome">처음으로</button><button class="btn go" id="eRetry">다시 도전</button></div>
+</div></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[ri(0,a.length-1)];
+const neg=n=>n<0?'−'+Math.abs(n):''+n;
+function lin(a,b){let s='';if(a!==0)s=(a===1?'':a===-1?'−':neg(a))+'x';if(b!==0)s+=s?(b>0?' + ':' − ')+Math.abs(b):neg(b);return s||'0'}
+const isInt=v=>Number.isInteger(v);
+const jo=n=>{const m=Math.abs(n),d=m%10;return m!==0&&d===0?'을':[2,4,5,9].includes(d)?'를':'을'};
+
+/* 문제 만들기: 오답 후보는 학생들이 자주 하는 실수에서 */
+function makeQ(f){
+  const z=f<20?0:f<50?1:f<80?2:3, s=ri(-9,12);let q;
+  if(z===0){const p=ri(1,9),plus=Math.random()<.5,r=plus?s+p:s-p;
+    q={t:`${plus?'x + ':'x − '}${p} = ${neg(r)}`,L:x=>plus?x+p:x-p,R:()=>r,
+      m:[[plus?r+p:r-p,'이항할 때 부호를 바꾸지 않으면 나오는 값이에요.']],step:`x = ${neg(r)} ${plus?'−':'+'} ${p} = ${neg(s)}`}}
+  else if(z===1){const a=pick([2,3,4,5,-2,-3]),b=ri(-9,9)||5,c=a*s+b;
+    q={t:`${lin(a,b)} = ${neg(c)}`,L:x=>a*x+b,R:()=>c,
+      m:[[(c+b)/a,'상수항을 이항할 때 부호를 바꾸지 않으면 나오는 값이에요.'],[c-b,'양변을 x의 계수로 나누는 걸 잊으면 나오는 값이에요.'],[-s,'부호를 한 번 잘못 처리하면 나오는 값이에요.']],
+      step:`${lin(a,0)} = ${neg(c)} ${b>0?'−':'+'} ${Math.abs(b)} = ${neg(c-b)} → x = ${neg(s)}`}}
+  else if(z===2){const a=ri(2,7);let c=ri(-3,5);if(c===a||c===0)c=a-1;const b=ri(-9,9),d=a*s+b-c*s;
+    q={t:`${lin(a,b)} = ${lin(c,d)}`,L:x=>a*x+b,R:x=>c*x+d,
+      m:[[(d-b)/(a+c),'x항을 이항할 때 부호를 바꾸지 않으면 나오는 값이에요.'],[(d+b)/(a-c),'상수항을 이항할 때 부호를 바꾸지 않으면 나오는 값이에요.'],[-s,'부호를 한 번 잘못 처리하면 나오는 값이에요.']],
+      step:`${lin(a,0)} ${c<0?'+':'−'} ${lin(Math.abs(c),0)} = ${neg(d)} ${b<0?'+':'−'} ${Math.abs(b)} → ${lin(a-c,0)} = ${neg(d-b)} → x = ${neg(s)}`}}
+  else{const a=ri(2,4),p=pick([1,2,3,4,5,-1,-2,-3,-4]);let c=ri(-2,5);if(c===a||c===0)c=1;const d=a*(s+p)-c*s;
+    q={t:`${a}(x ${p>0?'+':'−'} ${Math.abs(p)}) = ${lin(c,d)}`,L:x=>a*(x+p),R:x=>c*x+d,
+      m:[[(d-p)/(a-c),'괄호를 풀 때 뒤의 수에 곱하는 걸 잊으면 나오는 값이에요.'],[(d+a*p)/(a-c),'괄호를 풀고 이항할 때 부호를 바꾸지 않으면 나오는 값이에요.'],[-s,'부호를 한 번 잘못 처리하면 나오는 값이에요.']],
+      step:`${lin(a,a*p)} = ${lin(c,d)} → ${lin(a-c,0)} = ${neg(d-a*p)} → x = ${neg(s)}`}}
+  q.s=s;q.z=z;
+  if(Math.random()<.5){q.k=s;q.why=''}
+  else{const ok=q.m.filter(([v])=>isInt(v)&&v!==s&&Math.abs(v)<60);
+    if(ok.length){const [v,w]=pick(ok);q.k=v;q.why=w}else{q.k=s+pick([-2,-1,1,2]);q.why='해와 가까운 값이지만 대입해 보면 달라요.'}}
+  return q;
+}
+const ZN=['1–20층 · 한 번에 이항','21–50층 · ax + b = c','51–80층 · 양변에 x','81–100층 · 괄호 풀기'];
+
+/* 장면 */
+const SX=62,SY=40;
+function buildSky(){
+  let s='<g id="clouds">';
+  for(let i=0;i<14;i++)s+=`<use href="#cloud" x="${ri(-40,440)}" y="${ri(-60,300)}" opacity="${(.45+Math.random()*.4).toFixed(2)}" transform="scale(${(.6+Math.random()*.7).toFixed(2)})"/>`;
+  s+='</g><g class="cam" id="cam">';
+  for(let i=0;i<=100;i++){const x=i*SX,y=-i*SY,top=i===100;
+    s+=`<rect x="${x-34}" y="${y+4}" width="68" height="14" rx="5" fill="var(--stepS)"/><rect x="${x-34}" y="${y-4}" width="68" height="14" rx="5" fill="${top?'#ffc23c':'var(--step)'}"/>`;
+    if(i%5===0||top)s+=`<text x="${x}" y="${y+28}" text-anchor="middle" font-family="Jua" font-size="12" fill="#ffffff" stroke="rgba(22,48,79,.35)" stroke-width="2.5" paint-order="stroke">${top?'100F 정상!':i+'F'}</text>`;
+  }
+  s+='<g class="ot" id="ot"><use href="#otter" y="-4"/></g></g>';
+  $('sky').innerHTML=s;
+}
+function place(f){
+  const ox=f*SX,oy=-f*SY;
+  $('ot').style.transform=`translate(${ox}px,${oy}px)`;
+  $('cam').style.transform=`translate(${150-ox}px,${215-oy}px)`;
+  $('clouds').style.transform=`translate(${-(f*6)%120}px,${(f*8)%160}px)`;
+}
+
+/* 상태 */
+let mins=5,G=null,raf=null,best={floor:0};
+try{best=JSON.parse(localStorage.getItem('eqStairsBest'))||best;mins=+(localStorage.getItem('eqStairsMin')||5)}catch(e){}
+function selT(){for(const b of $('timeSel').children){const on=+b.dataset.m===mins;b.classList.toggle('on',on);b.setAttribute('aria-checked',on)}}
+function homeTxt(){$('bestTxt').textContent=best.floor?`최고 기록: ${best.floor}층 · 최대 콤보 ${best.combo||0}`:''}
+
+function startGame(){
+  G={f:0,h:3,combo:0,maxC:0,ok:0,tot:0,left:mins*60*1000,last:performance.now(),paused:false,lock:false,wrong:[]};
+  $('home').hidden=true;$('play').hidden=false;for(const id of['cFloor','cHeart','cCombo','cTime','pauseBtn'])$(id).hidden=false;
+  for(const m of['mEnd','mPause','mWrong'])$(m).classList.remove('show');
+  buildSky();place(0);next();cancelAnimationFrame(raf);loop();
+}
+function next(){G.q=makeQ(G.f);G.lock=false;$('eq').textContent=G.q.t;$('cand').textContent=neg(G.q.k);$('zone').textContent=`${G.f+1}층 문제 · ${ZN[G.q.z]}`;hud()}
+function hud(){
+  $('cFloor').textContent=`${G.f} / 100F`;
+  $('cHeart').textContent='♥'.repeat(G.h)+'♡'.repeat(3-G.h);
+  $('cCombo').textContent=`콤보 ${G.combo}`;
+}
+function loop(){
+  const now=performance.now();
+  if(G&&!G.paused){G.left-=now-G.last;}
+  if(G){G.last=now;const t=Math.max(0,G.left),s=Math.ceil(t/1000);
+    $('cTime').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+    $('cTime').classList.toggle('warn',s<=30);
+    $('tb').style.width=(t/(mins*60000)*100)+'%';
+    if(t<=0&&!G.over){end('시간 종료!');return}}
+  raf=requestAnimationFrame(loop);
+}
+function fx(t){const e=$('fx');e.textContent=t;e.classList.remove('show');void e.offsetWidth;e.classList.add('show')}
+function answer(sayO){
+  if(!G||G.lock||G.paused||G.over)return;
+  const q=G.q,truth=q.k===q.s,right=sayO===truth;G.tot++;
+  if(right){G.ok++;G.combo++;G.maxC=Math.max(G.maxC,G.combo);G.f++;place(G.f);
+    fx(G.combo>=3?`${G.combo} 콤보!`:pick(['폴짝!','정답!','좋아요!','쑥쑥!']));
+    if(G.f>=100){hud();setTimeout(()=>end('정상 도착!'),500);G.lock=true;return}
+    next();
+  } else {
+    G.h--;G.combo=0;G.lock=true;G.paused=true;hud();
+    const k=q.k,a=q.L(k),b=q.R(k);
+    G.wrong.push(`${q.t} · x = ${neg(k)} → 정답 ${truth?'O':'X'} (해: x = ${neg(q.s)})`);
+    $('wTitle').textContent=G.h>0?'앗, 하트 −1':'하트를 모두 잃었어요';
+    $('wBody').innerHTML=`<p style="margin:0 0 6px;font:400 24px Jua">${q.t}</p>
+      <div class="calc">x = ${neg(k)}${jo(k)} 대입하면<br>좌변 = <b>${neg(a)}</b>, 우변 = <b>${neg(b)}</b> → ${a===b?'같아요':'달라요'}<br>정답은 <b style="font:400 22px Jua;color:${truth?'var(--o)':'var(--x)'}">${truth?'O':'X'}</b></div>
+      <p style="margin:8px 0 0">풀이: ${q.step}</p>${q.why?`<p class="keys" style="margin:4px 0 0">${q.why}</p>`:''}`;
+    $('wNext').textContent=G.h>0?'계속 오르기':'결과 보기';
+    $('mWrong').classList.add('show');$('wNext').focus();
+  }
+}
+function contWrong(){
+  $('mWrong').classList.remove('show');
+  if(G.h<=0){end('하트를 모두 잃었어요');return}
+  G.paused=false;G.last=performance.now();next();
+}
+function end(title){
+  G.over=true;G.paused=true;cancelAnimationFrame(raf);
+  if(G.f>(best.floor||0)||(G.f===best.floor&&G.maxC>(best.combo||0)))best={floor:G.f,combo:G.maxC};
+  try{localStorage.setItem('eqStairsBest',JSON.stringify(best))}catch(e){}
+  $('eTitle').textContent=G.f>=100?'정상 도착! 100층 정복':title;
+  $('eFloor').textContent=G.f+'F';$('eCombo').textContent=G.maxC;$('eAcc').textContent=G.tot?Math.round(G.ok/G.tot*100)+'%':'–';
+  $('eMsg').textContent=G.f>=100?'모든 계단을 올랐어요. 방정식 등반왕!':G.f>=50?'구름 위까지 올라왔어요! 조금만 더.':'대입해서 확인하는 연습을 하면 훨씬 높이 올라갈 수 있어요.';
+  $('eRev').innerHTML=G.wrong.length?'<b>틀린 문제 다시 보기</b>'+G.wrong.map(w=>`<p>${w}</p>`).join(''):'<p>틀린 문제가 하나도 없어요!</p>';
+  $('mWrong').classList.remove('show');$('mEnd').classList.add('show');
+}
+function pause(on){
+  if(!G||G.over||$('mWrong').classList.contains('show'))return;
+  G.paused=on;G.last=performance.now();$('mPause').classList.toggle('show',on);
+  if(on)$('pResume').focus();
+}
+function goHome(){if(G)G.over=true;cancelAnimationFrame(raf);G=null;for(const m of['mEnd','mPause','mWrong'])$(m).classList.remove('show');
+  $('home').hidden=false;$('play').hidden=true;for(const id of['cFloor','cHeart','cCombo','cTime','pauseBtn'])$(id).hidden=true;homeTxt()}
+
+$('timeSel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;mins=+b.dataset.m;try{localStorage.setItem('eqStairsMin',mins)}catch(_){}selT()});
+$('startBtn').onclick=startGame;
+$('oBtn').onclick=()=>answer(true);$('xBtn').onclick=()=>answer(false);
+$('wNext').onclick=contWrong;
+$('pauseBtn').onclick=()=>pause(true);$('pResume').onclick=()=>pause(false);
+$('pHome').onclick=goHome;$('eHome').onclick=goHome;$('eRetry').onclick=startGame;
+document.addEventListener('keydown',e=>{
+  if(!G)return;
+  if($('mWrong').classList.contains('show')){if(e.key==='Enter'||e.key===' '){e.preventDefault();contWrong()}return}
+  if(e.key==='Escape'||e.key==='p'||e.key==='P'){pause(!G.paused);return}
+  if(G.paused)return;
+  if(e.key==='ArrowLeft'){e.preventDefault();answer(true)}
+  if(e.key==='ArrowRight'){e.preventDefault();answer(false)}
+});
+selT();homeTxt();
+}
+</script>
+<a href="../index.html" id="home-btn" aria-label="수학 활동실로 돌아가기" style="position:fixed;left:12px;bottom:12px;z-index:99999;background:#24303a;color:#fff;font:600 13px 'Noto Sans KR',sans-serif;padding:7px 12px;border-radius:999px;text-decoration:none;opacity:.85;box-shadow:0 2px 8px rgba(0,0,0,.2)">⌂ 활동실</a>
+</body>
+</html>

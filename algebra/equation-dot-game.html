@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>방정식 점 잇기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 오락실 미니게임처럼 경쾌하고 칭찬이 많은 말투, 틀리면 친절하게 왜 틀렸는지.
+   IDEA: 숫자 점 잇기 퍼즐북 — 방정식의 해가 다음에 이을 점 번호가 되고, 다 이으면 숨은 그림이 나온다.
+   PICTURE: 흰 퍼즐 판 위 숫자 점들, 정답을 누를 때마다 선이 쭉 그어지고 완성되면 그림이 색으로 채워진다.
+   COLOUR and TYPE: 청록 #12a594 바탕 필드, 흰 판, 코랄 #ff6b57 강조, 별 노랑 #ffc93c. 제목·숫자 Jua, 본문 Noto Sans KR.
+   LAYOUT: 상단 상태 바(하트·점수·진행), 판이 화면의 주인공, 옆(모바일은 위)에 방정식 카드. */
+:root{color-scheme:light dark;--field:light-dark(#12a594,#0b5f57);--field2:light-dark(#0e8a7c,#08463f);--board:light-dark(#ffffff,#13201f);--ink:light-dark(#10302c,#e6f4f1);--mut:light-dark(#5a7672,#9cbab5);--acc:#ff6b57;--star:#ffc93c;--line:light-dark(#e2ecea,#24403c);--dot:light-dark(#2d4a46,#cfe5e1);--ok:#16a34a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--field);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--star);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:clamp(14px,2.5vw,28px) max(3vw,12px)}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;color:#fff;margin-bottom:14px}
+.top h1{font:400 clamp(28px,4vw,40px)/1.05 "Jua",sans-serif;margin:0;flex:1 1 auto}
+.pill{background:rgba(255,255,255,.16);border-radius:999px;padding:6px 14px;font:400 20px "Jua";white-space:nowrap;color:#fff}
+.hearts{letter-spacing:2px}
+.btn{min-height:44px;padding:0 18px;border-radius:14px;border:0;background:#fff;color:#10302c;font-weight:700;font-size:16px;box-shadow:0 4px 0 rgba(0,0,0,.18)}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.18)}
+.btn.hot{background:var(--acc);color:#fff}
+.btn.ghost{background:rgba(255,255,255,.16);color:#fff;box-shadow:none}
+.game{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:18px;align-items:start}
+.boardbox{background:var(--board);border-radius:22px;box-shadow:0 10px 0 var(--field2);padding:8px;position:relative}
+#board{width:100%;aspect-ratio:1;display:block;touch-action:manipulation;user-select:none}
+.panel{display:flex;flex-direction:column;gap:14px}
+.card{background:var(--board);border-radius:22px;box-shadow:0 8px 0 var(--field2);padding:18px 20px}
+.lab{font-size:14px;color:var(--mut);margin:0 0 4px}
+.eq{font:400 clamp(32px,4.6vw,46px)/1.15 "Jua",sans-serif;margin:0 0 6px;word-break:keep-all}
+.ask{margin:0;font-weight:500}
+.prog{height:12px;background:var(--line);border-radius:999px;overflow:hidden;margin-top:12px}
+.prog i{display:block;height:100%;background:var(--star);border-radius:999px;transition:width .4s}
+.fb{min-height:72px;border-radius:16px;padding:12px 14px;font-weight:500;background:var(--line)}
+.fb.good{background:color-mix(in srgb,var(--ok) 18%,var(--board));color:var(--ink)}
+.fb.bad{background:color-mix(in srgb,var(--acc) 20%,var(--board))}
+.hint{font-size:15px;color:var(--mut);margin-top:8px}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.row .btn{flex:1 1 auto}
+.combo{font:400 22px "Jua";color:var(--acc)}
+.dotg{cursor:pointer}
+.dotg:hover .dc{r:2.3}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-1.4px)}75%{transform:translateX(1.4px)}}
+.pulse{animation:pulse 1.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes pulse{50%{transform:scale(1.5);opacity:.25}}
+.seg{stroke-dasharray:200;stroke-dashoffset:200;animation:drawl .45s ease-out forwards}
+@keyframes drawl{to{stroke-dashoffset:0}}
+.fillp{opacity:0;animation:fadein 1s .2s forwards}
+@keyframes fadein{to{opacity:1}}
+/* home */
+.home h2{font:400 clamp(26px,3.6vw,34px)/1.1 "Jua";color:#fff;margin:6px 0 10px}
+.how{background:var(--board);border-radius:22px;padding:18px 20px;box-shadow:0 8px 0 var(--field2);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,220px);gap:16px;align-items:center}
+.how ol{margin:0;padding-inline-start:1.3em}.how li{margin:3px 0}
+.lv{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.lv button{min-height:84px;border:3px solid transparent;border-radius:18px;background:var(--board);color:var(--ink);text-align:start;padding:12px 14px;box-shadow:0 6px 0 var(--field2)}
+.lv button.on{border-color:var(--star)}
+.lv b{font:400 22px "Jua";display:block}.lv span{font-size:14px;color:var(--mut)}
+.pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.pics button{border:0;border-radius:18px;background:var(--board);color:var(--ink);padding:10px;box-shadow:0 6px 0 var(--field2);display:flex;flex-direction:column;align-items:center;gap:4px;min-height:44px}
+.pics svg{width:100%;max-width:110px;aspect-ratio:1}
+.pics b{font:400 20px "Jua"}.stars{color:var(--star);font-size:18px;letter-spacing:2px}
+.stars .off{color:var(--line)}
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(6,30,27,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:5}
+.modal.show{display:flex}
+.mbox{background:var(--board);border-radius:26px;padding:24px;max-width:420px;width:100%;text-align:center;box-shadow:0 10px 0 var(--field2)}
+.mbox h2{font:400 36px/1.1 "Jua";margin:0 0 8px}
+.big{font:400 46px "Jua";color:var(--star);letter-spacing:6px}
+.conf{position:fixed;top:-20px;width:10px;height:14px;border-radius:2px;z-index:6;animation:fall linear forwards;pointer-events:none}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+@media(prefers-reduced-motion:reduce){.seg,.fillp,.pulse,.shake,.conf{animation:none;stroke-dashoffset:0;opacity:1}.conf{display:none}}
+@media(max-width:860px){.game{grid-template-columns:minmax(0,1fr)}.panel{order:-1}.how{grid-template-columns:minmax(0,1fr)}.how svg{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>방정식 점 잇기</h1>
+    <span class="pill hearts" id="hp" hidden></span>
+    <span class="pill" id="sc" hidden></span>
+    <span class="pill" id="tm" hidden></span>
+    <button class="btn ghost" id="homeBtn" hidden>처음으로</button>
+  </div>
+
+  <section id="home" class="home">
+    <div class="how">
+      <div>
+        <p style="margin:0 0 6px;font:400 22px Jua">놀이 방법</p>
+        <ol>
+          <li>나온 방정식을 풀어요.</li>
+          <li>해와 같은 숫자의 점을 눌러요. 점이 차례로 이어져요.</li>
+          <li>모든 점을 이으면 숨은 그림이 나타나요!</li>
+          <li>틀리면 하트가 하나 줄어요. 하트 3개가 모두 사라지면 다시 도전!</li>
+        </ol>
+      </div>
+      <svg viewBox="0 0 100 100" aria-hidden="true"><polyline points="20,80 35,30 55,62 80,20" fill="none" stroke="#ff6b57" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><g font-family="Jua" font-size="9" fill="currentColor"><circle cx="20" cy="80" r="3"/><text x="24" y="92">3</text><circle cx="35" cy="30" r="3"/><text x="24" y="26">−2</text><circle cx="55" cy="62" r="3"/><text x="59" y="72">7</text><circle cx="80" cy="20" r="3"/><text x="84" y="16">5</text></g></svg>
+    </div>
+    <h2>1. 난이도 고르기</h2>
+    <div class="lv" id="lv"></div>
+    <h2>2. 그림 고르기 — 누르면 바로 시작!</h2>
+    <div class="pics" id="pics"></div>
+  </section>
+
+  <section id="game" class="game" hidden>
+    <div class="boardbox"><svg id="board" viewBox="-5 -7 110 112" role="img" aria-label="숫자 점 퍼즐 판"></svg></div>
+    <div class="panel">
+      <div class="card">
+        <p class="lab" id="qn"></p>
+        <p class="eq" id="eq"></p>
+        <p class="ask">x의 값과 같은 숫자 점을 눌러요.</p>
+        <div class="prog"><i id="pg"></i></div>
+      </div>
+      <div class="fb" id="fb" aria-live="polite">준비됐나요? 첫 번째 방정식의 해가 출발점이에요.</div>
+      <div class="row">
+        <button class="btn" id="hintBtn">힌트 보기 (−5점)</button>
+        <span class="combo" id="combo"></span>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="modal" id="win"><div class="mbox">
+  <h2 id="wt">완성!</h2>
+  <div class="big" id="ws"></div>
+  <p id="wd"></p>
+  <div class="row"><button class="btn" id="again">다시 하기</button><button class="btn hot" id="nextPic">다음 그림</button></div>
+</div></div>
+<div class="modal" id="lose"><div class="mbox">
+  <h2>하트가 모두 사라졌어요</h2>
+  <p id="ld">괜찮아요! 대입해서 확인하는 습관을 들이면 금방 잘하게 돼요.</p>
+  <div class="row"><button class="btn" id="toHome">그림 고르기</button><button class="btn hot" id="retry">다시 도전</button></div>
+</div></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[ri(0,a.length-1)];
+const neg=n=>n<0?'−'+Math.abs(n):''+n;
+const jo=(n,a,b)=>{const m=Math.abs(n),d=m%10;return (m===0||(d===0&&m>0))?a:[2,4,5,9].includes(d)?b:a};
+function lin(a,b){let s='';if(a!==0)s=(a===1?'':a===-1?'−':neg(a))+'x';if(b!==0)s+=s?(b>0?' + ':' − ')+Math.abs(b):neg(b);return s||'0'}
+
+function starPts(){const p=[];for(let i=0;i<10;i++){const r=i%2?18:44,t=-Math.PI/2+i*Math.PI/5;p.push([50+r*Math.cos(t),54+r*Math.sin(t)])}return p}
+function heartPts(){const p=[];for(let i=0;i<14;i++){const t=i/14*2*Math.PI,x=16*Math.sin(t)**3,y=13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t);p.push([50+2.7*x,46-2.7*y])}return p}
+const PICS=[
+ {id:'star',n:'별',c:'#ffc93c',p:starPts()},
+ {id:'house',n:'집',c:'#ff8a65',p:[[20,90],[20,50],[8,50],[50,12],[92,50],[80,50],[80,90],[60,90],[60,66],[40,66],[40,90]]},
+ {id:'fish',n:'물고기',c:'#4fc3f7',p:[[12,50],[28,34],[52,26],[72,36],[90,22],[86,50],[90,78],[72,64],[52,74],[28,66]]},
+ {id:'heart',n:'하트',c:'#ff6b81',p:heartPts()},
+ {id:'rocket',n:'로켓',c:'#a78bfa',p:[[50,6],[63,24],[64,58],[80,74],[80,92],[63,80],[58,90],[42,90],[37,80],[20,92],[20,74],[36,58],[37,24]]},
+ {id:'boat',n:'돛단배',c:'#34d399',p:[[52,6],[82,58],[54,58],[54,64],[92,64],[76,88],[24,88],[8,64],[46,64],[46,58],[18,58]]}
+];
+const LV=[
+ {n:'Lv.1 몸풀기',d:'x + 3 = 7 처럼 한 번에'},
+ {n:'Lv.2 두 걸음',d:'3x − 2 = 10 처럼'},
+ {n:'Lv.3 양쪽에 x',d:'5x + 1 = 2x + 10 처럼'},
+ {n:'Lv.4 괄호까지',d:'2(x − 3) = x + 4 처럼'}
+];
+let lvl=0, best={};
+try{best=JSON.parse(localStorage.getItem('dotEqBest')||'{}');lvl=+(localStorage.getItem('dotEqLv')||0)}catch(e){}
+const save=()=>{try{localStorage.setItem('dotEqBest',JSON.stringify(best));localStorage.setItem('dotEqLv',lvl)}catch(e){}};
+
+function makeEq(s,l){
+  if(l===0){const p=ri(1,9);return Math.random()<.5?{t:`x + ${p} = ${neg(s+p)}`,L:x=>x+p,R:()=>s+p,h:`양변에서 ${p}${jo(p,'을','를')} 빼면 x = ${neg(s+p)} − ${p}`}:{t:`x − ${p} = ${neg(s-p)}`,L:x=>x-p,R:()=>s-p,h:`양변에 ${p}${jo(p,'을','를')} 더하면 x = ${neg(s-p)} + ${p}`}}
+  if(l===1){const a=pick([2,3,4,5,-2,-3]);let b=ri(-9,9)||4;const c=a*s+b;return{t:`${lin(a,b)} = ${neg(c)}`,L:x=>a*x+b,R:()=>c,h:`${b>0?'양변에서 '+b+jo(b,'을','를')+' 빼면':'양변에 '+(-b)+jo(b,'을','를')+' 더하면'} ${lin(a,0)} = ${neg(c-b)}`}}
+  if(l===2){const a=ri(2,6);let c=ri(-3,5);if(c===a||c===0)c=a-1||-1;const b=ri(-9,9),d=a*s+b-c*s;
+    const sw=Math.random()<.4,lt=lin(a,b),rt=lin(c,d);
+    return sw?{t:`${rt} = ${lt}`,L:x=>c*x+d,R:x=>a*x+b,h:`x는 x끼리, 수는 수끼리 모으면 ${lin(a-c,0)} = ${neg(d-b)}`}:{t:`${lt} = ${rt}`,L:x=>a*x+b,R:x=>c*x+d,h:`x는 x끼리, 수는 수끼리 모으면 ${lin(a-c,0)} = ${neg(d-b)}`}}
+  const a=ri(2,4),p=pick([1,2,3,4,5,-1,-2,-3,-4]);let c=ri(-2,5);if(c===a||c===0)c=1;const d=a*(s+p)-c*s;
+  return{t:`${a}(x ${p>0?'+':'−'} ${Math.abs(p)}) = ${lin(c,d)}`,L:x=>a*(x+p),R:x=>c*x+d,h:`괄호를 풀면 ${lin(a,a*p)} = ${lin(c,d)} → ${lin(a-c,0)} = ${neg(d-a*p)}`};
+}
+
+const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+function segD(p,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/(dx*dx+dy*dy)));return dist(p,[a[0]+t*dx,a[1]+t*dy])}
+
+let G=null,timer=null;
+function start(pi){
+  const P=PICS[pi], pts=P.p.map(q=>[q[0],q[1]]), n=pts.length;
+  const pool=[];for(let v=(lvl===0?0:-9);v<=(lvl===0?30:20);v++)pool.push(v);
+  pool.sort(()=>Math.random()-.5);
+  const labels=pool.slice(0,n+6);
+  const dots=pts.map((q,i)=>({x:q[0],y:q[1],v:labels[i],real:true}));
+  let k=n,tries=0;
+  while(k<labels.length&&tries<600){tries++;const q=[ri(4,96),ri(4,96)];
+    if(dots.every(d=>dist(q,[d.x,d.y])>11)&&pts.every((a,i)=>segD(q,a,pts[(i+1)%n])>6)){dots.push({x:q[0],y:q[1],v:labels[k],real:false});k++}}
+  G={pi,P,dots,n,idx:0,hearts:3,score:0,combo:0,hint:false,t0:Date.now(),done:false,eqs:labels.slice(0,n).map(s=>makeEq(s,lvl))};
+  $('home').hidden=true;$('game').hidden=false;for(const id of['hp','sc','tm','homeBtn'])$(id).hidden=false;
+  closeM();clearInterval(timer);timer=setInterval(tick,1000);tick();
+  fb('준비됐나요? 첫 번째 방정식의 해가 출발점이에요.','');
+  renderAll();
+}
+function tick(){if(!G)return;const s=Math.floor((Date.now()-G.t0)/1000);$('tm').textContent='⏱ '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+function fb(t,c){$('fb').className='fb '+c;$('fb').innerHTML=t}
+function renderAll(){
+  $('hp').textContent='♥'.repeat(G.hearts)+'♡'.repeat(3-G.hearts);
+  $('sc').textContent=G.score+'점';
+  $('combo').textContent=G.combo>=2?G.combo+'연속 정답!':'';
+  const e=G.eqs[Math.min(G.idx,G.n-1)];
+  $('qn').textContent=G.done?'완성!':`${G.idx+1}번째 방정식 · 전체 ${G.n}개 · ${G.P.n} 그림`;
+  $('eq').textContent=G.done?'모두 해결!':e.t;
+  $('pg').style.width=(G.idx/G.n*100)+'%';
+  $('hintBtn').disabled=G.done;
+  drawBoard();
+}
+function drawBoard(lastSeg){
+  const D=G.dots,n=G.n;let s='';
+  if(G.done)s+=`<polygon class="fillp" points="${D.slice(0,n).map(d=>d.x+','+d.y).join(' ')}" fill="${G.P.c}" opacity=".9"/>`;
+  for(let i=1;i<G.idx;i++){const a=D[i-1],b=D[i];s+=`<line ${i===G.idx-1&&lastSeg?'class="seg"':''} x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="#ff6b57" stroke-width="1.3" stroke-linecap="round"/>`}
+  if(G.done){const a=D[n-1],b=D[0];s+=`<line class="seg" x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="#ff6b57" stroke-width="1.3" stroke-linecap="round"/>`}
+  if(G.idx>0&&!G.done){const c=D[G.idx-1];s+=`<circle class="pulse" cx="${c.x}" cy="${c.y}" r="3.4" fill="#ff6b57" opacity=".5"/>`}
+  D.forEach((d,i)=>{
+    const used=d.real&&i<G.idx, lx=d.x>88?d.x-3:d.x+2.6, anc=d.x>88?'end':'start', ly=d.y<6?d.y+5.5:d.y-2.2;
+    s+=`<g class="dotg" data-i="${i}" role="button" tabindex="0" aria-label="${neg(d.v)} 점"><circle cx="${d.x}" cy="${d.y}" r="5" fill="transparent"/>
+      <circle class="dc" cx="${d.x}" cy="${d.y}" r="1.7" fill="${used?'#ff6b57':'var(--dot)'}"/>
+      <text x="${lx}" y="${ly}" text-anchor="${anc}" font-family="Jua" font-size="4.2" fill="${used?'#ff6b57':'var(--ink)'}" stroke="var(--board)" stroke-width="1.2" paint-order="stroke">${neg(d.v)}</text></g>`;
+  });
+  $('board').innerHTML=s;
+}
+function tap(i){
+  if(!G||G.done)return;
+  const d=G.dots[i],want=G.dots[G.idx],e=G.eqs[G.idx];
+  if(d===want){
+    G.combo++;const pts=10+(G.combo>=2?G.combo*2:0)-(G.hint?5:0);G.score+=Math.max(pts,1);G.hint=false;G.idx++;
+    const msgs=['정답!','멋져요!','완벽해요!','계산왕!','좋아요!'];
+    fb(`<b>${pick(msgs)}</b> x = ${neg(d.v)} → 좌변 ${neg(e.L(d.v))}, 우변 ${neg(e.R(d.v))} 으로 같아요. <b>+${Math.max(pts,1)}점</b>`,'good');
+    if(G.idx===G.n){G.done=true;renderAll();drawBoard(true);setTimeout(win,900);return}
+    renderAll();drawBoard(true);
+  } else {
+    if(d.real&&G.dots.indexOf(d)<G.idx){fb('이미 이은 점이에요. 새 방정식의 해를 찾아봐요.','bad');return}
+    G.hearts--;G.combo=0;
+    fb(`x = ${neg(d.v)}${jo(d.v,'을','를')} 넣어 보면 좌변 <b>${neg(e.L(d.v))}</b>, 우변 <b>${neg(e.R(d.v))}</b> → 같지 않아요. 다시 계산해 봐요!`,'bad');
+    renderAll();
+    const g=$('board').querySelector(`[data-i="${i}"]`);if(g){g.classList.add('shake');g.querySelector('.dc').setAttribute('fill','#ff6b57')}
+    if(G.hearts<=0){clearInterval(timer);setTimeout(()=>{$('ld').textContent=`${G.P.n} 그림을 ${G.idx}/${G.n}까지 이었어요. 대입해서 확인하는 습관을 들이면 금방 잘하게 돼요.`;$('lose').classList.add('show')},600)}
+  }
+}
+function win(){
+  clearInterval(timer);
+  const sec=Math.floor((Date.now()-G.t0)/1000),st=G.hearts,key=G.P.id+lvl;
+  if(!best[key]||best[key]<st)best[key]=st;save();
+  $('wt').textContent=`${G.P.n} 완성!`;
+  $('ws').innerHTML='★'.repeat(st)+'<span style="color:var(--line)">'+'★'.repeat(3-st)+'</span>';
+  $('wd').textContent=`${LV[lvl].n} · ${G.score}점 · ${Math.floor(sec/60)}분 ${sec%60}초`;
+  $('win').classList.add('show');confetti();
+}
+function confetti(){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const cs=['#ffc93c','#ff6b57','#4fc3f7','#a78bfa','#34d399'];
+  for(let i=0;i<50;i++){const c=document.createElement('span');c.className='conf';c.style.left=Math.random()*100+'vw';c.style.background=pick(cs);c.style.animationDuration=(1.6+Math.random()*1.6)+'s';c.style.animationDelay=Math.random()*.6+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),4000)}
+}
+function closeM(){$('win').classList.remove('show');$('lose').classList.remove('show')}
+function goHome(){clearInterval(timer);G=null;closeM();$('home').hidden=false;$('game').hidden=true;for(const id of['hp','sc','tm','homeBtn'])$(id).hidden=true;renderHome()}
+
+function renderHome(){
+  $('lv').innerHTML=LV.map((l,i)=>`<button class="${i===lvl?'on':''}" data-l="${i}" aria-pressed="${i===lvl}"><b>${l.n}</b><span>${l.d}</span></button>`).join('');
+  $('pics').innerHTML=PICS.map((p,i)=>{const b=best[p.id+lvl]||0;
+    return `<button data-p="${i}"><svg viewBox="0 0 100 100" aria-hidden="true">${b?`<polygon points="${p.p.map(q=>q.join(',')).join(' ')}" fill="${p.c}"/>`:p.p.map(q=>`<circle cx="${q[0]}" cy="${q[1]}" r="2.6" fill="currentColor" opacity=".55"/>`).join('')}</svg><b>${b?p.n:'???'}</b><span class="stars">${'★'.repeat(b)}<span class="off">${'★'.repeat(3-b)}</span></span></button>`}).join('');
+}
+$('lv').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;lvl=+b.dataset.l;save();renderHome()});
+$('pics').addEventListener('click',e=>{const b=e.target.closest('button');if(b)start(+b.dataset.p)});
+$('board').addEventListener('click',e=>{const g=e.target.closest('.dotg');if(g)tap(+g.dataset.i)});
+$('board').addEventListener('keydown',e=>{const g=e.target.closest('.dotg');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();tap(+g.dataset.i)}});
+$('hintBtn').onclick=()=>{if(!G||G.done)return;G.hint=true;G.combo=0;renderAll();fb('<b>힌트</b> '+G.eqs[G.idx].h,'')};
+$('homeBtn').onclick=goHome;$('toHome').onclick=goHome;
+$('again').onclick=()=>start(G.pi);$('retry').onclick=()=>start(G.pi);
+$('nextPic').onclick=()=>start((G.pi+1)%PICS.length);
+renderHome();
+}
+</script>
+<a href="../index.html" id="home-btn" aria-label="수학 활동실로 돌아가기" style="position:fixed;left:12px;bottom:12px;z-index:99999;background:#24303a;color:#fff;font:600 13px 'Noto Sans KR',sans-serif;padding:7px 12px;border-radius:999px;text-decoration:none;opacity:.85;box-shadow:0 2px 8px rgba(0,0,0,.2)">⌂ 활동실</a>
+</body>
+</html>

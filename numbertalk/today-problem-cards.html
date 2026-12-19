@@ -1,0 +1,159 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>넘버토크 오늘의 문제</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
+<style>
+/* Layout: 주제 탭 → 메모지 크기 카드 그리드. 카드 = 네모닉 출력물 미리보기, 아래에 복사/정답 버튼 */
+:root{
+  --bg:#ECEFF3; --paper:#FFFFFF; --ink:#1E2430; --muted:#5E6878;
+  --line:#D5DBE3; --accent:#2F5BD3; --accent-soft:#E3EAFB; --ok:#1F7A4D;
+  --f-card:"Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --f-ui:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#14171C; --paper:#22262E; --ink:#E8ECF2; --muted:#A0A9B8;
+  --line:#343A45; --accent:#8AA8FF; --accent-soft:#25304A; --ok:#5FD39A; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#14171C; --paper:#22262E; --ink:#E8ECF2; --muted:#A0A9B8;
+  --line:#343A45; --accent:#8AA8FF; --accent-soft:#25304A; --ok:#5FD39A; color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-ui);font-size:15px;line-height:1.6}
+.wrap{max-width:1040px;margin:0 auto;padding-block:28px 56px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  display:grid;gap:22px}
+h1{margin:0;font-size:1.7rem;text-wrap:balance;letter-spacing:-.01em}
+.lead{margin:4px 0 0;color:var(--muted);max-width:62ch}
+.how{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.how li{background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:.85rem;color:var(--muted)}
+.how b{color:var(--accent)}
+.tabs{display:flex;flex-wrap:wrap;gap:8px}
+.tab{font:inherit;font-weight:600;font-size:.92rem;border:1px solid var(--line);background:var(--paper);color:var(--ink);
+  padding:7px 14px;border-radius:10px;cursor:pointer}
+.tab[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--paper)}
+.tab:focus-visible,.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:20px}
+.item{display:grid;gap:10px;align-content:start;min-width:0}
+.note{background:var(--paper);border:1px solid var(--line);aspect-ratio:1/1;max-width:100%;
+  padding:18px 18px 14px;display:flex;flex-direction:column;gap:8px;
+  box-shadow:0 1px 0 var(--line),0 8px 18px -12px rgba(20,30,50,.35);
+  font-family:var(--f-card);overflow:hidden}
+.tag{font-family:var(--f-ui);font-size:.7rem;letter-spacing:.08em;color:var(--muted);
+  border-bottom:1px dashed var(--line);padding-bottom:6px}
+.note h3{margin:0;font-size:1.12rem;font-weight:400;line-height:1.35}
+.q{margin:0;font-size:1.55rem;line-height:1.3;white-space:pre-line;font-variant-numeric:tabular-nums}
+.sub{margin:auto 0 0;font-size:.92rem;color:var(--muted);white-space:pre-line}
+.actions{display:flex;gap:8px}
+.btn{flex:1;font:inherit;font-size:.85rem;font-weight:600;border-radius:9px;padding:7px 10px;cursor:pointer;
+  border:1px solid var(--line);background:var(--paper);color:var(--ink)}
+.btn.copy{background:var(--accent-soft);border-color:transparent;color:var(--accent)}
+.btn.done{color:var(--ok)}
+.ans{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:.88rem;white-space:pre-line}
+.ans strong{color:var(--accent)}
+.foot{color:var(--muted);font-size:.85rem;max-width:70ch}
+textarea.fallback{position:fixed;left:-9999px}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>넘버토크 오늘의 문제</h1>
+    <p class="lead">네모닉 메모지 한 장에 들어가도록 줄 수를 맞춘 문제 카드 12장입니다. 카드 하나를 골라 출력해 보세요.</p>
+  </header>
+  <ul class="how">
+    <li><b>1</b> 카드의 <b>문제 복사</b> 누르기</li>
+    <li><b>2</b> 네모닉 앱 새 메모에 붙여넣기</li>
+    <li><b>3</b> 출력해서 칠판에 붙이기</li>
+  </ul>
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <section class="grid" id="grid" aria-live="polite"></section>
+  <p class="foot">정답은 복사되지 않습니다. 교사용 정답이 필요하면 <b>정답</b>을 열어 따로 복사하세요. 수식은 메모지에서 깨지지 않도록 ², ×, ( ) 같은 기본 기호만 썼습니다.</p>
+</div>
+
+<script>
+const SETS = [
+ {id:"diag", name:"사선 곱셈", cards:[
+  {t:"선을 그어 곱해 보자", q:"23 × 14", s:"23은 2줄·3줄,\n14는 1줄·4줄로!", a:"<strong>322</strong>\n교점 수: 2 / 11 / 12 → 백·십·일 자리 받아올림 → 322"},
+  {t:"교점을 세어 보자", q:"32 × 21", s:"받아올림이 있을까?", a:"<strong>672</strong>\n교점 수: 6 / 7 / 2 → 받아올림 없음"},
+  {t:"세 자리에 도전!", q:"123 × 12", s:"대각선 묶음이\n몇 개 생길까?", a:"<strong>1476</strong>\n묶음: 1 / 4 / 7 / 6 (네 묶음)"}
+ ]},
+ {id:"five", name:"5로 끝나는 수의 제곱", cards:[
+  {t:"10초 안에 암산!", q:"65² = ?", s:"힌트: 6 × 7 그리고 25", a:"<strong>4225</strong>\n6×7=42, 뒤에 25를 붙인다"},
+  {t:"규칙을 찾아라", q:"15² = 225\n25² = 625\n35² = 1225\n45² = ?", s:"", a:"<strong>2025</strong>\n4×5=20 → 2025"},
+  {t:"왜 될까? 설명해 보자", q:"95² = 9025", s:"(10a + 5)²를\n풀어 써 보면?", a:"(10a+5)² = 100a² + 100a + 25\n= 100·a(a+1) + 25\n→ 앞자리는 a(a+1), 끝은 항상 25"}
+ ]},
+ {id:"diff", name:"차이수(d) 이용법", cards:[
+  {t:"50을 기준으로!", q:"48² = ?", s:"50 × 46 + 2²", a:"<strong>2304</strong>\nd=2: 50×46=2300, +4"},
+  {t:"100을 기준으로!", q:"97² = ?", s:"d는 얼마일까?", a:"<strong>9409</strong>\nd=3: 100×94=9400, +9"},
+  {t:"기준을 직접 정해라", q:"53² = ?", s:"어떤 수로 맞추면\n계산이 쉬울까?", a:"<strong>2809</strong>\nd=3: 50×56=2800, +9\n(n² = (n+d)(n−d) + d²)"}
+ ]},
+ {id:"base", name:"진법과 자릿값", cards:[
+  {t:"2진수 해독", q:"1011(2) = ?", s:"자릿값: 8 4 2 1", a:"<strong>11</strong>\n8+0+2+1 = 11"},
+  {t:"10진수를 2진수로", q:"13 = ?(2)", s:"8, 4, 2, 1 중\n무엇을 모을까?", a:"<strong>1101(2)</strong>\n13 = 8 + 4 + 1"},
+  {t:"이 말 이해되나요?", q:"세상에는\n10종류의\n사람이 있다.", s:"2진수를 아는 사람과\n모르는 사람.", a:"10(2) = 2\n2진수를 알면 웃기고, 모르면 \"8종류는 어디 갔지?\" 하게 되는 농담"}
+ ]}
+];
+
+const tabs = document.getElementById("tabs"), grid = document.getElementById("grid");
+let current = SETS[0].id;
+try{ const h = location.hash.slice(1); if(SETS.some(s=>s.id===h)) current = h; }catch(e){}
+
+function esc(s){return s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+
+function cardText(set, c){
+  return [`[${set.name}]`, c.t, "", c.q, c.s ? "\n"+c.s : ""].join("\n").trim();
+}
+
+function renderTabs(){
+  tabs.innerHTML = SETS.map(s=>`<button class="tab" role="tab" id="tab-${s.id}" aria-selected="${s.id===current}" data-id="${s.id}">${s.name}</button>`).join("");
+}
+function renderGrid(){
+  const set = SETS.find(s=>s.id===current);
+  grid.innerHTML = set.cards.map((c,i)=>`
+    <div class="item">
+      <article class="note">
+        <div class="tag">${esc(set.name)} · ${i+1}</div>
+        <h3>${esc(c.t)}</h3>
+        <p class="q">${esc(c.q)}</p>
+        ${c.s?`<p class="sub">${esc(c.s)}</p>`:""}
+      </article>
+      <div class="actions">
+        <button class="btn copy" id="copy-${set.id}-${i}" data-i="${i}">문제 복사</button>
+        <button class="btn" id="ans-${set.id}-${i}" data-ans="${i}" aria-expanded="false">정답</button>
+      </div>
+      <div class="ans" hidden>${c.a}</div>
+    </div>`).join("");
+}
+
+function fallbackCopy(text){
+  const ta = document.createElement("textarea"); ta.className="fallback"; ta.value=text;
+  document.body.appendChild(ta); ta.select();
+  let ok=false; try{ ok = document.execCommand("copy"); }catch(e){}
+  ta.remove(); return ok;
+}
+
+tabs.addEventListener("click", e=>{
+  const b = e.target.closest(".tab"); if(!b) return;
+  current = b.dataset.id; renderTabs(); renderGrid();
+});
+grid.addEventListener("click", e=>{
+  const set = SETS.find(s=>s.id===current);
+  const cp = e.target.closest(".copy");
+  if(cp){
+    const text = cardText(set, set.cards[+cp.dataset.i]);
+    const done = ok=>{ cp.textContent = ok ? "복사됨" : "복사 실패: 길게 눌러 선택"; cp.classList.toggle("done", ok);
+      setTimeout(()=>{cp.textContent="문제 복사"; cp.classList.remove("done")},1800); };
+    try{ navigator.clipboard.writeText(text).then(()=>done(true), ()=>done(fallbackCopy(text))); }
+    catch(err){ done(fallbackCopy(text)); }
+    return;
+  }
+  const ab = e.target.closest("[data-ans]");
+  if(ab){
+    const box = ab.closest(".item").querySelector(".ans");
+    box.hidden = !box.hidden; ab.setAttribute("aria-expanded", String(!box.hidden));
+    ab.textContent = box.hidden ? "정답" : "정답 닫기";
+  }
+});
+
+renderTabs(); renderGrid();
+</script>
+
+<a href="../index.html" id="home-btn" aria-label="수학 활동실로 돌아가기" style="position:fixed;left:12px;bottom:12px;z-index:99999;background:#24303a;color:#fff;font:600 13px 'Noto Sans KR',sans-serif;padding:7px 12px;border-radius:999px;text-decoration:none;opacity:.85;box-shadow:0 2px 8px rgba(0,0,0,.2)">⌂ 활동실</a>
+</body></html>

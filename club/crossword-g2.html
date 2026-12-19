@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>중2 수학·생활상식 가로세로 퍼즐</title>
+<meta name="claude:search" content="중학교 2학년 수학 개념과 생활상식 단어로 만든 가로세로 낱말 퍼즐 두 종을 화면에서 직접 푸는 활동지입니다. 칸이나 단서를 눌러 단어를 고르고 답을 입력한 뒤 채점하면 맞은 칸과 틀린 칸이 색으로 표시됩니다. 남색과 청록색의 교실 학습지 느낌의 크로스워드입니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f7f6,#0d1a26);--card:light-dark(#fff,#13263a);--ink:light-dark(#132b42,#e8f0f2);--mute:light-dark(#4d6273,#9fb3c0);--navy:light-dark(#132b42,#0a1622);--teal:light-dark(#18645b,#3fb3a2);--pale:light-dark(#e6f1ef,#1b3a3e);--acc:#f2a516;--line:light-dark(#c9d6dc,#2b4459);--ok:light-dark(#d6f2e4,#1d4a39);--bad:light-dark(#fde0dc,#5a2626)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Jua,"Noto Sans KR",sans-serif;font-weight:400;line-height:1.05;margin:0}
+button{font:inherit;cursor:pointer;min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:0 16px}
+button:focus-visible,input:focus-visible,.cell:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--navy);color:#fff;padding:20px 16px 0}
+.wrap{max-width:1240px;margin:0 auto}
+header h1{font-size:clamp(30px,5vw,46px)}
+header p{margin:6px 0 16px;color:#b9cbd6;font-size:15px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{background:transparent;color:#cfe0e8;border:0;border-radius:12px 12px 0 0;padding:10px 18px;font-family:Jua,sans-serif;font-size:19px}
+.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+.tabs small{font-family:"Noto Sans KR",sans-serif;font-size:13px;opacity:.75;margin-left:6px}
+</style>
+<header><div class="wrap">
+<h1>수학·생활상식 가로세로 퍼즐</h1>
+<p>중학교 2학년 · 퍼즐마다 단서 15개, 수학 개념과 생활상식이 섞여 있어요</p>
+<div class="tabs" role="tablist" id="tabs"></div>
+</div></header>
+
+<style>
+main{max-width:1240px;margin:0 auto;padding:18px 16px 40px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+.unit{font-size:15px;color:var(--mute);margin:0 0 12px}
+.bar{background:var(--card);border:2px solid var(--teal);border-radius:14px;padding:12px;margin-bottom:14px}
+.cur{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline;margin-bottom:8px}
+.cur b{font-family:Jua,sans-serif;font-size:20px;color:var(--teal);white-space:nowrap}
+.cur span{font-size:15px}
+.entry{display:flex;gap:8px}
+.entry input::placeholder{letter-spacing:0;font-size:16px}.entry input{flex:1;font:inherit;font-size:20px;letter-spacing:.15em;padding:6px 12px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);min-height:48px}
+.entry button{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:700}
+.msg{font-size:14px;min-height:21px;margin-top:6px;color:var(--mute)}
+.board{background:var(--navy);padding:8px;border-radius:14px;display:grid;gap:3px}
+.cell{aspect-ratio:1;border-radius:4px;position:relative;display:grid;place-items:center;font-weight:700;font-size:clamp(13px,3.4vw,26px);user-select:none}
+.blk{background:transparent}
+.on{background:#fff;color:#132b42;cursor:pointer}
+.on.hi{background:#ffe9b8}
+.on.sel{background:var(--acc)}
+.on.ok{background:#bfead3}
+.on.bad{background:#f8c3bb;color:#8a1c12}
+.on.rev{color:#18645b}
+.cell i{position:absolute;top:1px;left:3px;font-style:normal;font-size:clamp(8px,1.4vw,11px);font-weight:500;color:#4d6273;line-height:1}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.tools .main{background:var(--navy);color:#fff;border-color:var(--navy)}
+.prog{margin-top:14px;display:flex;align-items:center;gap:12px;font-size:15px}
+.prog div{flex:1;height:12px;background:var(--pale);border-radius:6px;overflow:hidden}
+.prog em{display:block;height:100%;width:0;background:var(--teal);transition:width .3s}
+</style>
+<main>
+<section aria-label="퍼즐 판">
+<p class="unit" id="unit"></p>
+<div class="bar">
+<div class="cur"><b id="curN"></b><span id="curT"></span></div>
+<form class="entry" id="form"><input id="inp" autocomplete="off" aria-label="답 입력" placeholder="답을 입력하고 Enter"><button>넣기</button></form>
+<div class="msg" id="msg"></div>
+</div>
+<div class="board" id="board"></div>
+<div class="prog"><div><em id="pbar"></em></div><span id="ptxt"></span></div>
+<div class="tools">
+<button class="main" id="check">채점하기</button>
+<button id="hint">첫 글자 힌트</button>
+<button id="clear">이 단어 지우기</button>
+<button id="reset">처음부터</button>
+<button id="reveal">정답 보기 (교사용)</button>
+</div>
+</section>
+
+<style>
+.clues{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media(max-width:560px){.clues{grid-template-columns:minmax(0,1fr)}}
+.clues h2{font-size:24px;color:var(--teal);margin-bottom:8px}
+.clues ol{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.clues li{background:var(--card);border:2px solid transparent;border-radius:10px;padding:8px 10px;cursor:pointer;font-size:15px;line-height:1.45}
+.clues li:hover{border-color:var(--line)}
+.clues li.sel{border-color:var(--acc)}
+.clues li.done{opacity:.55}
+.clues li.right{opacity:1;background:var(--ok)}
+.clues .n{font-family:Jua,sans-serif;font-size:18px;margin-right:6px}
+.tag{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:0 6px;margin-right:4px;vertical-align:2px}
+.tm{background:var(--pale);color:var(--teal)}
+.ts{background:light-dark(#fdecc8,#4a3a14);color:light-dark(#8a5a00,#f5c96a)}
+.note{font-size:13px;color:var(--mute);margin-top:14px}
+.done-box{display:none;background:var(--teal);color:#fff;border-radius:14px;padding:14px 16px;margin-bottom:14px;font-family:Jua,sans-serif;font-size:22px}
+.done-box.show{display:block}
+</style>
+<section aria-label="단서">
+<div class="done-box" id="win"></div>
+<div class="clues">
+<div><h2>가로 →</h2><ol id="across"></ol></div>
+<div><h2>세로 ↓</h2><ol id="down"></ol></div>
+</div>
+<p class="note">수학 단서: 비상교육 『중학교 수학 2』 해당 단원의 학습 내용에 맞춰 재구성. 띄어쓰기는 생략하고 한 칸에 한 글자씩 들어갑니다.</p>
+</section>
+</main>
+
+<script>
+{
+const P=[{"title":"퍼즐 1","sub":"유리수의 표현과 식의 계산 · 부등식과 연립방정식 · 일차함수","rows":10,"cols":9,"clues":[{"n":3,"dir":"across","tag":"수학 2","text":"모든 항을 왼쪽으로 옮겨 정리했을 때 ‘일차식 &gt; 0’과 같은 꼴이 되는 부등식. (5자)","ans":"일차부등식","r":1,"c":4},{"n":1,"dir":"down","tag":"상식","text":"철도 위를 여러 객차나 화차를 연결해 달리는 탈것. (2자)","ans":"기차","r":0,"c":5},{"n":4,"dir":"across","tag":"수학 3","text":"f(2) = 7에서 7처럼, 주어진 x에 대응하는 y의 값. (3자)","ans":"함숫값","r":3,"c":4},{"n":2,"dir":"down","tag":"수학 2","text":"두 수나 식의 크기 관계를 나타내는 &lt;, &gt;, ≤, ≥ 등의 기호. (3자)","ans":"부등호","r":0,"c":7},{"n":5,"dir":"across","tag":"수학 1","text":"0.272727…처럼 소수점 아래에서 일정한 숫자 배열이 끝없이 되풀이되는 소수. (4자)","ans":"순환소수","r":4,"c":1},{"n":3,"dir":"down","tag":"수학 3","text":"y = 2x + 3처럼 y가 x에 대한 일차식으로 나타나는 함수. (4자)","ans":"일차함수","r":1,"c":4},{"n":7,"dir":"across","tag":"수학 3","text":"직선에서 x의 증가량에 대한 y의 증가량의 비. y = 3x − 2에서는 3이다. (3자)","ans":"기울기","r":6,"c":3},{"n":5,"dir":"down","tag":"수학 1","text":"0.272727…에서 ‘27’처럼, 반복되는 부분 중 가장 짧은 숫자 배열. (4자)","ans":"순환마디","r":4,"c":1},{"n":9,"dir":"across","tag":"상식","text":"전파로 전달되는 음성 방송을 들을 수 있는 기기. (3자)","ans":"라디오","r":7,"c":0},{"n":6,"dir":"down","tag":"상식","text":"초기 화재 때 소화 약제를 분사해 불을 끄는 휴대용 기구. (3자)","ans":"소화기","r":4,"c":3},{"n":10,"dir":"across","tag":"상식","text":"이산화 탄소나 메테인처럼 지구가 내보내는 열을 흡수하는 대기 중 기체. (4자)","ans":"온실가스","r":7,"c":5},{"n":8,"dir":"down","tag":"상식","text":"공기의 온도. 우리나라 일기예보에서는 주로 섭씨로 표시한다. (2자)","ans":"기온","r":6,"c":5},{"n":12,"dir":"across","tag":"수학 1","text":"x² × x³ = x⁵처럼 거듭제곱이 들어 있는 식을 간단히 할 때 쓰는 규칙. (4자)","ans":"지수법칙","r":9,"c":5},{"n":9,"dir":"down","tag":"상식","text":"끓는 물에 면과 수프를 넣어 간편하게 만드는 음식. (2자)","ans":"라면","r":7,"c":0},{"n":11,"dir":"down","tag":"수학 2","text":"두 식을 변끼리 더하거나 빼서 한 미지수를 없애는 연립방정식 풀이법. (3자)","ans":"가감법","r":7,"c":7}]},{"title":"퍼즐 2","sub":"삼각형과 사각형의 성질 · 도형의 닮음과 피타고라스 정리 · 확률","rows":8,"cols":15,"clues":[{"n":1,"dir":"across","tag":"수학 6","text":"어떤 사건이 일어날 가능성을 0부터 1 사이의 수로 나타낸 것. (2자)","ans":"확률","r":0,"c":7},{"n":1,"dir":"down","tag":"상식","text":"글씨나 작은 물체를 크게 보이게 하는 렌즈가 달린 도구. (3자)","ans":"확대경","r":0,"c":7},{"n":4,"dir":"across","tag":"수학 6","text":"어떤 일이 일어날 수 있는 가짓수. 윗옷 2벌과 바지 3벌을 짝짓는다면 6이다. (4자)","ans":"경우의수","r":2,"c":7},{"n":2,"dir":"down","tag":"수학 5","text":"직각을 낀 두 변의 길이가 a, b이고 빗변의 길이가 c일 때, a² + b² = c²이 성립한다는 정리. (7자)","ans":"피타고라스정리","r":1,"c":5},{"n":8,"dir":"across","tag":"수학 4","text":"서로 마주 보는 두 쌍의 변이 각각 평행한 사각형. (5자)","ans":"평행사변형","r":3,"c":10},{"n":3,"dir":"down","tag":"수학 5","text":"닮은 두 도형에서 대응하는 변의 길이의 비. (3자)","ans":"닮음비","r":2,"c":0},{"n":10,"dir":"across","tag":"상식","text":"화재 등 긴급 상황에서 대피하는 데 쓰는 출입구. (3자)","ans":"비상구","r":4,"c":0},{"n":5,"dir":"down","tag":"상식","text":"바다와 하늘이 맞닿아 보이는 선. (3자)","ans":"수평선","r":2,"c":10},{"n":11,"dir":"across","tag":"상식","text":"물체에 가려지거나 반사되지 않고 곧바로 닿는 햇빛. (4자)","ans":"직사광선","r":4,"c":7},{"n":6,"dir":"down","tag":"수학 5","text":"직각삼각형에서 직각과 마주 보는 변. 세 변 중 길이가 가장 길다. (2자)","ans":"빗변","r":2,"c":13},{"n":12,"dir":"across","tag":"상식","text":"이산화 탄소나 메테인처럼 지구가 내보내는 열을 흡수하는 대기 중 기체. (4자)","ans":"온실가스","r":5,"c":2},{"n":7,"dir":"down","tag":"상식","text":"온실가스 증가 등의 영향으로 지구의 평균 기온이 장기적으로 높아지는 현상. (5자)","ans":"지구온난화","r":3,"c":2},{"n":13,"dir":"across","tag":"수학 4","text":"네 변의 길이가 모두 같고 네 내각이 모두 직각인 사각형. (4자)","ans":"정사각형","r":6,"c":5},{"n":9,"dir":"down","tag":"수학 6","text":"주사위를 던져 짝수의 눈이 나오는 것처럼, 실험이나 관찰에서 관심을 두는 결과. (2자)","ans":"사건","r":3,"c":12},{"n":11,"dir":"down","tag":"수학 4","text":"네 내각이 모두 직각인 사각형을 가리키는 말. (4자)","ans":"직사각형","r":4,"c":7}]}];
+const $=id=>document.getElementById(id);
+let pi=0,sel=null,st=[];
+const KEY='cw-mathlife-v1';
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.st)st=s.st,pi=s.pi||0}catch(e){}
+P.forEach((p,i)=>{
+  p.cells={};
+  p.clues.forEach((c,k)=>{c.k=k;c.pos=[...c.ans].map((ch,j)=>{const r=c.r+(c.dir=='down'?j:0),cc=c.c+(c.dir=='across'?j:0),key=r+','+cc;(p.cells[key]||={r,c:cc,ch,words:[]}).words.push(k);if(!j)p.cells[key].n=c.n;return key})});
+  if(!st[i])st[i]={v:{},mark:{},rev:{}};
+});
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({pi,st}))}catch(e){}};
+const strip=s=>s.replace(/\s*\(\d+자\)$/,'');
+$('tabs').innerHTML=P.map((p,i)=>`<button role="tab" data-i="${i}">${p.title}<small>${p.sub.split('·')[0].trim()} 외</small></button>`).join('');
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b){pi=+b.dataset.i;sel=null;$('msg').textContent='';render();save()}};
+
+function render(){
+  const p=P[pi],s=st[pi];
+  [...$('tabs').children].forEach((b,i)=>b.setAttribute('aria-selected',i==pi));
+  $('unit').textContent=p.sub;
+  const b=$('board');b.style.gridTemplateColumns=`repeat(${p.cols},minmax(0,1fr))`;
+  b.style.maxWidth=Math.min(p.cols*58,1000)+'px';
+  let h='';
+  for(let r=0;r<p.rows;r++)for(let c=0;c<p.cols;c++){
+    const k=r+','+c,x=p.cells[k];
+    if(!x){h+='<div class="cell blk"></div>';continue}
+    h+=`<div class="cell on" tabindex="-1" data-k="${k}">${x.n?`<i>${x.n}</i>`:''}<span></span></div>`;
+  }
+  b.innerHTML=h;
+  ['across','down'].forEach(d=>$(d).innerHTML=p.clues.filter(c=>c.dir==d).map(c=>{const m=c.tag.startsWith('수학');return `<li data-k="${c.k}"><span class="n">${c.n}</span><span class="tag ${m?'tm':'ts'}">${m?c.tag.replace('수학 ','수학 ')+'단원':'상식'}</span>${c.text}</li>`}).join(''));
+  if(sel==null)sel=p.clues.findIndex(c=>c.dir=='across');
+  paint();
+}
+function paint(){
+  const p=P[pi],s=st[pi],c=p.clues[sel];
+  document.querySelectorAll('.cell.on').forEach(el=>{
+    const k=el.dataset.k;el.querySelector('span').textContent=s.v[k]||'';
+    el.className='cell on'+(c.pos.includes(k)?' hi':'')+(s.mark[k]?' '+s.mark[k]:'')+(s.rev[k]?' rev':'');
+  });
+  document.querySelectorAll('.clues li').forEach(li=>{
+    const w=p.clues[li.dataset.k],full=w.pos.every(k=>s.v[k]),right=w.pos.every(k=>s.v[k]==p.cells[k].ch);
+    li.className=(li.dataset.k==sel?'sel ':'')+(full?'done ':'')+(full&&right&&w.pos.some(k=>s.mark[k]=='ok')?'right':'');
+  });
+  $('curN').textContent=`${c.n}번 ${c.dir=='across'?'가로':'세로'} · ${c.ans.length}칸`;
+  $('curT').innerHTML=strip(c.text);
+  $('inp').value=c.pos.map(k=>s.v[k]||'').join('').length==c.ans.length?c.pos.map(k=>s.v[k]).join(''):'';
+  $('inp').maxLength=c.ans.length+4;
+  const all=Object.keys(p.cells),filled=all.filter(k=>s.v[k]).length;
+  $('pbar').style.width=filled/all.length*100+'%';
+  $('ptxt').textContent=`${filled} / ${all.length}칸`;
+  const won=all.every(k=>s.v[k]==p.cells[k].ch)&&all.some(k=>s.mark[k]);
+  $('win').classList.toggle('show',won);
+  $('win').textContent=won?`${p.title} 완성! 모든 칸이 정답이에요.`:'';
+}
+function pick(k,focus){sel=+k;$('msg').textContent='';paint();if(focus)$('inp').focus({preventScroll:true})}
+$('board').onclick=e=>{
+  const el=e.target.closest('.cell.on');if(!el)return;
+  const ws=P[pi].cells[el.dataset.k].words;
+  pick(ws.includes(sel)&&ws.length>1?ws.find(w=>w!=sel):ws[0],true);
+};
+['across','down'].forEach(d=>$(d).onclick=e=>{const li=e.target.closest('li');if(li){pick(li.dataset.k,true);$('form').scrollIntoView({block:'nearest',behavior:'smooth'})}});
+$('form').onsubmit=e=>{
+  e.preventDefault();
+  const p=P[pi],s=st[pi],c=p.clues[sel],t=[...$('inp').value.replace(/\s/g,'')];
+  if(!t.length){$('msg').textContent='답을 입력해 주세요.';return}
+  if(t.length!=c.ans.length){$('msg').textContent=`${c.ans.length}글자를 입력해야 해요. (지금 ${t.length}글자)`;return}
+  c.pos.forEach((k,j)=>{if(s.v[k]!=t[j]){s.v[k]=t[j];delete s.mark[k]}});
+  $('msg').textContent='';
+  const nx=p.clues.find((w,i)=>i>sel&&w.pos.some(k=>!s.v[k]))||p.clues.find(w=>w.pos.some(k=>!s.v[k]));
+  if(nx)sel=nx.k;
+  paint();save();
+};
+$('check').onclick=()=>{
+  const p=P[pi],s=st[pi];let ok=0,bad=0,empty=0;
+  for(const k in p.cells){if(!s.v[k]){empty++;delete s.mark[k];continue}s.mark[k]=s.v[k]==p.cells[k].ch?'ok':'bad';s.mark[k]=='ok'?ok++:bad++}
+  $('msg').textContent=`맞은 칸 ${ok} · 틀린 칸 ${bad} · 빈 칸 ${empty}`;
+  paint();save();
+};
+$('hint').onclick=()=>{
+  const p=P[pi],s=st[pi],c=p.clues[sel],k=c.pos.find(k=>s.v[k]!=p.cells[k].ch);
+  if(!k){$('msg').textContent='이 단어는 이미 맞았어요.';return}
+  s.v[k]=p.cells[k].ch;s.rev[k]=1;s.mark[k]='ok';
+  $('msg').textContent='한 글자를 채워 두었어요. (초록색 글자는 힌트로 받은 칸)';paint();save();
+};
+$('clear').onclick=()=>{const s=st[pi];P[pi].clues[sel].pos.forEach(k=>{delete s.v[k];delete s.mark[k];delete s.rev[k]});paint();save()};
+const confirmBtn=(id,label,fn)=>{const b=$(id),o=b.textContent;let t;b.onclick=()=>{if(b.dataset.arm){clearTimeout(t);delete b.dataset.arm;b.textContent=o;fn()}else{b.dataset.arm=1;b.textContent=label;t=setTimeout(()=>{delete b.dataset.arm;b.textContent=o},3000)}}};
+confirmBtn('reset','한 번 더 누르면 초기화',()=>{st[pi]={v:{},mark:{},rev:{}};$('msg').textContent='';paint();save()});
+confirmBtn('reveal','한 번 더 누르면 정답 공개',()=>{const p=P[pi],s=st[pi];for(const k in p.cells){if(s.v[k]!=p.cells[k].ch)s.rev[k]=1;s.v[k]=p.cells[k].ch;s.mark[k]='ok'}paint();save()});
+render();
+}
+</script>
+<a href="../index.html" id="home-btn" aria-label="수학 활동실로 돌아가기" style="position:fixed;left:12px;bottom:12px;z-index:99999;background:#24303a;color:#fff;font:600 13px 'Noto Sans KR',sans-serif;padding:7px 12px;border-radius:999px;text-decoration:none;opacity:.85;box-shadow:0 2px 8px rgba(0,0,0,.2)">⌂ 활동실</a>
+</body>
+</html>

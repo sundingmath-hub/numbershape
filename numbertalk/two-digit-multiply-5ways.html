@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>넘버토크 두 자리 수 곱셈 — 다섯 가지 방법</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;
+  --ink:#1d2433; --muted:#5d6678; --line:#d9dee7; --bg:#f6f4ef; --card:#fff;
+  --h:#7e57c2; --hf:#e3d9f6; --t:#2e7d32; --tf:#c8e6c9; --u:#e65100; --uf:#ffe0b2;
+  --m:#1565c0; --mf:#d6e8fb; --c:#c62828; --cf:#ffcdd2; --ok:#2e7d32; --bad:#c62828;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Noto Sans KR",system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header{padding:18px 20px 6px;max-width:1200px;margin:0 auto}
+.kicker{font-size:13px;font-weight:700;color:var(--t);letter-spacing:.04em}
+h1{margin:2px 0 4px;font-size:clamp(22px,3.2vw,32px);font-weight:900}
+.sub{color:var(--muted);font-size:14px;margin:0}
+main{max-width:1200px;margin:0 auto;padding:10px 20px 40px;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px}
+@media (max-width:900px){main{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.tab{border:2px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font:inherit;font-weight:700;font-size:15px;cursor:pointer;color:var(--muted)}
+.tab[aria-pressed="true"].line{border-color:#1565c0;color:#fff;background:#1565c0}
+.tab[aria-pressed="true"].place{border-color:var(--t);color:#fff;background:var(--t)}
+.tab[aria-pressed="true"].mid{border-color:#7e57c2;color:#fff;background:#7e57c2}
+.tab[aria-pressed="true"].round{border-color:#c62828;color:#fff;background:#c62828}
+.tab[aria-pressed="true"].diff{border-color:var(--u);color:#fff;background:var(--u)}
+.bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.nbox{display:flex;align-items:center;gap:6px}
+.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 12px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;color:var(--ink);min-height:38px}
+.btn:hover{background:#f1f3f7}
+.btn.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+.nnum{font-size:26px;font-weight:900;min-width:96px;text-align:center}
+.numin{width:58px;font:inherit;font-size:20px;font-weight:800;padding:5px 6px;border:2px solid var(--line);border-radius:8px;text-align:center;color:#1d2433;background:#fff}
+.dsel{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+.dsel .btn{min-width:38px;padding:6px 8px}
+.dsel .btn[aria-pressed="true"]{background:var(--u);color:#fff;border-color:var(--u)}
+.guide{font-size:14px;color:var(--muted);margin:2px 0 8px;line-height:1.55}
+.guide b{color:var(--ink)}
+#stageWrap{position:relative;border:1px dashed var(--line);border-radius:12px;background:#fbfbfd;overflow:hidden}
+svg#stage{display:block;width:100%;height:auto;touch-action:none;user-select:none;-webkit-user-select:none}
+.piece{cursor:grab}
+.piece.drag{cursor:grabbing}
+.toast{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:7px 14px;border-radius:999px;font-size:14px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
+.toast.show{opacity:.92}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-top:8px}
+.sw{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:4px;border:2px solid}
+#eq{margin-top:12px;display:none}
+#eq.show{display:block}
+.eqrow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:17px;margin:6px 0}
+.eqrow .lab{font-size:13px;font-weight:700;padding:2px 8px;border-radius:999px;margin-right:2px}
+.eqrow input{width:90px;font:inherit;font-size:17px;font-weight:700;padding:5px 8px;border:2px solid var(--line);border-radius:8px;text-align:center}
+.eqrow input.ok{border-color:var(--ok);background:#eef8ef}
+.eqrow input.bad{border-color:var(--bad);background:#fdeeee}
+.result{font-weight:700;margin-top:8px;min-height:24px}
+.result.ok{color:var(--ok)} .result.bad{color:var(--bad)}
+aside h2{font-size:16px;margin:0 0 6px}
+.board{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}
+.cell{position:relative;aspect-ratio:1;border:1px solid var(--line);border-radius:7px;background:#fff;font:inherit;font-size:13px;font-weight:700;cursor:pointer;padding:0;color:var(--ink)}
+.cell.cur{outline:3px solid var(--ink);outline-offset:-1px}
+.cell .dots{position:absolute;bottom:2px;left:0;right:0;display:flex;justify-content:center;gap:2px}
+.cell .dot{width:6px;height:6px;border-radius:50%}
+.cell.donep{background:#eef8ef} .cell.doned{background:#fff4e6} .cell.doneb{background:linear-gradient(135deg,#eef8ef 50%,#fff4e6 50%)}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 10px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;color:#1d2433}
+.chip:hover{background:#f1f3f7}
+.small{font-size:12.5px;color:var(--muted);line-height:1.55}
+.count{font-size:14px;margin:8px 0 2px}
+input,select,textarea{color:#1d2433;background:#fff;-webkit-text-fill-color:#1d2433;caret-color:#1d2433}
+.eqrow input.ok,input.num.ok{background:#eef8ef}
+.eqrow input.bad,input.num.bad{background:#fdeeee}
+</style>
+</head>
+<body>
+<header>
+  <div class="kicker">넘버토크 (Number Talk)</div>
+  <h1>두 자리 수 곱셈 — 다섯 가지 방법 (10~99)</h1>
+  <p class="sub">같은 곱셈을 다섯 가지 그림으로 풀어 보고 어떤 방법이 편한지 비교해요.</p>
+</header>
+<main>
+  <section class="card">
+    <div class="tabs" role="group" aria-label="활동 고르기">
+      <button class="tab line" id="tabLine" aria-pressed="true">① 선 긋기 (교점 세기)</button>
+      <button class="tab place" id="tabPlace" aria-pressed="false">② 자리 블럭 맞추기</button>
+      <button class="tab diff" id="tabDiff" aria-pressed="false">③ 띠 옮기기 (차이수 d)</button>
+      <button class="tab mid" id="tabMid" aria-pressed="false">④ 가운데 수 이용</button>
+      <button class="tab round" id="tabRound" aria-pressed="false">⑤ 어림하고 고치기</button>
+    </div>
+    <div class="bar">
+      <div class="nbox"><span class="nnum" id="nlabel" style="min-width:auto">12 × 13</span>
+      </div>
+      <div class="nbox"><input id="inA" class="numin" inputmode="numeric" maxlength="2" value="12" aria-label="첫 번째 수"> × <input id="inB" class="numin" inputmode="numeric" maxlength="2" value="13" aria-label="두 번째 수"><button class="btn" id="setAB">바꾸기</button></div>
+      <button class="btn" id="rand">🎲 랜덤 도전</button>
+      <button class="btn" id="reset">↺ 다시 하기</button>
+      <button class="btn" id="hint">💡 힌트</button>
+    </div>
+    <div class="dsel" id="dsel" hidden></div>
+    <p class="guide" id="guide"></p>
+    <div id="formula" style="font-size:clamp(18px,2.6vw,26px);font-weight:900;margin:4px 0 8px;text-align:center"></div>
+    <div id="stageWrap">
+      <svg id="stage" xmlns="http://www.w3.org/2000/svg"></svg>
+      <div class="toast" id="toast"></div>
+    </div>
+    <div class="legend" id="legend"></div>
+    <div id="eq"></div>
+  </section>
+  <aside class="card">
+    <h2>문제 고르기</h2>
+    <p class="small">문제를 고른 뒤, 위의 방법 탭 중 <b>내가 고른 방법</b>으로 풀어 보세요. 같은 문제를 여러 방법으로 풀어 봐도 좋아요. 직접 입력하거나 🎲 랜덤도 돼요.</p>
+    <div class="chips" id="c1"></div>
+    <p class="count" id="count"></p>
+    <p class="small" style="margin-top:12px"><b>조작 방법</b><br>
+      · 선 긋기: 연한 칸 위에 <b>손가락으로 비스듬히 쭉</b> 그어요.<br>
+      · 블럭을 <b>끌어서</b> 알맞은 자리에 놓으면 딱 붙어요.<br>
+      · 블럭을 <b>톡 누르면</b> 90° 돌아가요.<br>
+      · 다 맞추면 아래에 식이 나와요. 값을 채우고 확인을 눌러요.</p>
+  </aside>
+</main>
+<script>
+(()=>{
+const NS="http://www.w3.org/2000/svg";
+const svg=document.getElementById('stage');
+const COL={h:['#e3d9f6','#7e57c2'],t:['#c8e6c9','#2e7d32'],u:['#ffe0b2','#e65100'],m:['#d6e8fb','#1565c0'],c:['#ffcdd2','#c62828'],s:['#ffe0b2','#e65100']};
+let st={A:12,B:13,n:13,mode:'line',d:null,pieces:[],slots:[],hint:false,done:false};
+const dg=x=>[Math.floor(x/10),x%10];
+let solved={line:0,place:0,diff:0,mid:0,round:0};
+let progress={};
+try{progress=JSON.parse(localStorage.getItem('nt-block-progress')||'{}')}catch(e){progress={}}
+const save=()=>{try{localStorage.setItem('nt-block-progress',JSON.stringify(progress))}catch(e){}};
+
+function defaultD(n){const u=n%10; if(u===0) return 1; return u<=5?u:10-u;}
+function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+
+// ---------- ④ 가운데 수 ----------
+function buildMid(){
+  const lo=Math.min(st.A,st.B), hi=Math.max(st.A,st.B); Object.assign(st,{lo,hi});
+  if(lo===hi||(lo+hi)%2){st.stage='invalid';vb={x:-5,y:-5,w:hi+10,h:lo+10};}
+  else{
+    st.stage='move'; const m=(lo+hi)/2,d=(hi-lo)/2; st.m=m; st.md=d;
+    st.pieces.push({x:0,y:0,w:m,h:lo,kind:'m',placed:true,movable:false});
+    st.pieces.push({x:m,y:0,w:d,h:lo,kind:'s',placed:false,movable:true});
+    st.slots.push({x:0,y:lo,w:lo,h:d,kind:'s'});
+    const n=st.n,pad=Math.max(2,n*0.07),fs=Math.max(0.9,n/16),L=fs*3.6+0.6;
+    vb={x:-L,y:-L,w:hi+L+pad*1.8,h:m+L+pad*1.6};
+  }
+  render(); renderGuide(); renderEq(); renderBoard();
+}
+// ---------- ⑤ 어림하고 고치기 ----------
+function buildRound(){
+  st.W=st.A; st.H=st.B; st.Rw=st.A; st.stage='edge';
+  const n=st.n,fs=Math.max(0.9,n/16),L=fs*3.6+0.6;
+  vb={x:-L,y:-L,w:st.A+12+L,h:st.B+L+fs*2.6};
+  render(); renderGuide(); renderEq(); renderBoard();
+}
+function renderRound(){
+  const n=st.n, sw=Math.max(0.06,n/260), fs=Math.max(0.9,n/16), W=st.W, H=st.H, Rw=st.Rw;
+  const defs=el('defs',{},svg);
+  const p1=el('pattern',{id:'g1',width:1,height:1,patternUnits:'userSpaceOnUse'},defs); el('path',{d:'M1 0V1H0',fill:'none',stroke:'rgba(0,0,0,.18)','stroke-width':sw*0.6},p1);
+  const p10=el('pattern',{id:'g10',width:10,height:10,patternUnits:'userSpaceOnUse'},defs); el('path',{d:'M10 0V10H0',fill:'none',stroke:'rgba(0,0,0,.45)','stroke-width':sw*1.6},p10);
+  const box=(x,w,f,s,dash)=>{el('rect',{x,y:0,width:w,height:H,fill:f},svg);el('rect',{x,y:0,width:w,height:H,fill:'url(#g1)'},svg);el('rect',{x,y:0,width:w,height:H,fill:'url(#g10)'},svg);el('rect',{x,y:0,width:w,height:H,fill:'none',stroke:s,'stroke-width':sw*2.4,'stroke-dasharray':dash?`${sw*5} ${sw*3}`:''},svg);};
+  const txt=(x,y,t,c,size,anchor='middle')=>{const e=el('text',{x,y,'text-anchor':anchor,'dominant-baseline':'central','font-size':size,'font-weight':900,fill:c,stroke:'#fff','stroke-width':size*.18,'paint-order':'stroke'},svg);e.textContent=t;};
+  const k=Math.abs(Rw-W);
+  if(Rw>=W){ box(0,W,'#d6e8fb','#1565c0'); if(k) {box(W,k,'#ffcdd2','#c62828',true); txt(W+k/2,H/2,`−${k}×${H}`,'#c62828',Math.min(fs,Math.max(k*.5,.8)));} }
+  else{ box(0,Rw,'#d6e8fb','#1565c0'); box(Rw,k,'#ffe0b2','#e65100'); txt(Rw+k/2,H/2,`+${k}×${H}`,'#e65100',Math.min(fs,Math.max(k*.5,.8))); }
+  // bold outline of the easy rectangle
+  el('rect',{x:0,y:0,width:Rw,height:H,fill:'none',stroke:'#1d2433','stroke-width':sw*4},svg);
+  txt(Rw/2,-fs*0.9,`가로 ${Rw}${Rw%10===0?' (10의 배수!)':''}`,Rw%10===0?'#2e7d32':'#1d2433',fs);
+  txt(W/2,H+fs*1.1,`원래 가로 ${W}`,'#5d6678',fs*.8);
+  const t2=el('text',{x:-fs*0.7,y:H/2,'text-anchor':'middle','font-size':fs,'font-weight':900,fill:'#1d2433',transform:`rotate(-90 ${-fs*0.7} ${H/2})`},svg);t2.textContent=`세로 ${H}`;
+  if(st.stage==='edge'){
+    const hr=Math.max(0.9,n/26);
+    el('line',{x1:Rw,y1:-0.5,x2:Rw,y2:H+0.5,stroke:'#c62828','stroke-width':sw*3},svg);
+    el('circle',{cx:Rw,cy:H/2,r:hr,fill:'#c62828'},svg);
+    const h=el('text',{x:Rw,y:H/2,'text-anchor':'middle','dominant-baseline':'central','font-size':hr*1.1,fill:'#fff','font-weight':900},svg);h.textContent='↔';
+  }
+}
+let edging=false;
+function setEdge(e){const q=pt(e);st.Rw=Math.max(Math.max(1,st.W-9),Math.min(st.W+9,Math.round(q.x)));render();renderGuide();}
+function build(){
+  const n=st.n; st.done=false; st.pieces=[]; st.slots=[];
+  if(st.mode==='mid'){buildMid();return;}
+  if(st.mode==='round'){buildRound();return;}
+  const narrow=document.getElementById('stageWrap').clientWidth<620;
+  if(st.mode==='line'){
+    st.stage='draw'; st.lines={ht:0,hu:0,vt:0,vu:0}; st.stack=[]; st.swapped=false;
+    vb={x:-26,y:-24,w:152,h:156};
+    render(); renderGuide(); renderEq(); renderBoard(); return;
+  }
+  if(st.mode==='place'){
+    const [a1,b1]=dg(st.A),[a2,b2]=dg(st.B),T1=10*a1,T2=10*a2,A=st.A,Bn=st.B;
+    st.slots.push({x:0,y:0,w:T1,h:T2,kind:'h'});
+    if(b1) st.slots.push({x:T1,y:0,w:b1,h:T2,kind:'t'});
+    if(b2) st.slots.push({x:0,y:T2,w:T1,h:b2,kind:'t'});
+    if(b1&&b2) st.slots.push({x:T1,y:T2,w:b1,h:b2,kind:'u'});
+    const gap=Math.max(3,n*0.08);
+    let ox=narrow?0:A+gap, oy=narrow?Bn+gap:0;
+    const list=[{w:T1,h:T2,kind:'h'}];
+    if(b1) list.push(Math.random()<.5?{w:b1,h:T2,kind:'t'}:{w:T2,h:b1,kind:'t'});
+    if(b2) list.push({w:T1,h:b2,kind:'t'});
+    if(b1&&b2) list.push({w:b1,h:b2,kind:'u'});
+    const T=T1;
+    // place: big first, then smalls in a column next to it (shuffled order)
+    const small=list.filter(p=>p.kind!=='h').sort(()=>Math.random()-.5);
+    let cx=ox, cy=oy;
+    ox=Math.round(ox);oy=Math.round(oy);cx=ox;cy=oy;
+    st.pieces.push({...list[0],x:ox,y:oy,placed:false,movable:true});cx=ox+T+Math.round(gap);
+    let yy=oy;
+    small.forEach(p=>{st.pieces.push({...p,x:Math.round(cx),y:Math.round(yy),placed:false,movable:true});yy+=p.h+Math.max(1,Math.round(gap*0.6));});
+  }else{
+    const H=Math.min(st.A,st.B), W=Math.max(st.A,st.B); st.H=H; st.W=W;
+    if(st.d==null){ st.stage='cut'; st.cd=0; st.pieces.push({x:0,y:0,w:W,h:H,kind:'m',placed:true,movable:false}); }
+    else{
+      st.stage='move'; const d=st.d;
+      if(st.cdir==='v'){ const m=W-d;
+        st.pieces.push({x:0,y:0,w:m,h:H,kind:'m',placed:true,movable:false});
+        if(H-m>0) st.pieces.push({x:m,y:m,w:d,h:H-m,kind:'c',placed:true,movable:false});
+        st.pieces.push({x:m,y:0,w:d,h:m,kind:'s',placed:false,movable:true});
+        st.slots.push({x:0,y:H,w:m,h:d,kind:'s'});
+      }else{ const m=H-d;
+      st.pieces.push({x:0,y:0,w:W,h:m,kind:'m',placed:true,movable:false});
+      if(W-m>0) st.pieces.push({x:m,y:m,w:W-m,h:d,kind:'c',placed:true,movable:false});
+      st.pieces.push({x:0,y:m,w:m,h:d,kind:'s',placed:false,movable:true});
+      st.slots.push({x:W,y:0,w:d,h:m,kind:'s'});
+      }
+    }
+  }
+  vb=null; vb=bounds();
+  if(st.mode==='diff'){
+    const n=st.n, pad=Math.max(2,n*0.07), fs=Math.max(0.9,n/16), L=fs*3.6+0.6;
+    if(st.cdir==='v') vb={x:-L,y:-L,w:st.W+L+pad*1.8,h:st.H+(st.d||Math.min(9,st.H-1))+L+pad*1.6};
+    else vb={x:-L,y:-L,w:st.W+(st.d||Math.min(9,st.H-1))+L+pad*1.8,h:st.H+L+pad*1.6};
+  }
+  render(); renderGuide(); renderEq(); renderBoard();
+}
+function clamp(p){
+  p.x=Math.min(Math.max(p.x,vb.x),vb.x+vb.w-p.w);
+  p.y=Math.min(Math.max(p.y,vb.y),vb.y+vb.h-p.h);
+}
+
+function bounds(){
+  let x0=0,y0=0,x1=0,y1=0;
+  const all=[...st.pieces,...st.slots,{x:0,y:0,w:st.A,h:st.B}];
+  all.forEach(r=>{x0=Math.min(x0,r.x);y0=Math.min(y0,r.y);x1=Math.max(x1,r.x+r.w);y1=Math.max(y1,r.y+r.h);});
+  const pad=Math.max(2,st.n*0.07);
+  return {x:x0-pad,y:y0-pad,w:x1-x0+2*pad,h:y1-y0+2*pad};
+}
+
+let vb=null;
+function render(){
+  if(!vb) vb=bounds();
+  svg.setAttribute('viewBox',`${vb.x} ${vb.y} ${vb.w} ${vb.h}`);
+  renderFormula();
+  svg.innerHTML='';
+  if(st.mode==='line'){renderLine();return;}
+  if(st.mode==='round'){renderRound();return;}
+  if(st.mode==='mid'&&st.stage==='invalid') return;
+  const n=st.n, sw=Math.max(0.06,n/260);
+  const defs=el('defs',{},svg);
+  const p1=el('pattern',{id:'g1',width:1,height:1,patternUnits:'userSpaceOnUse'},defs);
+  el('path',{d:'M1 0V1H0',fill:'none',stroke:'rgba(0,0,0,.18)','stroke-width':sw*0.6},p1);
+  const p10=el('pattern',{id:'g10',width:10,height:10,patternUnits:'userSpaceOnUse'},defs);
+  el('path',{d:'M10 0V10H0',fill:'none',stroke:'rgba(0,0,0,.45)','stroke-width':sw*1.6},p10);
+  // target outline
+  const fs=Math.max(0.9,n/16);
+  if(st.mode==='place'){
+    el('rect',{x:0,y:0,width:st.A,height:st.B,fill:'#fff',stroke:'#1d2433','stroke-width':sw*2,'stroke-dasharray':`${sw*6} ${sw*4}`},svg);
+    if(st.hint) st.slots.forEach(s=>el('rect',{x:s.x,y:s.y,width:s.w,height:s.h,fill:COL[s.kind][0],'fill-opacity':.35,stroke:COL[s.kind][1],'stroke-width':sw,'stroke-dasharray':`${sw*3} ${sw*3}`},svg));
+    const t=el('text',{x:st.A/2,y:-fs*0.45,'text-anchor':'middle','font-size':fs,'font-weight':700,fill:'#5d6678'},svg);t.textContent=`가로 ${st.A}`;
+    const t2=el('text',{x:-fs*0.45,y:st.B/2,'text-anchor':'middle','font-size':fs,'font-weight':700,fill:'#5d6678',transform:`rotate(-90 ${-fs*0.45} ${st.B/2})`},svg);t2.textContent=`세로 ${st.B}`;
+  }else{
+    // rulers: tier 1 = 조각 길이, tier 2 = 전체 길이(식으로)
+    const O1=fs*0.7, O2=fs*2.3, BLUE='#1565c0', OR='#e65100', DK='#1d2433';
+    const ruler=(axis,a,b,off,text,color,bold,dash)=>{
+      const tk=fs*0.3, w=sw*2.2, lf=fs*(bold?1:0.85);
+      const at={stroke:color,'stroke-width':w}; if(dash) at['stroke-dasharray']=`${sw*4} ${sw*3}`;
+      let t;
+      if(axis==='x'){
+        el('line',{x1:a,y1:-off,x2:b,y2:-off,...at},svg);
+        el('line',{x1:a,y1:-off-tk,x2:a,y2:-off+tk,stroke:color,'stroke-width':w},svg);
+        el('line',{x1:b,y1:-off-tk,x2:b,y2:-off+tk,stroke:color,'stroke-width':w},svg);
+        t=el('text',{x:(a+b)/2,y:-off-fs*0.3,'text-anchor':'middle','font-size':lf,'font-weight':bold?900:700,fill:color,stroke:'#fbfbfd','stroke-width':lf*0.2,'paint-order':'stroke'},svg);
+      }else{
+        el('line',{x1:-off,y1:a,x2:-off,y2:b,...at},svg);
+        el('line',{x1:-off-tk,y1:a,x2:-off+tk,y2:a,stroke:color,'stroke-width':w},svg);
+        el('line',{x1:-off-tk,y1:b,x2:-off+tk,y2:b,stroke:color,'stroke-width':w},svg);
+        const cx=-off-fs*0.3, cy=(a+b)/2;
+        t=el('text',{x:cx,y:cy,'text-anchor':'middle','font-size':lf,'font-weight':bold?900:700,fill:color,stroke:'#fbfbfd','stroke-width':lf*0.2,'paint-order':'stroke',transform:`rotate(-90 ${cx} ${cy})`},svg);
+      }
+      t.textContent=text;
+    };
+    if(st.mode==='mid'){
+      const {lo,hi,m}=st, d=st.md, sl=st.slots[0];
+      if(!st.done) el('rect',{x:sl.x,y:sl.y,width:sl.w,height:sl.h,fill:st.hint?'#ffe0b2':'#fff','fill-opacity':st.hint?.5:1,stroke:OR,'stroke-width':sw*2,'stroke-dasharray':`${sw*6} ${sw*4}`},svg);
+      el('rect',{x:lo,y:lo,width:d,height:d,fill:st.done?'#ffebee':'none',stroke:'#c62828','stroke-width':sw*2,'stroke-dasharray':`${sw*4} ${sw*3}`},svg);
+      if(st.done){const t=el('text',{x:lo+d/2,y:lo+d/2,'text-anchor':'middle','dominant-baseline':'central','font-size':Math.min(fs,Math.max(d*.45,.6)),'font-weight':900,fill:'#c62828'},svg);t.textContent=`−${d}²`;}
+      if(!st.done){ ruler('x',0,m,O1,`${m}`,BLUE); ruler('x',m,hi,O1,`${d}`,OR); ruler('x',0,hi,O2,`${hi}`,DK,true); ruler('y',0,lo,O1,`${lo}`,DK,true); }
+      else{ ruler('x',0,m,O2,`${hi} − ${d} = ${m}`,DK,true); ruler('y',0,lo,O1,`${lo}`,BLUE); ruler('y',lo,m,O1,`+${d}`,OR); ruler('y',0,m,O2,`${lo} + ${d} = ${m}`,DK,true); }
+    } else {
+    const W=st.W,H=st.H;
+    if(st.stage==='cut'&&st.cdir==='v'){
+      ruler('y',0,H,O1,`${H}`,DK,true);
+      if(st.cd>0){ ruler('x',0,W-st.cd,O1,`${W-st.cd}`,BLUE); ruler('x',W-st.cd,W,O1,`${st.cd}`,OR); ruler('x',0,W,O2,`${W}`,DK,true); }
+      else ruler('x',0,W,O1,`${W}`,DK,true);
+    }else if(st.cdir==='v'){
+      const d=st.d, m=W-d, sl=st.slots[0];
+      if(!st.done) el('rect',{x:sl.x,y:sl.y,width:sl.w,height:sl.h,fill:st.hint?'#ffe0b2':'#fff','fill-opacity':st.hint?.5:1,stroke:OR,'stroke-width':sw*2,'stroke-dasharray':`${sw*6} ${sw*4}`},svg);
+      if(!st.done){
+        ruler('y',0,H,O1,`${H}`,DK,true);
+        ruler('x',0,m,O1,`${m}`,BLUE); ruler('x',m,W,O1,`${d}`,OR);
+        ruler('x',0,W,O2,`${W}`,DK,true);
+      }else{
+        ruler('y',0,H,O1,`${H}`,BLUE); ruler('y',H,H+d,O1,`+${d}`,OR);
+        ruler('y',0,H+d,O2,`${H} + ${d} = ${H+d}`,DK,true);
+        ruler('x',m,W,O1,`−${d}`,OR,false,true);
+        ruler('x',0,m,O2,`${W} − ${d} = ${m}`,DK,true);
+      }
+    }else if(st.stage==='cut'){
+      ruler('x',0,W,O1,`${W}`,DK,true);
+      if(st.cd>0){ ruler('y',0,H-st.cd,O1,`${H-st.cd}`,BLUE); ruler('y',H-st.cd,H,O1,`${st.cd}`,OR); ruler('y',0,H,O2,`${H}`,DK,true); }
+      else ruler('y',0,H,O1,`${H}`,DK,true);
+    }else{
+      const d=st.d, m=H-d, sl=st.slots[0];
+      if(!st.done) el('rect',{x:sl.x,y:sl.y,width:sl.w,height:sl.h,fill:st.hint?'#ffe0b2':'#fff','fill-opacity':st.hint?.5:1,stroke:OR,'stroke-width':sw*2,'stroke-dasharray':`${sw*6} ${sw*4}`},svg);
+      if(!st.done){
+        ruler('x',0,W,O1,`${W}`,DK,true);
+        ruler('y',0,m,O1,`${m}`,BLUE); ruler('y',m,H,O1,`${d}`,OR);
+        ruler('y',0,H,O2,`${H}`,DK,true);
+      }else{
+        ruler('x',0,W,O1,`${W}`,BLUE); ruler('x',W,W+d,O1,`+${d}`,OR);
+        ruler('x',0,W+d,O2,`${W} + ${d} = ${W+d}`,DK,true);
+        ruler('y',m,H,O1,`−${d}`,OR,false,true);
+        ruler('y',0,m,O2,`${H} − ${d} = ${m}`,DK,true);
+      }
+    }
+    }
+  }
+  // pieces
+  st.pieces.forEach((p,i)=>{
+    const g=el('g',{class:p.movable?'piece':'',transform:`translate(${p.x} ${p.y})`,'data-i':i},svg);
+    const [f,s]=COL[p.kind];
+    el('rect',{x:0,y:0,width:p.w,height:p.h,fill:f},g);
+    el('rect',{x:0,y:0,width:p.w,height:p.h,fill:'url(#g1)'},g);
+    el('rect',{x:0,y:0,width:p.w,height:p.h,fill:'url(#g10)'},g);
+    el('rect',{x:0,y:0,width:p.w,height:p.h,fill:'none',stroke:s,'stroke-width':p.placed&&p.movable?sw*3:sw*2.2},g);
+    const lf=Math.min(Math.max(0.8,n/20),Math.max(p.w,p.h)*0.3);
+    const tx=el('text',{x:p.w/2,y:p.h/2,'text-anchor':'middle','dominant-baseline':'central','font-size':lf,'font-weight':900,fill:s,stroke:'#fff','stroke-width':lf*0.18,'paint-order':'stroke'},g);
+    const A=p.w*p.h;
+    tx.textContent=(st.mode==='diff'||st.mode==='mid')?(p.kind==='c'?`${p.w}×${p.h}`:''):(p.kind==='h'?`${A/100} × 10²`:p.kind==='t'?`${A/10} × 10`:`${A} × 1`);
+    if(p.movable) g.addEventListener('pointerdown',e=>down(e,i));
+  });
+  if(st.mode==='diff'&&st.stage==='cut'&&st.cdir==='v'){
+    const W=st.W,H=st.H,cd=st.cd, x=W-cd, bad=cd>0&&cd<W-H;
+    if(cd>0){
+      el('rect',{x:x,y:0,width:cd,height:H,fill:bad?'#bdbdbd':'#ffb74d','fill-opacity':.45},svg);
+      const lf=Math.max(0.9,n/18), fz=Math.min(lf,Math.max(cd*0.8,0.9)), cx=x+cd/2, cy=H/2;
+      const tx=el('text',{x:cx,y:cy,'text-anchor':'middle','dominant-baseline':'central','font-size':fz,'font-weight':900,fill:'#e65100',stroke:'#fff','stroke-width':lf*0.18,'paint-order':'stroke',transform:`rotate(-90 ${cx} ${cy})`},svg);
+      tx.textContent=`잘라 낼 띠`;
+    }
+    el('line',{x1:x,y1:-H*0.04,x2:x,y2:H*1.04,stroke:'#c62828','stroke-width':sw*3,'stroke-dasharray':`${sw*8} ${sw*5}`},svg);
+    const hr=Math.max(0.9,n/28);
+    el('circle',{cx:x,cy:H*1.04+hr,r:hr,fill:'#c62828'},svg);
+    const ht=el('text',{x:x,y:H*1.04+hr,'text-anchor':'middle','dominant-baseline':'central','font-size':hr*1.2,fill:'#fff','font-weight':900},svg);ht.textContent='✂';
+  }
+  else if(st.mode==='diff'&&st.stage==='cut'){
+    const W=st.W,H=st.H,cd=st.cd, y=H-cd;
+    if(cd>0){
+      el('rect',{x:0,y:y,width:W,height:cd,fill:'#ffb74d','fill-opacity':.45},svg);
+      const lf=Math.max(0.9,n/18);
+      const tx=el('text',{x:W/2,y:y+cd/2,'text-anchor':'middle','dominant-baseline':'central','font-size':Math.min(lf,Math.max(cd*0.8,0.9)),'font-weight':900,fill:'#e65100',stroke:'#fff','stroke-width':lf*0.18,'paint-order':'stroke'},svg);
+      tx.textContent=`잘라 낼 띠`;
+    }
+    el('line',{x1:-W*0.04,y1:y,x2:W*1.04,y2:y,stroke:'#c62828','stroke-width':sw*3,'stroke-dasharray':`${sw*8} ${sw*5}`},svg);
+    const hr=Math.max(0.9,n/28);
+    el('circle',{cx:W*1.04+hr,cy:y,r:hr,fill:'#c62828'},svg);
+    const ht=el('text',{x:W*1.04+hr,y:y,'text-anchor':'middle','dominant-baseline':'central','font-size':hr*1.2,fill:'#fff','font-weight':900},svg);ht.textContent='✂';
+  }
+}
+
+// ---------- 선 긋기 (frame: 0~100 square, rotated -45°) ----------
+const RT=Math.SQRT1_2;
+function T(x,y){const dx=x-50,dy=y-50,rx=(dx+dy)*RT,ry=(-dx+dy)*RT;return [50-ry,50+rx];}
+function Ti(X,Y){const rx=Y-50,ry=-(X-50);return [50+(rx-ry)*RT,50+(rx+ry)*RT];}
+const BAND={t:[12,44],u:[56,88]};
+function linePos(c,band){const [lo,hi]=BAND[band];if(c<=0)return[];if(c===1)return[(lo+hi)/2];const sp=Math.min(hi-lo,(c-1)*5.5),st0=(lo+hi)/2-sp/2;return [...Array(c)].map((_,i)=>st0+sp*i/(c-1));}
+function poly(pts){return pts.map(p=>T(...p).map(v=>v.toFixed(2)).join(',')).join(' ');}
+let stroke=null;
+function renderLine(){
+  const n=st.n,[a,b]=dg(st.A),[a2,b2]=dg(st.B),L=st.lines;
+  const BL='#1565c0', RD='#c62828';
+  // bands
+  [['h','t'],['h','u'],['v','t'],['v','u']].forEach(([d,band])=>{
+    const [lo,hi]=BAND[band]; const f=band==='t'?'#ede7f6':'#fff3e0';
+    const pts=d==='h'?[[3,lo-3],[97,lo-3],[97,hi+3],[3,hi+3]]:[[lo-3,3],[hi+3,3],[hi+3,97],[lo-3,97]];
+    el('polygon',{points:poly(pts),fill:f,'fill-opacity':.75},svg);
+  });
+  // band labels
+  const lt=(x,y,txt,col,anchor)=>{const [X,Y]=T(x,y);const t=el('text',{x:X,y:Y,'text-anchor':anchor,'dominant-baseline':'central','font-size':4.2,'font-weight':800,fill:col,stroke:'#fbfbfd','stroke-width':1,'paint-order':'stroke'},svg);t.textContent=txt;};
+  lt(2,(BAND.t[0]+BAND.t[1])/2,`십의 자리 ${L.ht}개`,BL,'end');
+  lt(2,(BAND.u[0]+BAND.u[1])/2,`일의 자리 ${L.hu}개`,BL,'end');
+  lt((BAND.t[0]+BAND.t[1])/2,2,`십의 자리 ${L.vt}개`,RD,'start');
+  lt((BAND.u[0]+BAND.u[1])/2,2,`일의 자리 ${L.vu}개`,RD,'start');
+  // titles
+  const tt=(X,Y,txt,col)=>{const t=el('text',{x:X,y:Y,'text-anchor':'middle','font-size':5.2,'font-weight':900,fill:col},svg);t.textContent=txt;};
+  const tl=(X,Y,txt,col,anc)=>{const t=el('text',{x:X,y:Y,'text-anchor':anc,'font-size':5,'font-weight':900,fill:col},svg);t.textContent=txt;};
+  const [nh,nv]=st.swapped?[st.B,st.A]:[st.A,st.B];
+  tl(-22,124,`＼ ${nh}`,BL,'start'); tl(122,124,`／ ${nv}`,RD,'end');
+  // hint ghosts
+  if(st.hint&&st.stage==='draw'){
+    const g=(c,band,d,col)=>linePos(c,band).forEach(v=>el('polyline',{points:poly(d==='h'?[[4,v],[96,v]]:[[v,4],[v,96]]),stroke:col,'stroke-width':.7,'stroke-dasharray':'2 2',fill:'none',opacity:.6},svg));
+    g(a,'t','h',BL);g(b,'u','h',BL);g(a2,'t','v',RD);g(b2,'u','v',RD);
+  }
+  // count stage columns
+  if(st.stage==='count'){
+    [[34.4],[65.6]].forEach(([y])=>el('line',{x1:-4,y1:y,x2:114,y2:y,stroke:'#9aa3b2','stroke-width':.5,'stroke-dasharray':'2 2'},svg));
+    [[17,'10²자리','#7e57c2'],[50,'10자리','#2e7d32'],[83,'1자리','#e65100']].forEach(([y,t,c])=>{const e=el('text',{x:-13,y,'text-anchor':'middle','dominant-baseline':'central','font-size':5,'font-weight':900,fill:c},svg);e.textContent=t;});
+  }
+  // lines
+  const hs=[...linePos(L.ht,'t').map(v=>[v,'t']),...linePos(L.hu,'u').map(v=>[v,'u'])];
+  const vs=[...linePos(L.vt,'t').map(v=>[v,'t']),...linePos(L.vu,'u').map(v=>[v,'u'])];
+  hs.forEach(([v])=>el('polyline',{points:poly([[4,v],[96,v]]),stroke:BL,'stroke-width':1.1,'stroke-linecap':'round',fill:'none'},svg));
+  vs.forEach(([v])=>el('polyline',{points:poly([[v,4],[v,96]]),stroke:RD,'stroke-width':1.1,'stroke-linecap':'round',fill:'none'},svg));
+  if(st.stage==='count'){
+    hs.forEach(([y,hb])=>vs.forEach(([x,vb2])=>{
+      const k=hb==='t'&&vb2==='t'?'#7e57c2':hb==='u'&&vb2==='u'?'#e65100':'#2e7d32';
+      const [X,Y]=T(x,y); el('circle',{cx:X,cy:Y,r:1.25,fill:k,stroke:'#fff','stroke-width':.35},svg);
+    }));
+  }
+  if(stroke&&stroke.pts.length>1) el('polyline',{points:stroke.pts.map(p=>p.join(',')).join(' '),stroke:'#1d2433','stroke-width':.9,fill:'none','stroke-linecap':'round','stroke-dasharray':'1.5 1.5'},svg);
+}
+function endStroke(){
+  const pts=stroke.pts; stroke=null;
+  if(pts.length<2){render();return;}
+  const A=Ti(...pts[0]), B=Ti(...pts[pts.length-1]);
+  const dx=B[0]-A[0], dy=B[1]-A[1];
+  if(Math.hypot(dx,dy)<14){toast('선을 조금 더 길게 쭉 그어 보세요');render();return;}
+  let key=null;
+  if(Math.abs(dx)>Math.abs(dy)*1.4){const y=(A[1]+B[1])/2; key=y<50?'ht':'hu';}
+  else if(Math.abs(dy)>Math.abs(dx)*1.4){const x=(A[0]+B[0])/2; key=x<50?'vt':'vu';}
+  if(!key){toast('＼ 또는 ／ 방향으로 곧게 그어 보세요');render();return;}
+  if(st.lines[key]>=9){toast('한 칸에는 9개까지 그을 수 있어요');render();return;}
+  st.lines[key]++; st.stack.push(key); render(); renderGuide();
+}
+function checkLines(){
+  const [a,b]=dg(st.A),[a2,b2]=dg(st.B),L=st.lines;
+  const diff=(h1,h2,v1,v2)=>Math.abs(L.ht-h1)+Math.abs(L.hu-h2)+Math.abs(L.vt-v1)+Math.abs(L.vu-v2);
+  const d1=diff(a,b,a2,b2), d2=diff(a2,b2,a,b);
+  if(d1===0||d2===0){
+    st.swapped=d1!==0; st.stage='count'; st.done=true; render(); renderGuide(); renderEq();
+    toast(st.swapped?'순서를 바꿔 그렸네요! 곱셈은 순서를 바꿔도 같아요 (교환법칙) 👍':'교점이 생겼어요! 자리별로 세어 보세요');
+    return;
+  }
+  const [h1,h2,v1,v2]=d1<=d2?[a,b,a2,b2]:[a2,b2,a,b], msg=[];
+  const say=(have,want,dir,place)=>{if(have<want)msg.push(`${dir} ${place} 선이 ${want-have}개 더 필요해요`);else if(have>want)msg.push(`${dir} ${place} 선이 ${have-want}개 많아요`);};
+  say(L.ht,h1,'＼','십의 자리');say(L.hu,h2,'＼','일의 자리');say(L.vt,v1,'／','십의 자리');say(L.vu,v2,'／','일의 자리');
+  toast(msg[0]);document.getElementById('lineMsg').textContent=msg.join(' · ');
+}
+
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('show'),1600);}
+
+function pt(e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse());}
+let dragging=null;
+function down(e,i){
+  e.preventDefault();
+  const p=st.pieces[i], q=pt(e);
+  dragging={i,dx:q.x-p.x,dy:q.y-p.y,sx:e.clientX,sy:e.clientY,moved:false};
+  p.placed=false;
+  // bring to front
+  st.pieces.push(st.pieces.splice(i,1)[0]); dragging.i=st.pieces.length-1;
+  svg.setPointerCapture?.(e.pointerId);
+  render();
+}
+let cutting=false;
+function setCut(e){const q=pt(e);if(st.cdir==='v')st.cd=Math.min(st.W-1,Math.max(0,Math.round(st.W-q.x)));else st.cd=Math.min(st.H-1,Math.max(0,Math.round(st.H-q.y)));render();renderGuide();}
+svg.addEventListener('pointerdown',e=>{
+  if(st.mode==='line'&&st.stage==='draw'){e.preventDefault();svg.setPointerCapture?.(e.pointerId);const q=pt(e);stroke={pts:[[q.x,q.y]]};return;}
+  if(st.mode==='diff'&&st.stage==='cut'){e.preventDefault();cutting=true;svg.setPointerCapture?.(e.pointerId);setCut(e);}
+  if(st.mode==='round'&&st.stage==='edge'){e.preventDefault();edging=true;svg.setPointerCapture?.(e.pointerId);setEdge(e);}
+});
+svg.addEventListener('pointermove',e=>{
+  if(stroke){const q=pt(e);stroke.pts.push([q.x,q.y]);render();return;}
+  if(cutting){setCut(e);return;}
+  if(edging){setEdge(e);return;}
+  if(!dragging) return;
+  if(Math.hypot(e.clientX-dragging.sx,e.clientY-dragging.sy)>6) dragging.moved=true;
+  if(!dragging.moved) return;
+  const p=st.pieces[dragging.i], q=pt(e);
+  p.x=q.x-dragging.dx; p.y=q.y-dragging.dy;
+  const g=svg.querySelector(`g[data-i="${dragging.i}"]`); if(g) g.setAttribute('transform',`translate(${p.x} ${p.y})`);
+});
+function up(){
+  if(stroke){endStroke();return;}
+  if(cutting){cutting=false;return;}
+  if(edging){edging=false;return;}
+  if(!dragging) return;
+  const p=st.pieces[dragging.i];
+  if(!dragging.moved){ // tap = rotate around center
+    const cx=p.x+p.w/2, cy=p.y+p.h/2; [p.w,p.h]=[p.h,p.w];
+    p.x=Math.round(cx-p.w/2); p.y=Math.round(cy-p.h/2);
+  }
+  snap(p, dragging.moved);
+  if(!p.placed){clamp(p);p.x=Math.round(p.x);p.y=Math.round(p.y);}
+  dragging=null; render(); checkDone();
+}
+svg.addEventListener('pointerup',up); svg.addEventListener('pointercancel',up);
+
+function snap(p,moved){
+  const tol=Math.max(2,st.n*0.12);
+  const free=st.slots.filter(s=>!st.pieces.some(o=>o!==p&&o.placed&&o.x===s.x&&o.y===s.y&&o.w===s.w&&o.h===s.h));
+  for(const s of free){
+    if(s.kind!==p.kind&&!(st.mode==='diff')) continue;
+    if(Math.abs(p.x-s.x)<tol&&Math.abs(p.y-s.y)<tol){
+      if(s.w===p.w&&s.h===p.h){p.x=s.x;p.y=s.y;p.placed=true;return;}
+      if(s.w===p.h&&s.h===p.w&&moved){toast('모양이 안 맞아요. 블럭을 톡 눌러 돌려 보세요!');return;}
+    }
+  }
+  p.x=Math.round(p.x); p.y=Math.round(p.y);
+}
+
+function checkDone(){
+  const ok=st.pieces.filter(p=>p.movable).every(p=>p.placed);
+  if(ok&&!st.done){st.done=true;toast('완성! 아래 식을 채워 보세요 🎉');render();renderEq();}
+  else if(!ok&&st.done){st.done=false;renderEq();}
+}
+
+function renderFormula(){
+  const f=document.getElementById('formula'),A=st.A,Bn=st.B;
+  const O=t=>`<span style="color:#e65100">${t}</span>`, C=t=>`<span style="color:#c62828">${t}</span>`;
+  if(st.mode==='mid'){
+    if(st.stage!=='move'||!st.done){f.innerHTML=`${A} × ${Bn}`;return;}
+    const {lo,hi,m}=st,d=st.md; f.innerHTML=`${lo} × ${hi} = (${m} ${O('− '+d)}) × (${m} ${O('+ '+d)}) = ${m}² ${C('− '+d+'²')}`;return;
+  }
+  if(st.mode==='round'){
+    if(!st.done){f.innerHTML=`${A} × ${Bn}`;return;}
+    const k=st.Rw-st.W; f.innerHTML=`${st.W} × ${st.H} = ${st.Rw} × ${st.H} ${k>0?C('− '+k+' × '+st.H):O('+ '+(-k)+' × '+st.H)}`;return;
+  }
+  if(st.mode==='diff'){
+    if(st.stage!=='move'||!st.done){f.innerHTML=`${A} × ${Bn}`;return;}
+    const W=st.W,H=st.H,d=st.d;
+    if(st.cdir==='v'){const m=W-d; f.innerHTML=`${H} × ${W} = ${H+d} × ${m}${H-m>0?' '+C('+ '+d+' × '+(H-m)):''}`;}
+    else{const m=H-d; f.innerHTML=`${H} × ${W} = ${m} × ${W+d} ${C('+ '+(W-m)+' × '+d)}`;}
+  }else{
+    const [a1,b1]=dg(A),[a2,b2]=dg(Bn);
+    if(!st.done){f.innerHTML=`${A} × ${Bn}`;return;}
+    f.innerHTML=`${A} × ${Bn} = (${a1*10}${b1?' + '+b1:''}) × (${a2*10}${b2?' + '+b2:''})`;
+  }
+}
+function renderGuide(){
+  const g=document.getElementById('guide'), n=st.n;
+  document.getElementById('nlabel').textContent=`${st.A} × ${st.B}`;
+  document.getElementById('tabLine').setAttribute('aria-pressed',st.mode==='line');
+  document.getElementById('tabPlace').setAttribute('aria-pressed',st.mode==='place');
+  document.getElementById('tabDiff').setAttribute('aria-pressed',st.mode==='diff');
+  document.getElementById('tabMid').setAttribute('aria-pressed',st.mode==='mid');
+  document.getElementById('tabRound').setAttribute('aria-pressed',st.mode==='round');
+  const ds=document.getElementById('dsel'); ds.hidden=st.mode==='place'; ds.innerHTML='';
+  const lg=document.getElementById('legend');
+  if(st.mode==='mid'){
+    ds.hidden=true;
+    const lo=Math.min(st.A,st.B),hi=Math.max(st.A,st.B);
+    if(st.stage==='invalid'){
+      g.innerHTML=lo===hi?`<b>${lo} × ${hi}</b>: 같은 수의 곱(제곱수)이에요. 블럭 맞추기 페이지에서 풀어 보세요!`:`두 수의 합(<b>${lo} + ${hi} = ${lo+hi}</b>)이 홀수라서 <b>가운데 수</b>가 자연수가 아니에요. 다른 방법으로 풀어 보세요.`;
+      svg.innerHTML='';
+    }else g.innerHTML=`두 수 <b>${lo}</b>, <b>${hi}</b>의 가운데 수는 <b>${st.m}</b>, 가운데 수와의 차이는 <b>${st.md}</b>예요. 직사각형 오른쪽의 <b>주황 띠(${st.md} × ${lo})</b>를 톡 눌러 눕힌 뒤 아래 점선 자리로 옮기면 <b>${st.m} × ${st.m} 정사각형</b>에서 <b style="color:#c62828">${st.md} × ${st.md}</b>만 빠진 모양이 돼요.`;
+    lg.innerHTML=`<span><span class="sw" style="background:${COL.m[0]};border-color:${COL.m[1]}"></span>그대로 두는 부분</span><span><span class="sw" style="background:${COL.s[0]};border-color:${COL.s[1]}"></span>옮기는 띠</span><span><span class="sw" style="background:#fff;border-color:#c62828"></span>빠진 칸</span>`;
+    return;
+  }
+  if(st.mode==='round'){
+    ds.hidden=false;
+    if(st.stage==='edge'){
+      const cb=document.createElement('button');cb.className='btn primary';cb.textContent=`✔ 가로를 ${st.Rw}(으)로 바꿔 계산하기`;cb.disabled=st.Rw===st.W;cb.style.opacity=st.Rw===st.W?.45:1;
+      cb.onclick=()=>{if(st.Rw===st.W)return;st.stage='done';st.done=true;render();renderGuide();renderEq();};ds.appendChild(cb);
+      const sw2=document.createElement('button');sw2.className='btn';sw2.textContent='⇄ 가로·세로 바꾸기';sw2.onclick=()=>setAB(st.B,st.A);ds.appendChild(sw2);
+      g.innerHTML=`<b>${st.W} × ${st.H}</b> 직사각형의 오른쪽 빨간 선(↔)을 끌어 가로를 <b>계산하기 쉬운 수</b>로 바꿔 보세요. 늘린 만큼은 <b style="color:#c62828">빼고</b>, 줄인 만큼은 <b style="color:#e65100">더하면</b> 돼요.`;
+    }else{
+      const rb=document.createElement('button');rb.className='btn';rb.textContent='↔ 다시 정하기';rb.onclick=()=>build();ds.appendChild(rb);
+      g.innerHTML=`가로를 <b>${st.Rw}</b>(으)로 바꿨어요. 큰 직사각형을 먼저 구하고 띠를 ${st.Rw>st.W?'빼':'더하'}세요.`;
+    }
+    lg.innerHTML=`<span><span class="sw" style="background:#d6e8fb;border-color:#1565c0"></span>원래 직사각형</span><span><span class="sw" style="background:#ffcdd2;border-color:#c62828"></span>늘려서 빼야 할 띠</span><span><span class="sw" style="background:#ffe0b2;border-color:#e65100"></span>줄여서 더해야 할 띠</span>`;
+    return;
+  }
+  if(st.mode==='line'){
+    const mk=(t,cls,fn)=>{const b=document.createElement('button');b.className='btn'+(cls?' '+cls:'');b.textContent=t;b.onclick=fn;ds.appendChild(b);return b;};
+    if(st.stage==='draw'){
+      mk('↶ 마지막 선 지우기','',()=>{const k=st.stack.pop();if(k){st.lines[k]--;render();renderGuide();}});
+      mk('모두 지우기','',()=>build());
+      mk('✔ 다 그렸어요','primary',checkLines);
+      const m=document.createElement('span');m.id='lineMsg';m.style.cssText='color:#c62828;font-weight:700;font-size:14px;margin-left:4px';ds.appendChild(m);
+      g.innerHTML=`<b>1단계 · 선 긋기</b> — ${st.A} × ${st.B}를 선으로 나타내요. <b style="color:#1565c0">＼ 방향</b>으로 한 수, <b style="color:#c62828">／ 방향</b>으로 다른 수를 그어요. (어느 수를 먼저 그어도 괜찮아요!) 각 수의 <b>십의 자리 숫자만큼</b> 연보라 칸에, <b>일의 자리 숫자만큼</b> 연주황 칸에 그으세요.`;
+    }else{
+      mk('✎ 다시 그리기','',()=>build());
+      g.innerHTML=`<b>2단계 · 교점 세기</b> — 선이 만나는 점(교점)을 <b>위(10²자리)</b>, <b>가운데(10자리)</b>, <b>아래(1자리)</b>으로 나누어 세어 보세요.`;
+    }
+    lg.innerHTML=`<span><span class="sw" style="background:#ede7f6;border-color:#7e57c2"></span>십의 자리 칸 · 10²자리 교점</span><span><span class="sw" style="background:#e8f5e9;border-color:#2e7d32"></span>10자리 교점</span><span><span class="sw" style="background:#fff3e0;border-color:#e65100"></span>일의 자리 칸 · 1자리 교점</span>`;
+  }else if(st.mode==='place'){
+    const [a1,b1]=dg(st.A),[a2,b2]=dg(st.B);
+    g.innerHTML=`점선 직사각형(가로 ${st.A}, 세로 ${st.B}) 안에 블럭을 빈틈없이 채워 보세요. ${st.A} = <b>${a1*10}${b1?' + '+b1:''}</b>, ${st.B} = <b>${a2*10}${b2?' + '+b2:''}</b>로 나누면 블럭이 생겨요.`;
+    lg.innerHTML=`<span><span class="sw" style="background:${COL.h[0]};border-color:${COL.h[1]}"></span>10²자리 블럭</span><span><span class="sw" style="background:${COL.t[0]};border-color:${COL.t[1]}"></span>10자리 블럭</span><span><span class="sw" style="background:${COL.u[0]};border-color:${COL.u[1]}"></span>1자리 블럭</span>`;
+  }else{
+    const W=st.W,H=st.H;
+    if(st.stage==='cut'){
+      const v=st.cdir==='v';
+      [['h','― 가로로 자르기'],['v','| 세로로 자르기']].forEach(([k,t])=>{const b=document.createElement('button');b.className='btn'+((st.cdir||'h')===k?' primary':'');b.textContent=t;b.setAttribute('aria-pressed',(st.cdir||'h')===k);b.onclick=()=>{if((st.cdir||'h')===k)return;st.cdir=k;st.d=null;build();};ds.appendChild(b);});
+      const bad=v&&st.cd>0&&st.cd<W-H, no=st.cd<1||bad;
+      const cb=document.createElement('button');cb.className='btn primary';cb.textContent=st.cd>0?`✂ ${st.cd}줄 자르기`:'✂ 자르기';cb.disabled=no;cb.style.opacity=no?.45:1;cb.style.marginLeft='10px';
+      cb.onclick=()=>{if(no)return;st.d=st.cd;build();};ds.appendChild(cb);
+      if(v){
+        g.innerHTML=`<b>1단계 · 자를 곳 정하기</b> — ${H} × ${W} 직사각형을 눌러 빨간 세로선을 움직여, 오른쪽에서 <b>몇 줄(d)</b>을 잘라 낼지 정하세요. 잘라 낸 띠는 아래쪽에 눕혀 붙일 거예요.`+(bad?`<br><b style="color:#c62828">${st.cd}줄만 자르면 띠 조각(${W-st.cd}칸)이 세로 ${H}보다 길어서 아래에 붙일 수 없어요. 더 많이 잘라 보세요.</b>`:'');
+      }else g.innerHTML=`<b>1단계 · 자를 곳 정하기</b> — ${H} × ${W} 직사각형을 눌러 빨간 선을 움직여, 아래에서 <b>몇 줄(d)</b>을 잘라 낼지 정하세요. 잘라 낸 띠는 오른쪽에 세워 붙일 거예요. <b>세로와 가로가 10의 배수가 되려면 몇 줄을 잘라야 할까요?</b>`;
+    }else{
+      const d=st.d,m=st.cdir==='v'?W-d:H-d;
+      const rb=document.createElement('button');rb.className='btn';rb.textContent='✂ 다른 곳에서 다시 자르기';rb.onclick=()=>{st.d=null;build();};ds.appendChild(rb);
+      const sp=document.createElement('span');sp.style.cssText='font-weight:700;margin-left:6px';sp.textContent=`내가 정한 d = ${d}`;ds.appendChild(sp);
+      if(st.cdir==='v') g.innerHTML=`<b>2단계 · 띠 옮기기</b> — 잘라 낸 띠에서 <b>주황 조각(${d} × ${m})</b>을 톡 눌러 눕힌 뒤, 아래쪽 점선 자리에 붙이세요. 그러면 <b>${m} × ${H+d}</b> 직사각형이 되고`+(H-m>0?`, <b style="color:#c62828">${d} × ${H-m}</b> 조각이 남아요.`:'요. 남는 조각은 없어요.');
+      else g.innerHTML=`<b>2단계 · 띠 옮기기</b> — 잘라 낸 띠에서 <b>주황 조각(${m} × ${d})</b>을 톡 눌러 세운 뒤, 오른쪽 점선 자리에 붙이세요. 그러면 <b>${W+d} × ${m}</b> 직사각형이 되고, <b style="color:#c62828">${W-m} × ${d}</b> 조각이 남아요.`;
+    }
+    lg.innerHTML=`<span><span class="sw" style="background:${COL.m[0]};border-color:${COL.m[1]}"></span>그대로 두는 부분</span><span><span class="sw" style="background:${COL.s[0]};border-color:${COL.s[1]}"></span>옮기는 띠</span><span><span class="sw" style="background:${COL.c[0]};border-color:${COL.c[1]}"></span>남는 조각</span>`;
+  }
+}
+
+function inp(ans){return `<input inputmode="numeric" data-ans="${ans}" aria-label="답">`;}
+function pv(x,y){return `${x} × ${y} = ${inp(x*y)}`;}
+function fac(a,b){return `( <input class="fa" inputmode="numeric" data-pair="${a},${b}" style="width:62px" aria-label="곱하는 수"> × <input class="fb" inputmode="numeric" style="width:62px" aria-label="곱하는 수"> )`;}
+function lab(t,k){return `<span class="lab" style="background:${COL[k][0]};color:${COL[k][1]}">${t}</span>`;}
+function renderEq(){
+  const box=document.getElementById('eq'), n=st.n, A=st.A, Bn=st.B;
+  box.classList.toggle('show',st.done);
+  if(!st.done){box.innerHTML='';return;}
+  let h='';
+  if(st.mode==='mid'){
+    const {lo,hi,m}=st,d=st.md;
+    h+=`<div class="eqrow">${lab('가운데 수의 제곱','m')} ${m} × ${m} = ${inp(m*m)}</div>`;
+    h+=`<div class="eqrow">${lab('빠진 칸','c')} ${d} × ${d} = ${inp(d*d)}</div>`;
+    h+=`<div class="eqrow"><b>빼면&nbsp;</b> ${lo} × ${hi} = ${inp(lo*hi)} <button class="btn primary" id="chk">확인</button></div><div class="result" id="res"></div>`;
+  }else if(st.mode==='round'){
+    const k=st.Rw-st.W;
+    h+=`<div class="eqrow">${lab('큰 직사각형','m')} ${st.Rw} × ${st.H} = ${inp(st.Rw*st.H)}</div>`;
+    h+=`<div class="eqrow">${lab(k>0?'뺄 띠':'더할 띠','c')} ${Math.abs(k)} × ${st.H} = ${inp(Math.abs(k)*st.H)}</div>`;
+    h+=`<div class="eqrow"><b>${k>0?'빼면':'더하면'}&nbsp;</b> ${st.W} × ${st.H} = ${inp(st.W*st.H)} <button class="btn primary" id="chk">확인</button></div><div class="result" id="res"></div>`;
+  }else if(st.mode==='place'||st.mode==='line'){
+    const [a1,b1]=dg(A),[a2,b2]=dg(Bn);
+    const parts=[`${lab('10²자리','h')}${inp(a1*a2)}`];
+    if(b1||b2) parts.push(`${lab('10자리','t')}${inp(a1*b2+b1*a2)}`);
+    if(b1&&b2) parts.push(`${lab('1자리','u')}${inp(b1*b2)}`);
+    h+=st.mode==='line'?`<div class="small" style="margin-bottom:2px">자리별로 교점이 몇 개인지 세어 쓰고, 바로 답을 구해 보세요. (받아올림 잊지 말기!)</div>`:`<div class="small" style="margin-bottom:2px">자리별로 블럭이 몇 개인지 세어 쓰고, 바로 답을 구해 보세요. (10²자리 = 100판 개수, 10자리 = 10막대 개수, 1자리 = 낱개 개수)</div>`;
+    h+=`<div class="eqrow">${parts.join('<span style="margin:0 4px;color:#9aa3b2">|</span>')}</div>`;
+    h+=`<div class="eqrow"><b>${A} × ${Bn} =</b> ${inp(A*Bn)} <button class="btn primary" id="chk">확인</button></div><div class="result" id="res"></div>`;
+  }else{
+    const W=st.W,H=st.H,d=st.d;
+    if(st.cdir==='v'){const m=W-d;
+      h+=`<div class="eqrow">${lab('직사각형','m')} ${m} × ${H+d} = ${inp(m*(H+d))}</div>`;
+      if(H-m>0) h+=`<div class="eqrow">${lab('남은 조각','c')} ${d} × ${H-m} = ${inp(d*(H-m))}</div>`;
+    }else{const m=H-d;
+    h+=`<div class="eqrow">${lab('직사각형','m')} ${W+d} × ${m} = ${inp((W+d)*m)}</div>`;
+    if(W-m>0) h+=`<div class="eqrow">${lab('남은 조각','c')} ${W-m} × ${d} = ${inp((W-m)*d)}</div>`;}
+    h+=`<div class="eqrow"><b>모두 더하면&nbsp;</b> ${H} × ${W} = ${inp(H*W)} <button class="btn primary" id="chk">확인</button></div><div class="result" id="res"></div>`;
+  }
+  box.innerHTML=h;
+  box.querySelector('#chk').onclick=check;
+  box.querySelectorAll('input').forEach(i=>i.addEventListener('keydown',e=>{if(e.key==='Enter')check();}));
+}
+function check(){
+  const ins=[...document.querySelectorAll('#eq input[data-ans]')]; let all=true;
+  document.querySelectorAll('#eq input.fa').forEach(a=>{
+    const b=a.parentElement.querySelector('input.fb'); const [x,y]=a.dataset.pair.split(',');
+    const u=String(a.value).trim(), v=String(b.value).trim();
+    const ok=(u===x&&v===y)||(u===y&&v===x);
+    [a,b].forEach(i=>{i.classList.toggle('ok',ok);i.classList.toggle('bad',!ok);}); if(!ok) all=false;
+  });
+  ins.forEach(i=>{const ok=String(i.value).trim()===i.dataset.ans;i.classList.toggle('ok',ok);i.classList.toggle('bad',!ok);if(!ok)all=false;});
+  const r=document.getElementById('res');
+  if(all){
+    const A=st.A,Bn=st.B,[a1,b1]=dg(A),[a2,b2]=dg(Bn);
+    r.className='result ok'; r.textContent=`정답! ${A} × ${Bn} = ${A*Bn}`;
+    if(st.mode==='line'||st.mode==='place') r.textContent+=`  (100이 ${a1*a2}개 + 10이 ${a1*b2+b1*a2}개 + 1이 ${b1*b2}개)`;
+    r.innerHTML+=`<br><span style="color:#455a64">이 방법으로 풀어 보니 어땠나요? 같은 문제를 다른 방법으로도 풀어 보고, 어느 방법이 나에게 편한지 스스로 정해 보세요.</span>`;
+    solved[st.mode]++; renderBoard();
+  }else{r.className='result bad';r.textContent='빨간 칸을 다시 계산해 보세요.';}
+}
+
+const PRE={c1:[[12,13],[23,27],[49,23],[34,27],[18,22],[51,26],[46,54],[25,38],[98,17],[13,47],[45,55],[63,24]]};
+function renderBoard(){
+  for(const k in PRE){const box=document.getElementById(k);if(box.childElementCount)continue;PRE[k].forEach(([x,y])=>{const b=document.createElement('button');b.className='chip';b.textContent=`${x} × ${y}`;b.onclick=()=>setAB(x,y);box.appendChild(b);});}
+  document.getElementById('count').innerHTML=`맞힌 문제 · ① <b>${solved.line}</b> · ② <b>${solved.place}</b> · ③ <b>${solved.diff}</b> · ④ <b>${solved.mid}</b> · ⑤ <b>${solved.round}</b>`;
+}
+function setAB(A,B){st.A=A;st.B=B;st.n=Math.max(A,B);st.d=null;st.hint=false;document.getElementById('inA').value=A;document.getElementById('inB').value=B;build();}
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+document.getElementById('rand').onclick=()=>{setAB(ri(10,99),ri(10,99));};
+document.getElementById('setAB').onclick=()=>{const A=+document.getElementById('inA').value,B=+document.getElementById('inB').value;if(!(A>=10&&A<=99&&B>=10&&B<=99)){toast('10부터 99까지의 수를 넣어 주세요');return;}setAB(A,B);};
+['inA','inB'].forEach(id=>document.getElementById(id).addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('setAB').click();}));
+document.getElementById('reset').onclick=()=>{st.hint=false;build();};
+document.getElementById('hint').onclick=()=>{
+  if(st.mode==='round'){toast('가로를 가장 가까운 10의 배수(예: 49 → 50)로 바꿔 보세요!');return;}
+  if(st.mode==='diff'&&st.stage==='cut'&&st.cdir==='v'){toast('큰 수의 일의 자리만큼 자르면 가로가 10의 배수! 작은 수에 그만큼 더하면 세로도 10의 배수가 될까요?');return;}
+  if(st.mode==='diff'&&st.stage==='cut'){toast('작은 수의 일의 자리만큼 자르면 세로가 10의 배수! 큰 수에 그만큼 더하면 가로도 10의 배수가 될까요?');return;}
+  st.hint=!st.hint;render();
+  if(st.mode==='line'&&st.hint) toast('점선을 따라 그어 보세요');};
+document.getElementById('tabLine').onclick=()=>{st.mode='line';build();};
+document.getElementById('tabPlace').onclick=()=>{st.mode='place';build();};
+document.getElementById('tabDiff').onclick=()=>{st.mode='diff';st.d=null;build();};
+document.getElementById('tabMid').onclick=()=>{st.mode='mid';build();};
+document.getElementById('tabRound').onclick=()=>{st.mode='round';build();};
+let rw,lastNarrow=document.getElementById('stageWrap').clientWidth<620;window.addEventListener('resize',()=>{clearTimeout(rw);rw=setTimeout(()=>{const nw=document.getElementById('stageWrap').clientWidth<620;if(nw!==lastNarrow&&st.mode==='place'){lastNarrow=nw;build();}},250);});
+build();
+})();
+</script>
+<a href="../index.html" id="home-btn" aria-label="수학 활동실로 돌아가기" style="position:fixed;left:12px;bottom:12px;z-index:99999;background:#24303a;color:#fff;font:600 13px 'Noto Sans KR',sans-serif;padding:7px 12px;border-radius:999px;text-decoration:none;opacity:.85;box-shadow:0 2px 8px rgba(0,0,0,.2)">⌂ 활동실</a>
+</body>
+</html>

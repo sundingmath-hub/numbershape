@@ -1,0 +1,1415 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>일차 방정식 1</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600;700&display=swap">
+<style>
+  :root {
+    --bg: #eef2f0;
+    --grid-line: rgba(28,43,42,0.07);
+    --surface: #ffffff;
+    --surface-alt: #f4f7f5;
+    --ink: #1c2b2a;
+    --ink-soft: #52645f;
+    --ink-faint: #90a19c;
+    --border: #cbd7d2;
+    --border-strong: #a9bab4;
+    --accent: #c1601f;
+    --accent-strong: #a34f18;
+    --accent-ink: #fff8f2;
+    --accent-tint: #f6e4d3;
+    --level-ha: #3d7a6b;
+    --level-ha-tint: #dcefe8;
+    --level-jung: #a34f18;
+    --level-jung-tint: #f3e2d0;
+    --good: #2f8f52;
+    --good-bg: #e2f3e6;
+    --good-ink: #16532c;
+    --bad: #c8422f;
+    --bad-bg: #fbe8e4;
+    --bad-ink: #7a2417;
+    --pen-blue: #2456d9;
+    --shadow: 0 1px 2px rgba(28,43,42,0.06), 0 8px 24px -12px rgba(28,43,42,0.18);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #10201d;
+      --grid-line: rgba(233,241,239,0.055);
+      --surface: #16302a;
+      --surface-alt: #1b3830;
+      --ink: #eaf2ef;
+      --ink-soft: #a9c3bc;
+      --ink-faint: #6f8b84;
+      --border: #2c4a41;
+      --border-strong: #3d6357;
+      --accent: #e2924b;
+      --accent-strong: #f0a862;
+      --accent-ink: #201304;
+      --accent-tint: #3a2a17;
+      --level-ha: #6bbfa5;
+      --level-ha-tint: #1c3931;
+      --level-jung: #e2924b;
+      --level-jung-tint: #3a2a17;
+      --good: #63c98a;
+      --good-bg: #17321f;
+      --good-ink: #a6e3bb;
+      --bad: #ea8272;
+      --bad-bg: #3a1e19;
+      --bad-ink: #f3b3a6;
+      --pen-blue: #7fa8ff;
+      --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 12px 28px -14px rgba(0,0,0,0.55);
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --bg: #10201d;
+    --grid-line: rgba(233,241,239,0.055);
+    --surface: #16302a;
+    --surface-alt: #1b3830;
+    --ink: #eaf2ef;
+    --ink-soft: #a9c3bc;
+    --ink-faint: #6f8b84;
+    --border: #2c4a41;
+    --border-strong: #3d6357;
+    --accent: #e2924b;
+    --accent-strong: #f0a862;
+    --accent-ink: #201304;
+    --accent-tint: #3a2a17;
+    --level-ha: #6bbfa5;
+    --level-ha-tint: #1c3931;
+    --level-jung: #e2924b;
+    --level-jung-tint: #3a2a17;
+    --good: #63c98a;
+    --good-bg: #17321f;
+    --good-ink: #a6e3bb;
+    --bad: #ea8272;
+    --bad-bg: #3a1e19;
+    --bad-ink: #f3b3a6;
+    --pen-blue: #7fa8ff;
+    --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 12px 28px -14px rgba(0,0,0,0.55);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background:
+      repeating-linear-gradient(0deg, var(--grid-line) 0 1px, transparent 1px 28px),
+      repeating-linear-gradient(90deg, var(--grid-line) 0 1px, transparent 1px 28px),
+      var(--bg);
+    color: var(--ink);
+    font-family: "IBM Plex Sans KR", "Apple SD Gothic Neo", sans-serif;
+    display: flex;
+    justify-content: center;
+    padding: clamp(20px, 5vw, 56px) 16px;
+  }
+
+  .page {
+    width: 100%;
+    max-width: 600px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .masthead {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .masthead-eyebrow {
+    font-size: 0.78rem;
+    letter-spacing: 0.08em;
+    color: var(--ink-faint);
+    font-weight: 500;
+  }
+
+  .masthead h1 {
+    margin: 2px 0 0;
+    font-size: 1.5rem;
+    font-weight: 700;
+    text-wrap: balance;
+    letter-spacing: -0.01em;
+  }
+
+  .student-tag {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 0.8rem;
+    color: var(--ink-soft);
+    margin-top: 5px;
+  }
+  .student-tag[hidden] { display: none; }
+
+  .score-chip {
+    font-family: "IBM Plex Mono", monospace;
+    font-variant-numeric: tabular-nums;
+    font-size: 0.85rem;
+    color: var(--ink-soft);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 6px 14px;
+    box-shadow: var(--shadow);
+  }
+
+  .progress-wrap[hidden] { display: none; }
+
+  .progress-track {
+    display: grid;
+    grid-template-columns: repeat(20, 1fr);
+    gap: 4px;
+  }
+
+  .seg {
+    height: 7px;
+    border-radius: 3px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    transition: background 0.25s ease, border-color 0.25s ease, transform 0.15s ease;
+  }
+  .seg.ha { border-color: color-mix(in srgb, var(--level-ha) 45%, var(--border)); }
+  .seg.jung { border-color: color-mix(in srgb, var(--level-jung) 45%, var(--border)); }
+  .seg.solved.ha { background: var(--level-ha); border-color: var(--level-ha); }
+  .seg.solved.jung { background: var(--level-jung); border-color: var(--level-jung); }
+  .seg.current { transform: scaleY(1.6); box-shadow: var(--shadow); }
+
+  .legend {
+    display: flex;
+    gap: 16px;
+    font-size: 0.76rem;
+    color: var(--ink-soft);
+    margin-top: 8px;
+  }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend i { width: 9px; height: 9px; border-radius: 2px; display: inline-block; }
+  .legend .ha-dot { background: var(--level-ha); }
+  .legend .jung-dot { background: var(--level-jung); }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+
+  .card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 22px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface-alt);
+  }
+
+  .q-number {
+    font-family: "IBM Plex Mono", monospace;
+    font-variant-numeric: tabular-nums;
+    font-size: 0.9rem;
+    color: var(--ink-soft);
+  }
+
+  .level-pill {
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 4px 11px;
+    border-radius: 999px;
+  }
+  .level-pill.ha { color: var(--level-ha); background: var(--level-ha-tint); }
+  .level-pill.jung { color: var(--level-jung); background: var(--level-jung-tint); }
+
+  .equation-pane {
+    padding: 40px 24px 30px;
+    text-align: center;
+    background-image: repeating-linear-gradient(var(--grid-line) 0 1px, transparent 1px 34px);
+    background-position: 0 12px;
+  }
+
+  .equation {
+    font-family: "IBM Plex Mono", monospace;
+    font-weight: 600;
+    font-size: clamp(1.5rem, 6vw, 2.15rem);
+    letter-spacing: 0.01em;
+  }
+
+  .hintrow {
+    display: flex;
+    align-items: center;
+    padding: 0 24px 14px;
+  }
+  .hint-btn {
+    height: 36px;
+    padding: 0 14px;
+    gap: 6px;
+    border-radius: 999px;
+    background: var(--accent-tint);
+    color: var(--accent-strong);
+    font-size: 0.84rem;
+  }
+  .hint-btn:hover:not(:disabled) { background: color-mix(in srgb, var(--accent-tint) 55%, var(--accent)); }
+  .hint-btn:disabled { opacity: 0.6; cursor: default; }
+  .hint-btn svg {
+    width: 16px; height: 16px; flex: none;
+    fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+  }
+  .hint-panel {
+    margin: 0 24px 16px;
+    padding: 12px 15px;
+    border-radius: 12px;
+    background: var(--accent-tint);
+    border: 1px dashed var(--accent);
+  }
+  .hint-panel[hidden] { display: none; }
+  .hint-panel ol {
+    margin: 0;
+    padding-left: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .hint-panel li {
+    font-size: 0.86rem;
+    line-height: 1.5;
+    color: var(--ink);
+  }
+
+  .answer-row {
+    display: flex;
+    align-items: stretch;
+    gap: 10px;
+    padding: 0 24px 22px;
+  }
+
+  .answer-field {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--surface-alt);
+    border: 1.5px solid var(--border-strong);
+    border-radius: 12px;
+    padding: 0 14px;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .answer-field:focus-within {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent);
+  }
+
+  .answer-field label {
+    font-family: "IBM Plex Mono", monospace;
+    font-weight: 600;
+    color: var(--ink-soft);
+    font-size: 1.05rem;
+  }
+
+  .sign-toggle {
+    flex-shrink: 0;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border-radius: 8px;
+    border: 1.5px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--ink-soft);
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 1.1rem;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .sign-toggle:hover { border-color: var(--accent); color: var(--accent); }
+  .sign-toggle.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-ink);
+  }
+
+  .answer-field input {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    background: transparent;
+    outline: none;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 1.05rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+    padding: 13px 0;
+  }
+  .answer-field input::placeholder { color: var(--ink-faint); }
+
+  button, a.btn {
+    font-family: "IBM Plex Sans KR", sans-serif;
+    font-weight: 600;
+    font-size: 0.95rem;
+    border-radius: 12px;
+    border: none;
+    cursor: pointer;
+    padding: 0 22px;
+    transition: background 0.15s ease, transform 0.1s ease, opacity 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+  }
+  button:active, a.btn:active { transform: translateY(1px); }
+  button:disabled { cursor: not-allowed; opacity: 0.5; }
+  button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .btn-check {
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+  .btn-check:hover:not(:disabled) { background: var(--accent-strong); }
+
+  .feedback {
+    margin: 0 24px 0;
+    border-radius: 12px;
+    padding: 13px 16px;
+    font-size: 0.92rem;
+    display: none;
+    align-items: center;
+    gap: 10px;
+    line-height: 1.5;
+  }
+  .feedback.show { display: flex; }
+  .feedback.good { background: var(--good-bg); color: var(--good-ink); }
+  .feedback.bad { background: var(--bad-bg); color: var(--bad-ink); }
+  .feedback .mark {
+    font-family: "IBM Plex Mono", monospace;
+    font-weight: 700;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+  }
+
+  .card-bottom {
+    display: flex;
+    justify-content: flex-end;
+    padding: 18px 24px 24px;
+  }
+
+  .btn-next {
+    background: var(--good);
+    color: #ffffff;
+    padding: 0 22px;
+    height: 44px;
+  }
+  .btn-next:hover:not(:disabled) { filter: brightness(1.06); }
+  .btn-next[hidden] { display: none; }
+
+  .hint {
+    padding: 0 24px 20px;
+    font-size: 0.82rem;
+    color: var(--ink-faint);
+  }
+
+  #gate[hidden], #quiz-body[hidden], #finish[hidden] { display: none; }
+
+  /* ---------- handwriting scratch pad ---------- */
+  .scratch {
+    margin: 0 24px 18px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--surface-alt);
+    overflow: hidden;
+  }
+  .scratch-toggle {
+    width: 100%;
+    height: 42px;
+    padding: 0 14px;
+    justify-content: space-between;
+    border-radius: 0;
+    background: transparent;
+    color: var(--ink-soft);
+    font-size: 0.86rem;
+    font-weight: 600;
+  }
+  .scratch-toggle:hover { color: var(--ink); }
+  .scratch-toggle .chev {
+    width: 8px; height: 8px;
+    border-right: 2px solid currentColor; border-bottom: 2px solid currentColor;
+    transform: rotate(45deg) translate(-2px, -2px);
+    transition: transform 0.15s ease;
+  }
+  .scratch-toggle[aria-expanded="false"] .chev { transform: rotate(-45deg); }
+  .scratch-body[hidden] { display: none; }
+
+  .pad-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 14px;
+    padding: 8px 10px;
+    border-top: 1px solid var(--border);
+    background: var(--surface-alt);
+  }
+  .pad-group { display: flex; align-items: center; gap: 5px; }
+  .pad-btn {
+    height: 34px;
+    padding: 0 10px;
+    gap: 5px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 0.8rem;
+    font-weight: 500;
+  }
+  .pad-btn:hover:not(:disabled) { border-color: var(--border-strong); }
+  .pad-btn[aria-pressed="true"] {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-ink);
+  }
+  .pad-btn svg {
+    width: 16px; height: 16px; flex: none;
+    fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+  }
+  .pad-dot {
+    width: 32px; height: 32px; padding: 0;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    display: inline-grid; place-items: center;
+  }
+  .pad-dot i { display: block; border-radius: 50%; background: var(--c); width: var(--d, 16px); height: var(--d, 16px); }
+  .pad-dot[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+
+  .pad-stage {
+    position: relative;
+    height: 240px;
+    border-top: 1px solid var(--border);
+    background-color: var(--surface);
+    background-image:
+      repeating-linear-gradient(0deg, var(--grid-line) 0 1px, transparent 1px 24px),
+      repeating-linear-gradient(90deg, var(--grid-line) 0 1px, transparent 1px 24px);
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .pad-stage.tall { height: 420px; }
+  .pad-stage canvas {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    display: block;
+    touch-action: none;
+    cursor: crosshair;
+  }
+  .pad-stage.erasing canvas { cursor: cell; }
+  .pad-hint {
+    position: absolute; left: 16px; top: 14px; right: 16px;
+    pointer-events: none;
+    font-size: 0.82rem;
+    color: var(--ink-faint);
+  }
+  .pad-hint[hidden] { display: none; }
+
+  /* gate (name entry) */
+  #gate { padding: 40px 28px 34px; }
+  #gate h2 { margin: 0 0 6px; font-size: 1.2rem; }
+  #gate > p { margin: 0; color: var(--ink-soft); font-size: 0.9rem; }
+  .field-group { display: flex; flex-direction: column; gap: 6px; margin-top: 18px; }
+  .field-group label { font-size: 0.82rem; font-weight: 600; color: var(--ink-soft); }
+  .field-group input {
+    background: var(--surface-alt);
+    border: 1.5px solid var(--border-strong);
+    border-radius: 12px;
+    padding: 13px 14px;
+    font-family: "IBM Plex Sans KR", sans-serif;
+    font-size: 1rem;
+    color: var(--ink);
+    outline: none;
+    width: 100%;
+  }
+  .field-group input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent);
+  }
+  .gate-error {
+    color: var(--bad);
+    font-size: 0.82rem;
+    margin-top: 12px;
+  }
+  .gate-error[hidden] { display: none; }
+  .btn-start { width: 100%; margin-top: 22px; padding: 14px; font-size: 1rem; height: auto; }
+
+  /* completion state */
+  #finish {
+    padding: 44px 28px 40px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+  #finish .big {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 2.4rem;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  #finish h2 { margin: 4px 0 2px; font-size: 1.3rem; }
+  #finish > p { margin: 0; color: var(--ink-soft); font-size: 0.92rem; }
+  .finish-stats {
+    display: flex;
+    gap: 28px;
+    margin: 22px 0 6px;
+    font-family: "IBM Plex Mono", monospace;
+  }
+  .finish-stats div { text-align: center; }
+  .finish-stats .num { font-size: 1.3rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .finish-stats .lbl { font-size: 0.72rem; color: var(--ink-faint); margin-top: 2px; }
+
+  .submit-box {
+    margin-top: 18px;
+    padding-top: 18px;
+    border-top: 1px dashed var(--border);
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .submit-box p { margin: 0 0 14px; font-size: 0.85rem; color: var(--ink-soft); max-width: 360px; }
+  .code-chip {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 0.95rem;
+    font-weight: 600;
+    background: var(--surface-alt);
+    border: 1px dashed var(--border-strong);
+    border-radius: 10px;
+    padding: 10px 18px;
+    letter-spacing: 0.03em;
+    margin-bottom: 16px;
+  }
+  .btn-submit {
+    background: var(--accent);
+    color: var(--accent-ink);
+    padding: 14px 28px;
+    font-size: 1rem;
+    height: auto;
+  }
+  .btn-submit:hover { background: var(--accent-strong); }
+  .submit-note {
+    font-size: 0.76rem;
+    color: var(--ink-faint);
+    margin-top: 10px;
+    max-width: 340px;
+  }
+  .btn-restart {
+    margin-top: 26px;
+    background: transparent;
+    color: var(--ink-soft);
+    text-decoration: underline;
+    font-weight: 500;
+    padding: 4px;
+    height: auto;
+  }
+
+  @media (max-width: 480px) {
+    .progress-track { grid-template-columns: repeat(10, 1fr); grid-template-rows: repeat(2, 1fr); }
+    .answer-row { flex-direction: column; }
+    button.btn-check { padding: 13px; height: auto; }
+    .scratch { margin-inline: 16px; }
+    .pad-btn .lbl { display: none; }
+    .pad-btn.keep .lbl { display: inline; }
+    .pad-stage.tall { height: 360px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+  }
+</style>
+
+<div class="page">
+  <div class="masthead">
+    <div>
+      <div class="masthead-eyebrow">일차방정식</div>
+      <h1>정답을 맞혀야 다음 문제로</h1>
+      <div class="student-tag" id="student-tag" hidden></div>
+    </div>
+    <div class="score-chip" id="score-chip">0 / 20 완료</div>
+  </div>
+
+  <div class="progress-wrap" id="progress-wrap">
+    <div class="progress-track" id="progress-track"></div>
+    <div class="legend">
+      <span><i class="ha-dot"></i>하 (1–10)</span>
+      <span><i class="jung-dot"></i>중 (11–20)</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div id="gate">
+      <h2>시작하기 전에</h2>
+      <p>학번과 이름을 입력하면 다 풀었을 때 결과를 제출할 수 있어요.</p>
+      <div class="field-group">
+        <label for="gate-id">학번</label>
+        <input id="gate-id" type="text" inputmode="numeric" placeholder="예: 10203" autocomplete="off">
+      </div>
+      <div class="field-group">
+        <label for="gate-name">이름</label>
+        <input id="gate-name" type="text" placeholder="예: 홍길동" autocomplete="off">
+      </div>
+      <div class="gate-error" id="gate-error" hidden>학번과 이름을 모두 입력해 주세요.</div>
+      <button class="btn-check btn-start" id="btn-start">시작하기</button>
+    </div>
+
+    <div id="quiz-body" hidden>
+      <div class="card-top">
+        <span class="q-number" id="q-number">문제 01 / 20</span>
+        <span class="level-pill ha" id="level-pill">하</span>
+      </div>
+      <div class="equation-pane">
+        <div class="equation" id="equation">x + 5 = 12</div>
+      </div>
+
+      <div class="hintrow">
+        <button type="button" class="hint-btn" id="hint-btn">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 00-4 12.7c.6.5 1 1.3 1 2.3h6c0-1 .4-1.8 1-2.3A7 7 0 0012 2z"/></svg>
+          <span id="hint-btn-label">힌트 보기</span>
+        </button>
+      </div>
+      <div class="hint-panel" id="hint-panel" hidden>
+        <ol id="hint-list"></ol>
+      </div>
+
+      <div class="scratch" id="scratch">
+        <button type="button" class="scratch-toggle" id="scratch-toggle" aria-expanded="true" aria-controls="scratch-body">
+          <span>✎ 계산 공간 (손글씨)</span><span class="chev" aria-hidden="true"></span>
+        </button>
+        <div class="scratch-body" id="scratch-body">
+          <div class="pad-tools" role="toolbar" aria-label="손글씨 도구">
+            <div class="pad-group">
+              <button type="button" class="pad-btn" id="pad-pen" aria-pressed="true">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 013 3L8 19z"/><path d="M14.5 6.5l3 3"/></svg><span class="lbl">펜</span>
+              </button>
+              <button type="button" class="pad-btn" id="pad-eraser" aria-pressed="false">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 20h11"/><path d="M5.5 14.5l8-8a2 2 0 012.8 0l2.2 2.2a2 2 0 010 2.8L11 19H8l-2.5-2.5a2 2 0 010-2z"/></svg><span class="lbl">지우개</span>
+              </button>
+            </div>
+            <div class="pad-group" id="pad-colors" role="group" aria-label="색깔">
+              <button type="button" class="pad-dot" data-color="ink" aria-pressed="true" aria-label="기본색"><i style="--c:var(--ink)"></i></button>
+              <button type="button" class="pad-dot" data-color="blue" aria-pressed="false" aria-label="파란색"><i style="--c:var(--pen-blue)"></i></button>
+              <button type="button" class="pad-dot" data-color="red" aria-pressed="false" aria-label="빨간색"><i style="--c:var(--bad)"></i></button>
+            </div>
+            <div class="pad-group" id="pad-sizes" role="group" aria-label="굵기">
+              <button type="button" class="pad-dot" data-size="2" aria-pressed="false" aria-label="가늘게"><i style="--c:var(--ink-soft);--d:5px"></i></button>
+              <button type="button" class="pad-dot" data-size="3.5" aria-pressed="true" aria-label="보통"><i style="--c:var(--ink-soft);--d:10px"></i></button>
+              <button type="button" class="pad-dot" data-size="6" aria-pressed="false" aria-label="굵게"><i style="--c:var(--ink-soft);--d:15px"></i></button>
+            </div>
+            <div class="pad-group">
+              <button type="button" class="pad-btn keep" id="pad-undo" disabled>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg><span class="lbl">되돌리기</span>
+              </button>
+              <button type="button" class="pad-btn" id="pad-redo" disabled aria-label="다시 하기">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 000 12h3"/></svg>
+              </button>
+              <button type="button" class="pad-btn" id="pad-clear" disabled aria-label="이 문제 계산 전부 지우기">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/></svg><span class="lbl">전체 지우기</span>
+              </button>
+            </div>
+            <div class="pad-group">
+              <button type="button" class="pad-btn" id="pad-tall" aria-pressed="false">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16"/><path d="M8 8l4-4 4 4"/><path d="M8 16l4 4 4-4"/></svg><span class="lbl">크게</span>
+              </button>
+              <button type="button" class="pad-btn" id="pad-penonly" aria-pressed="false" title="태블릿에서 손바닥이 닿아도 써지지 않게 해요">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 013 3L8 19z"/></svg><span class="lbl">펜만</span>
+              </button>
+            </div>
+          </div>
+          <div class="pad-stage" id="pad-stage">
+            <canvas id="pad-canvas" aria-label="손글씨 계산 공간"></canvas>
+            <div class="pad-hint" id="pad-hint">손가락, 펜, 마우스로 여기에 계산해 보세요.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="answer-row">
+        <div class="answer-field">
+          <label for="answer-input">x =</label>
+          <button type="button" class="sign-toggle" id="sign-toggle" aria-label="음수 부호 넣기/빼기">−</button>
+          <input id="answer-input" type="text" inputmode="text" autocomplete="off" placeholder="정답 입력" aria-label="x의 값">
+        </div>
+        <button class="btn-check" id="btn-check">확인</button>
+      </div>
+      <div class="feedback" id="feedback" role="status" aria-live="polite">
+        <span class="mark" id="feedback-mark">✕</span>
+        <span id="feedback-text"></span>
+      </div>
+      <div class="hint" id="hint">Enter를 눌러도 확인할 수 있어요.</div>
+      <div class="card-bottom">
+        <button class="btn-next" id="btn-next" hidden>다음 문제 →</button>
+      </div>
+    </div>
+
+    <div id="finish" hidden>
+      <div class="masthead-eyebrow">넘버토크</div>
+      <div class="big" id="finish-time">00:00</div>
+      <h2>20문제를 모두 풀었어요</h2>
+      <p>걸린 시간이에요. 아래에서 결과를 확인하세요.</p>
+      <div class="finish-stats">
+        <div><div class="num" id="stat-tries">0</div><div class="lbl">총 시도</div></div>
+        <div><div class="num" id="stat-perfect">0</div><div class="lbl">한 번에 정답</div></div>
+        <div><div class="num" id="stat-retry">0</div><div class="lbl">재시도한 문제</div></div>
+      </div>
+
+      <div class="submit-box">
+        <p>아래 버튼을 누르면 학번·이름·활동명·소요시간·시도 횟수가 선생님 시트로 자동 전송돼요.</p>
+        <div class="code-chip" id="code-chip">완료 코드: ----</div>
+        <button class="btn btn-submit" id="btn-submit" type="button">결과 제출하기 →</button>
+        <p class="submit-note" id="submit-note">제출하면 화면에 "제출 완료"라고 표시돼요.</p>
+      </div>
+
+      <button class="btn btn-restart" id="btn-restart">처음부터 다시 풀기</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var QUESTIONS = [
+    { level: "ha",   expr: "x + 5 = 12",             answer: 7 },
+    { level: "ha",   expr: "3x = 21",                 answer: 7 },
+    { level: "ha",   expr: "x − 7 = 4",                answer: 11 },
+    { level: "ha",   expr: "2x + 3 = 11",              answer: 4 },
+    { level: "ha",   expr: "4x − 5 = 15",               answer: 5 },
+    { level: "ha",   expr: "−x + 5 = 2",                answer: 3 },
+    { level: "ha",   expr: "−2x = 10",                  answer: -5 },
+    { level: "ha",   expr: "−3x + 4 = −2",               answer: 2 },
+    { level: "ha",   expr: "−5x − 3 = 12",                answer: -3 },
+    { level: "ha",   expr: "−4x + 7 = 15",               answer: -2 },
+    { level: "jung", expr: "3x + 4 = x + 10",         answer: 3 },
+    { level: "jung", expr: "2(x − 3) = 8",             answer: 7 },
+    { level: "jung", expr: "5x − 2 = 3x + 6",           answer: 4 },
+    { level: "jung", expr: "−2x + 7 = 15",              answer: -4 },
+    { level: "jung", expr: "4(x + 1) − 3 = 13",          answer: 3 },
+    { level: "jung", expr: "4x − 5 = 2x + 9",            answer: 7 },
+    { level: "jung", expr: "3(x − 2) = x + 4",           answer: 5 },
+    { level: "jung", expr: "7x + 3 = 3x − 13",            answer: -4 },
+    { level: "jung", expr: "5(x − 2) = 3(x + 2)",         answer: 8 },
+    { level: "jung", expr: "6x − 4 = 2(x + 4)",           answer: 3 }
+  ];
+
+  // Two hints per question: the first names the move, the second makes it concrete
+  // (never the final value of x).
+  var HINTS = [
+    ["양변에서 같은 수를 빼면 x만 남길 수 있어요.", "양변에서 5를 빼 보세요: x = 12 − 5"],
+    ["x의 계수로 양변을 나누면 x를 구할 수 있어요.", "양변을 3으로 나눠 보세요: x = 21 ÷ 3"],
+    ["양변에 같은 수를 더하면 x만 남길 수 있어요.", "양변에 7을 더해 보세요: x = 4 + 7"],
+    ["상수항을 먼저 이항한 다음, 계수로 나눠요.", "양변에서 3을 빼면 2x = 8이 돼요. 그다음 2로 나눠 보세요."],
+    ["상수항을 먼저 이항한 다음, 계수로 나눠요.", "양변에 5를 더하면 4x = 20이 돼요. 그다음 4로 나눠 보세요."],
+    ["상수항을 먼저 이항해 보세요.", "양변에서 5를 빼면 −x = −3이 돼요. 양변에 −1을 곱하면 x가 나와요."],
+    ["x의 계수(음수)로 양변을 나눠요.", "양변을 −2로 나눠 보세요: x = 10 ÷ (−2)"],
+    ["상수항을 먼저 이항한 다음, 계수로 나눠요.", "양변에서 4를 빼면 −3x = −6이 돼요. 그다음 −3으로 나눠 보세요."],
+    ["상수항을 먼저 이항한 다음, 계수로 나눠요.", "양변에 3을 더하면 −5x = 15가 돼요. 그다음 −5로 나눠 보세요."],
+    ["상수항을 먼저 이항한 다음, 계수로 나눠요.", "양변에서 7을 빼면 −4x = 8이 돼요. 그다음 −4로 나눠 보세요."],
+    ["x가 있는 항은 왼쪽으로, 숫자는 오른쪽으로 모아보세요.", "양변에서 x를 빼고 4를 빼면 2x = 6이 돼요."],
+    ["괄호를 먼저 분배법칙으로 풀어보세요.", "2(x − 3) = 2x − 6이에요. 2x − 6 = 8을 정리해 보세요."],
+    ["x가 있는 항은 왼쪽으로, 숫자는 오른쪽으로 모아보세요.", "양변에서 3x를 빼고 2를 더하면 2x = 8이 돼요."],
+    ["상수항을 먼저 이항한 다음, 계수로 나눠요.", "양변에서 7을 빼면 −2x = 8이 돼요. 그다음 −2로 나눠 보세요."],
+    ["괄호를 먼저 분배법칙으로 풀어보세요.", "4(x + 1) = 4x + 4예요. 4x + 4 − 3 = 13을 정리해 보세요."],
+    ["x가 있는 항은 왼쪽으로, 숫자는 오른쪽으로 모아보세요.", "양변에서 2x를 빼고 5를 더하면 2x = 14가 돼요."],
+    ["괄호를 먼저 분배법칙으로 풀어보세요.", "3(x − 2) = 3x − 6이에요. 3x − 6 = x + 4를 정리해 보세요."],
+    ["x가 있는 항은 왼쪽으로, 숫자는 오른쪽으로 모아보세요.", "양변에서 3x를 빼고 3을 빼면 4x = −16이 돼요."],
+    ["양쪽 괄호를 모두 분배법칙으로 풀어보세요.", "5x − 10 = 3x + 6이 돼요. x항은 왼쪽, 숫자는 오른쪽으로 모아보세요."],
+    ["오른쪽 괄호를 먼저 분배법칙으로 풀어보세요.", "2(x + 4) = 2x + 8이에요. 6x − 4 = 2x + 8을 정리해 보세요."]
+  ];
+
+  var LEVEL_LABEL = { ha: "하", jung: "중" };
+
+  var WEBAPP_URL = "https://script.google.com/macros/s/AKfycbyE6xbmyo8MXEGhaSaes32R7xFR7s6U5VYZb3N76mSxDZfySC-Zkg_wkNKdpAtBNhPS/exec";
+  var ACTIVITY_NAME = "일차방정식 1";
+
+  var els = {
+    progressWrap: document.getElementById("progress-wrap"),
+    progressTrack: document.getElementById("progress-track"),
+    scoreChip: document.getElementById("score-chip"),
+    studentTag: document.getElementById("student-tag"),
+    gate: document.getElementById("gate"),
+    gateId: document.getElementById("gate-id"),
+    gateName: document.getElementById("gate-name"),
+    gateError: document.getElementById("gate-error"),
+    btnStart: document.getElementById("btn-start"),
+    q_number: document.getElementById("q-number"),
+    levelPill: document.getElementById("level-pill"),
+    equation: document.getElementById("equation"),
+    input: document.getElementById("answer-input"),
+    signToggle: document.getElementById("sign-toggle"),
+    btnCheck: document.getElementById("btn-check"),
+    feedback: document.getElementById("feedback"),
+    feedbackMark: document.getElementById("feedback-mark"),
+    feedbackText: document.getElementById("feedback-text"),
+    btnNext: document.getElementById("btn-next"),
+    quizBody: document.getElementById("quiz-body"),
+    finish: document.getElementById("finish"),
+    finishTime: document.getElementById("finish-time"),
+    statTries: document.getElementById("stat-tries"),
+    statPerfect: document.getElementById("stat-perfect"),
+    statRetry: document.getElementById("stat-retry"),
+    codeChip: document.getElementById("code-chip"),
+    btnSubmit: document.getElementById("btn-submit"),
+    submitNote: document.getElementById("submit-note"),
+    btnRestart: document.getElementById("btn-restart"),
+    hintBtn: document.getElementById("hint-btn"),
+    hintBtnLabel: document.getElementById("hint-btn-label"),
+    hintPanel: document.getElementById("hint-panel"),
+    hintList: document.getElementById("hint-list")
+  };
+
+  function buildProgressTrack() {
+    els.progressTrack.innerHTML = "";
+    QUESTIONS.forEach(function (q, i) {
+      var seg = document.createElement("div");
+      seg.className = "seg " + q.level;
+      seg.dataset.index = i;
+      els.progressTrack.appendChild(seg);
+    });
+  }
+
+  function freshState() {
+    return {
+      studentId: "",
+      studentName: "",
+      finishTimeLabel: "",
+      index: 0,
+      solved: new Array(QUESTIONS.length).fill(false),
+      attemptsThisQuestion: 0,
+      totalTries: 0,
+      perfectCount: 0,
+      retriedCount: 0,
+      startedAt: null,
+      code: "",
+      hints: QUESTIONS.map(function () { return 0; }),
+      pads: QUESTIONS.map(function () { return []; }),
+      padOpen: true,
+      padTall: false,
+      padPenOnly: false,
+      padTool: "pen",
+      padColor: "ink",
+      padSize: 3.5
+    };
+  }
+
+  var state = (window.claude && window.claude.hot && window.claude.hot.data && window.claude.hot.data.state)
+    ? window.claude.hot.data.state
+    : freshState();
+
+  // Fill in pad/hint fields when resuming from a snapshot made before they existed.
+  (function ensurePadState() {
+    var d = freshState();
+    ["pads", "padOpen", "padTall", "padPenOnly", "padTool", "padColor", "padSize", "hints"].forEach(function (k) {
+      if (state[k] === undefined) state[k] = d[k];
+    });
+  })();
+
+  function normalizeAnswer(raw) {
+    var s = String(raw).trim();
+    s = s.replace(/[−–—]/g, "-");
+    s = s.replace(/\s+/g, "");
+    var m = s.match(/-?\d+(\.\d+)?/g);
+    if (!m || m.length === 0) return null;
+    return parseFloat(m[m.length - 1]);
+  }
+
+  function allSolved() {
+    return state.solved.every(Boolean);
+  }
+
+  function hasStudent() {
+    return !!(state.studentId && state.studentName);
+  }
+
+  function renderProgress() {
+    var segs = els.progressTrack.children;
+    for (var i = 0; i < segs.length; i++) {
+      segs[i].classList.toggle("solved", state.solved[i]);
+      segs[i].classList.toggle("current", i === state.index && !allSolved());
+    }
+    els.scoreChip.textContent = state.solved.filter(Boolean).length + " / " + QUESTIONS.length + " 완료";
+  }
+
+  function renderQuestion() {
+    var q = QUESTIONS[state.index];
+    els.q_number.textContent = "문제 " + String(state.index + 1).padStart(2, "0") + " / " + QUESTIONS.length;
+    els.levelPill.textContent = LEVEL_LABEL[q.level];
+    els.levelPill.className = "level-pill " + q.level;
+    els.equation.textContent = q.expr;
+    els.input.value = "";
+    els.signToggle.classList.remove("active");
+    els.input.disabled = false;
+    els.signToggle.disabled = false;
+    els.btnCheck.disabled = false;
+    els.btnCheck.hidden = false;
+    els.btnNext.hidden = true;
+    els.feedback.className = "feedback";
+    els.feedback.classList.remove("show");
+    state.attemptsThisQuestion = 0;
+    renderProgress();
+    renderHint();
+    padRefresh();
+    padRedraw();
+    setTimeout(function () { els.input.focus({ preventScroll: true }); }, 0);
+  }
+
+  function renderHint() {
+    var list = HINTS[state.index] || [];
+    var revealed = state.hints[state.index] || 0;
+    els.hintList.innerHTML = "";
+    for (var i = 0; i < revealed; i++) {
+      var li = document.createElement("li");
+      li.textContent = list[i];
+      els.hintList.appendChild(li);
+    }
+    els.hintPanel.hidden = revealed === 0;
+    if (revealed >= list.length) {
+      els.hintBtn.disabled = true;
+      els.hintBtnLabel.textContent = revealed > 0 ? "힌트를 모두 봤어요" : "힌트 없음";
+    } else {
+      els.hintBtn.disabled = false;
+      els.hintBtnLabel.textContent = revealed === 0 ? "힌트 보기" : "힌트 더 보기";
+    }
+  }
+
+  function revealHint() {
+    var list = HINTS[state.index] || [];
+    var revealed = state.hints[state.index] || 0;
+    if (revealed >= list.length) return;
+    state.hints[state.index] = revealed + 1;
+    renderHint();
+    persist();
+  }
+
+  function showFeedback(correct) {
+    els.feedback.classList.add("show");
+    if (correct) {
+      els.feedback.classList.add("good");
+      els.feedback.classList.remove("bad");
+      els.feedbackMark.textContent = "✓";
+      els.feedbackText.textContent = state.attemptsThisQuestion === 1
+        ? "정답이에요. 한 번에 맞혔어요!"
+        : "정답이에요.";
+    } else {
+      els.feedback.classList.add("bad");
+      els.feedback.classList.remove("good");
+      els.feedbackMark.textContent = "✕";
+      els.feedbackText.textContent = "아직 정답이 아니에요. 이항을 다시 확인해 보세요.";
+    }
+  }
+
+  function checkAnswer() {
+    var q = QUESTIONS[state.index];
+    var val = normalizeAnswer(els.input.value);
+    state.attemptsThisQuestion++;
+    state.totalTries++;
+
+    if (val === null) {
+      showFeedback(false);
+      els.feedbackText.textContent = "숫자로 답을 입력해 주세요. 예: 7 또는 -3";
+      persist();
+      return;
+    }
+
+    if (val === q.answer) {
+      state.solved[state.index] = true;
+      if (state.attemptsThisQuestion === 1) state.perfectCount++;
+      else state.retriedCount++;
+      showFeedback(true);
+      els.input.disabled = true;
+      els.signToggle.disabled = true;
+      els.btnCheck.hidden = true;
+      els.btnNext.hidden = false;
+      renderProgress();
+      setTimeout(function () { els.btnNext.focus({ preventScroll: true }); }, 0);
+    } else {
+      showFeedback(false);
+    }
+    persist();
+  }
+
+  function goNext() {
+    if (state.index < QUESTIONS.length - 1) {
+      state.index++;
+      renderQuestion();
+      persist();
+    } else {
+      showFinish();
+      persist();
+    }
+  }
+
+  // Small deterministic hash so the same student + same result always
+  // gets the same completion code (two independent 32-bit rolling hashes).
+  function generateCode() {
+    var raw = [state.studentId, state.studentName, state.totalTries, state.perfectCount, state.retriedCount].join("|");
+    var h1 = 0, h2 = 0;
+    for (var i = 0; i < raw.length; i++) {
+      var c = raw.charCodeAt(i);
+      h1 = (Math.imul(h1, 31) + c) >>> 0;
+      h2 = (Math.imul(h2, 131) + c) >>> 0;
+    }
+    var p1 = h1.toString(36).toUpperCase().slice(-4).padStart(4, "0");
+    var p2 = h2.toString(36).toUpperCase().slice(-4).padStart(4, "0");
+    return p1 + "-" + p2;
+  }
+
+  function submitResult() {
+    if (els.btnSubmit.disabled) return;
+    els.btnSubmit.disabled = true;
+    els.btnSubmit.textContent = "제출 중...";
+    var params = new URLSearchParams();
+    params.set("id", state.studentId);
+    params.set("name", state.studentName);
+    params.set("activity", ACTIVITY_NAME);
+    params.set("time", state.finishTimeLabel || "");
+    params.set("code", state.code);
+    params.set("tries", String(state.totalTries));
+    params.set("perfect", String(state.perfectCount));
+    params.set("retry", String(state.retriedCount));
+
+    fetch(WEBAPP_URL + "?" + params.toString(), { method: "GET", mode: "no-cors" })
+      .then(function () {
+        els.btnSubmit.textContent = "제출 완료 ✓";
+        els.submitNote.textContent = "선생님 시트에 결과가 저장되었어요.";
+      })
+      .catch(function () {
+        els.btnSubmit.disabled = false;
+        els.btnSubmit.textContent = "결과 제출하기 →";
+        els.submitNote.textContent = "제출에 실패했어요. 인터넷 연결을 확인하고 다시 눌러주세요.";
+      });
+  }
+
+  function showGate() {
+    els.progressWrap.hidden = true;
+    els.studentTag.hidden = true;
+    els.gate.hidden = false;
+    els.quizBody.hidden = true;
+    els.finish.hidden = true;
+    setTimeout(function () { els.gateId.focus(); }, 0);
+  }
+
+  function showQuiz() {
+    els.progressWrap.hidden = false;
+    els.studentTag.hidden = false;
+    els.studentTag.textContent = "학번 " + state.studentId + " · " + state.studentName + "님";
+    els.gate.hidden = true;
+    els.quizBody.hidden = false;
+    els.finish.hidden = true;
+    renderQuestion();
+  }
+
+  function showFinish() {
+    els.progressWrap.hidden = false;
+    els.studentTag.hidden = false;
+    els.gate.hidden = true;
+    els.quizBody.hidden = true;
+    els.finish.hidden = false;
+    renderProgress();
+
+    var elapsed = Math.round((Date.now() - state.startedAt) / 1000);
+    var mm = String(Math.floor(elapsed / 60)).padStart(2, "0");
+    var ss = String(elapsed % 60).padStart(2, "0");
+    if (!state.finishTimeLabel) state.finishTimeLabel = mm + ":" + ss;
+    els.finishTime.textContent = state.finishTimeLabel;
+    els.statTries.textContent = state.totalTries;
+    els.statPerfect.textContent = state.perfectCount;
+    els.statRetry.textContent = state.retriedCount;
+
+    if (!state.code) state.code = generateCode();
+    els.codeChip.textContent = "완료 코드: " + state.code;
+    els.btnSubmit.disabled = false;
+    els.btnSubmit.textContent = "결과 제출하기 →";
+    els.submitNote.textContent = "제출하면 화면에 \"제출 완료\"라고 표시돼요.";
+  }
+
+  function restart() {
+    state = freshState();
+    padRedo = {};
+    persist();
+    showGate();
+  }
+
+  function persist() {
+    if (window.claude && window.claude.hot && window.claude.hot.snapshot) {
+      window.claude.hot.snapshot({ state: state });
+    }
+  }
+
+  function tryStart() {
+    var id = els.gateId.value.trim();
+    var name = els.gateName.value.trim();
+    if (!id || !name) {
+      els.gateError.hidden = false;
+      return;
+    }
+    els.gateError.hidden = true;
+    state.studentId = id;
+    state.studentName = name;
+    state.startedAt = Date.now();
+    persist();
+    showQuiz();
+  }
+
+  /* ======================================================
+     Handwriting pad — one page per question, kept in state.pads
+     stroke: { t: 'p' | 'e' | 'clear', c: 'ink'|'blue'|'red', w, pts: [[x, y, pressure], ...] }
+     ====================================================== */
+  var padStage = document.getElementById("pad-stage");
+  var padCanvas = document.getElementById("pad-canvas");
+  var padCtx = padCanvas.getContext("2d");
+  var padRedo = {};
+  var padDrawing = null;
+
+  function padStrokes() { return state.pads[state.index]; }
+  function padRedoStack() { return padRedo[state.index] || (padRedo[state.index] = []); }
+  function padLastClear(arr) {
+    for (var i = arr.length - 1; i >= 0; i--) if (arr[i].t === "clear") return i;
+    return -1;
+  }
+  function padLive() {
+    var arr = padStrokes();
+    return arr.slice(padLastClear(arr) + 1);
+  }
+  function padHasInk() {
+    return padLive().some(function (s) { return s.t === "p"; });
+  }
+  function padColor(c) {
+    var name = c === "ink" ? "--ink" : (c === "red" ? "--bad" : "--pen-blue");
+    return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || "#1c2b2a";
+  }
+  function padMid(a, b) { return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; }
+
+  function padPrep(s, col) {
+    padCtx.globalCompositeOperation = s.t === "e" ? "destination-out" : "source-over";
+    padCtx.strokeStyle = col;
+    padCtx.fillStyle = col;
+    padCtx.lineCap = "round";
+    padCtx.lineJoin = "round";
+  }
+  function padDot(s, col) {
+    var p = s.pts[0];
+    padPrep(s, col);
+    var w = s.t === "e" ? s.w : s.w * (0.6 + 0.8 * p[2]);
+    padCtx.beginPath();
+    padCtx.arc(p[0], p[1], w / 2, 0, Math.PI * 2);
+    padCtx.fill();
+  }
+  function padSeg(s, i, col) {
+    var p = s.pts, cur = p[i], nxt = p[i + 1];
+    var start = i === 1 ? p[0] : padMid(p[i - 1], cur);
+    var end = nxt ? padMid(cur, nxt) : cur;
+    padPrep(s, col);
+    padCtx.lineWidth = s.t === "e" ? s.w : s.w * (0.6 + 0.8 * cur[2]);
+    padCtx.beginPath();
+    padCtx.moveTo(start[0], start[1]);
+    padCtx.quadraticCurveTo(cur[0], cur[1], end[0], end[1]);
+    padCtx.stroke();
+  }
+  function padStroke(s, col) {
+    if (s.pts.length === 1) { padDot(s, col); return; }
+    for (var i = 1; i < s.pts.length; i++) padSeg(s, i, col);
+  }
+
+  function padRedraw() {
+    padCtx.globalCompositeOperation = "source-over";
+    padCtx.clearRect(0, 0, padCanvas.clientWidth, padCanvas.clientHeight);
+    var cache = {};
+    padLive().forEach(function (s) {
+      if (!cache[s.c]) cache[s.c] = padColor(s.c);
+      padStroke(s, cache[s.c]);
+    });
+    padCtx.globalCompositeOperation = "source-over";
+  }
+
+  function padResize() {
+    var r = padStage.getBoundingClientRect();
+    if (r.width < 2 || r.height < 2) return;
+    var dpr = window.devicePixelRatio || 1;
+    padCanvas.width = Math.round(r.width * dpr);
+    padCanvas.height = Math.round(r.height * dpr);
+    padCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    padRedraw();
+  }
+
+  function padAddPoint(s, e) {
+    var r = padCanvas.getBoundingClientRect();
+    var x = Math.round((e.clientX - r.left) * 10) / 10;
+    var y = Math.round((e.clientY - r.top) * 10) / 10;
+    var pr = e.pointerType === "pen" ? Math.round((e.pressure || 0.5) * 100) / 100 : 0.5;
+    var last = s.pts[s.pts.length - 1];
+    if (last && Math.abs(last[0] - x) < 0.8 && Math.abs(last[1] - y) < 0.8) return;
+    s.pts.push([x, y, pr]);
+  }
+
+  padCanvas.addEventListener("pointerdown", function (e) {
+    if (padDrawing) return;
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    if (state.padPenOnly && e.pointerType !== "pen") return;
+    e.preventDefault();
+    try { padCanvas.setPointerCapture(e.pointerId); } catch (err) {}
+    var erase = state.padTool === "eraser" || (e.pointerType === "pen" && (e.buttons & 32));
+    var s = { t: erase ? "e" : "p", c: state.padColor, w: erase ? state.padSize * 5 : state.padSize, pts: [] };
+    padAddPoint(s, e);
+    padDrawing = { id: e.pointerId, s: s, next: 1, col: padColor(s.c) };
+    padDot(s, padDrawing.col);
+    document.getElementById("pad-hint").hidden = true;
+  });
+
+  padCanvas.addEventListener("pointermove", function (e) {
+    if (!padDrawing || e.pointerId !== padDrawing.id) return;
+    var evs = (e.getCoalescedEvents && e.getCoalescedEvents()) || [];
+    if (!evs.length) evs = [e];
+    evs.forEach(function (ev) { padAddPoint(padDrawing.s, ev); });
+    while (padDrawing.next <= padDrawing.s.pts.length - 2) {
+      padSeg(padDrawing.s, padDrawing.next, padDrawing.col);
+      padDrawing.next++;
+    }
+  });
+
+  function padFinish(e) {
+    if (!padDrawing || e.pointerId !== padDrawing.id) return;
+    var s = padDrawing.s;
+    while (padDrawing.next <= s.pts.length - 1) {
+      padSeg(s, padDrawing.next, padDrawing.col);
+      padDrawing.next++;
+    }
+    padCtx.globalCompositeOperation = "source-over";
+    padStrokes().push(s);
+    padRedo[state.index] = [];
+    padDrawing = null;
+    padRefresh();
+    persist();
+  }
+  padCanvas.addEventListener("pointerup", padFinish);
+  padCanvas.addEventListener("pointercancel", padFinish);
+  padCanvas.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+
+  function padUndo() {
+    var arr = padStrokes();
+    if (!arr.length || padDrawing) return;
+    padRedoStack().push(arr.pop());
+    padRedraw(); padRefresh(); persist();
+  }
+  function padRedoAction() {
+    var stack = padRedoStack();
+    if (!stack.length || padDrawing) return;
+    padStrokes().push(stack.pop());
+    padRedraw(); padRefresh(); persist();
+  }
+  function padClearAll() {
+    if (!padHasInk() && !padLive().length) return;
+    if (padDrawing) return;
+    padStrokes().push({ t: "clear" });
+    padRedo[state.index] = [];
+    padRedraw(); padRefresh(); persist();
+  }
+
+  function padRefresh() {
+    var arr = padStrokes();
+    var body = document.getElementById("scratch-body");
+    var toggle = document.getElementById("scratch-toggle");
+    body.hidden = !state.padOpen;
+    toggle.setAttribute("aria-expanded", state.padOpen ? "true" : "false");
+    padStage.classList.toggle("tall", !!state.padTall);
+    padStage.classList.toggle("erasing", state.padTool === "eraser");
+    document.getElementById("pad-hint").hidden = padHasInk() || !!padDrawing;
+    document.getElementById("pad-undo").disabled = !arr.length;
+    document.getElementById("pad-redo").disabled = !padRedoStack().length;
+    document.getElementById("pad-clear").disabled = !padLive().length;
+    document.getElementById("pad-pen").setAttribute("aria-pressed", state.padTool === "pen");
+    document.getElementById("pad-eraser").setAttribute("aria-pressed", state.padTool === "eraser");
+    document.getElementById("pad-tall").setAttribute("aria-pressed", !!state.padTall);
+    document.getElementById("pad-penonly").setAttribute("aria-pressed", !!state.padPenOnly);
+    Array.prototype.forEach.call(document.querySelectorAll("#pad-colors .pad-dot"), function (b) {
+      b.setAttribute("aria-pressed", b.dataset.color === state.padColor);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("#pad-sizes .pad-dot"), function (b) {
+      b.setAttribute("aria-pressed", parseFloat(b.dataset.size) === state.padSize);
+    });
+  }
+
+  document.getElementById("scratch-toggle").addEventListener("click", function () {
+    state.padOpen = !state.padOpen; padRefresh(); persist();
+  });
+  document.getElementById("pad-pen").addEventListener("click", function () { state.padTool = "pen"; padRefresh(); persist(); });
+  document.getElementById("pad-eraser").addEventListener("click", function () { state.padTool = "eraser"; padRefresh(); persist(); });
+  Array.prototype.forEach.call(document.querySelectorAll("#pad-colors .pad-dot"), function (b) {
+    b.addEventListener("click", function () { state.padColor = b.dataset.color; state.padTool = "pen"; padRefresh(); persist(); });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("#pad-sizes .pad-dot"), function (b) {
+    b.addEventListener("click", function () { state.padSize = parseFloat(b.dataset.size); padRefresh(); persist(); });
+  });
+  document.getElementById("pad-undo").addEventListener("click", padUndo);
+  document.getElementById("pad-redo").addEventListener("click", padRedoAction);
+  document.getElementById("pad-clear").addEventListener("click", padClearAll);
+  document.getElementById("pad-tall").addEventListener("click", function () { state.padTall = !state.padTall; padRefresh(); persist(); });
+  document.getElementById("pad-penonly").addEventListener("click", function () { state.padPenOnly = !state.padPenOnly; padRefresh(); persist(); });
+
+  document.addEventListener("keydown", function (e) {
+    if (!(e.ctrlKey || e.metaKey)) return;
+    var tag = document.activeElement && document.activeElement.tagName;
+    if (tag === "INPUT" || tag === "TEXTAREA") return;
+    if (els.quizBody.hidden) return;
+    var k = e.key.toLowerCase();
+    if (k === "z" && !e.shiftKey) { e.preventDefault(); padUndo(); }
+    else if ((k === "z" && e.shiftKey) || k === "y") { e.preventDefault(); padRedoAction(); }
+  });
+
+  if (window.ResizeObserver) new ResizeObserver(padResize).observe(padStage);
+  window.addEventListener("resize", padResize);
+  new MutationObserver(padRedraw).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  if (window.matchMedia) {
+    var padMq = window.matchMedia("(prefers-color-scheme: dark)");
+    if (padMq.addEventListener) padMq.addEventListener("change", padRedraw);
+  }
+
+  /* ---------- wiring for the quiz ---------- */
+  els.btnStart.addEventListener("click", tryStart);
+  els.gateId.addEventListener("keydown", function (e) { if (e.key === "Enter") els.gateName.focus(); });
+  els.gateName.addEventListener("keydown", function (e) { if (e.key === "Enter") tryStart(); });
+
+  els.signToggle.addEventListener("click", function () {
+    var v = els.input.value.trim();
+    if (v.charAt(0) === "-") {
+      els.input.value = v.slice(1);
+      els.signToggle.classList.remove("active");
+    } else {
+      els.input.value = "-" + v;
+      els.signToggle.classList.add("active");
+    }
+    els.input.focus();
+  });
+  els.btnCheck.addEventListener("click", checkAnswer);
+  els.btnNext.addEventListener("click", goNext);
+  els.hintBtn.addEventListener("click", revealHint);
+  els.btnRestart.addEventListener("click", restart);
+  els.btnSubmit.addEventListener("click", submitResult);
+  els.input.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") {
+      if (!els.btnNext.hidden) goNext();
+      else checkAnswer();
+    }
+  });
+
+  function start() {
+    buildProgressTrack();
+    if (!hasStudent()) {
+      showGate();
+    } else if (allSolved()) {
+      showFinish();
+    } else {
+      showQuiz();
+    }
+  }
+
+  if (window.claude && window.claude.hot && window.claude.hot.ready) {
+    window.claude.hot.ready(start);
+  } else {
+    start();
+  }
+})();
+</script>
+
+<a href="../index.html" id="home-btn" aria-label="수학 활동실로 돌아가기" style="position:fixed;left:12px;bottom:12px;z-index:99999;background:#24303a;color:#fff;font:600 13px 'Noto Sans KR',sans-serif;padding:7px 12px;border-radius:999px;text-decoration:none;opacity:.85;box-shadow:0 2px 8px rgba(0,0,0,.2)">⌂ 활동실</a>
+</body></html>

@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>[활동5] 원의 둘레의 길이와 넓이</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 수업에서 바로 쓰는 밝은 활동지, 친절한 선생님 말투
+   IDEA: 모눈 노트 위 원 — 반지름을 늘리면 둘레는 2πr, 넓이는 πr²로 자란다
+   PICTURE: 위쪽 반지름 탐구기(슬라이더로 원이 커짐) + 문제마다 그린 색칠 도형
+   COLOUR and TYPE: 흰 모눈 바탕, 잉크 파랑, 형광 주황 둘레, 문제별 분홍·보라·노랑·초록; Do Hyeon + Noto Sans KR
+   LAYOUT: 진행 막대 → 탐구기 → 둘레로 반지름·넓이 4문제 → 색칠한 부분 4문제, 좁으면 한 줄 */
+:root{color-scheme:light dark;
+--bg:light-dark(#fbfcff,#0e1530);--grid:light-dark(#e6ebfa,#1a2448);
+--card:light-dark(#ffffff,#16204a);--line:light-dark(#d5dcf3,#2b3870);
+--ink:light-dark(#151a3a,#eef1ff);--sub:light-dark(#5a6189,#a9b2db);
+--blue:light-dark(#2f4ad6,#8fa3ff);--hi:light-dark(#ff6a2b,#ff9363);
+--pink:light-dark(#f2a3b3,#c9677e);--violet:light-dark(#b9b0dc,#7d70b8);
+--yellow:light-dark(#f8d58a,#c99a3a);--green:light-dark(#9fd08f,#5f9c50);--sky:light-dark(#cfe0fb,#2c4382);
+--ok:light-dark(#0f8a5f,#5fe0a8);--no:light-dark(#c8342b,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;
+background:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
+html{scroll-padding-top:130px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);padding:12px max(5vw,16px)}
+.row{max-width:1180px;margin:0 auto;display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between}
+h1{font:400 clamp(24px,3.6vw,34px)/1.1 "Do Hyeon",sans-serif;margin:0;color:var(--blue)}
+h2{font:400 clamp(24px,3vw,30px)/1.2 "Do Hyeon",sans-serif;margin:36px 0 4px;color:var(--blue)}
+.lead{margin:0 0 16px;color:var(--sub)}
+.score{display:flex;align-items:center;gap:12px;font-weight:700}
+.meter{width:140px;height:12px;border-radius:6px;background:var(--grid);overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:var(--hi);transition:width .4s}
+.dots{display:flex;gap:6px;flex-wrap:wrap}
+.dots a{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;text-decoration:none;font:400 15px "Do Hyeon";color:var(--blue);border:2px solid var(--blue);background:var(--card)}
+.dots a.done{background:var(--blue);color:var(--card)}
+button{font:500 16px "Noto Sans KR",sans-serif;min-height:44px;padding:0 18px;border-radius:22px;border:2px solid var(--blue);background:var(--card);color:var(--blue);cursor:pointer}
+button:hover{background:var(--grid)}
+button:focus-visible,.dots a:focus-visible,input:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+button.main{background:var(--blue);color:var(--card)}
+button.ghost{border-color:var(--line);color:var(--sub)}
+main{max-width:1180px;margin:0 auto;padding:24px max(5vw,16px) 64px}
+.explore{background:var(--card);border:1.5px solid var(--line);border-radius:22px;padding:22px;display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:24px;align-items:center}
+@media(max-width:700px){.explore{grid-template-columns:minmax(0,1fr)}}
+.explore h2{margin:0 0 6px}
+.read{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.read div{background:var(--grid);border-radius:12px;padding:10px 12px}
+.read span{display:block;font-size:13px;color:var(--sub)}
+.read b{font:400 clamp(20px,3vw,28px)/1.2 "Do Hyeon";white-space:nowrap}
+.formula{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 0}
+.formula span{background:color-mix(in srgb,var(--hi) 14%,transparent);border-radius:10px;padding:6px 12px;font:400 20px "Do Hyeon"}
+input[type=range]{width:100%;accent-color:var(--hi);height:32px}
+.list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+@media(max-width:760px){.list{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:12px;transition:border-color .3s}
+.card.solved{border-color:var(--ok)}
+.qh{display:flex;gap:12px;align-items:flex-start}
+.num{font:400 30px/1 "Do Hyeon";color:var(--blue);flex:none}
+.q{font-size:18px;font-weight:500}
+.fig{width:min(100%,260px);aspect-ratio:1;margin:0 auto}
+.fig svg{width:100%;height:100%;display:block;overflow:visible}
+.ring{fill:none;stroke:var(--ink);stroke-width:2}
+.rad{stroke:var(--ink);stroke-width:1.6}
+.dash{stroke:var(--ink);stroke-width:1.3;fill:none;stroke-dasharray:4 4}
+.t{font:500 15px "Noto Sans KR";fill:var(--ink);text-anchor:middle;dominant-baseline:middle}
+.t.big{font:400 22px "Do Hyeon";fill:var(--hi)}
+.t.x{fill:var(--hi);font-weight:700;font-style:italic}
+.dot{fill:var(--ink)}
+.ans{display:flex;flex-direction:column;gap:8px;align-items:center}
+.fld{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;font-size:18px}
+.fld b{min-width:4.2em;text-align:right;color:var(--sub);font-weight:700;font-size:16px}
+.fld input{width:76px;font:500 18px "Noto Sans KR";min-height:44px;padding:0 10px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);text-align:right}
+.fld input.good{border-color:var(--ok)}.fld input.bad{border-color:var(--no)}
+.fld span{white-space:nowrap}
+.btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.fb{border-radius:12px;padding:12px 14px;font-size:15px;display:none}
+.fb.show{display:block}
+.fb.ok{background:color-mix(in srgb,var(--ok) 14%,transparent);border-left:5px solid var(--ok)}
+.fb.no{background:color-mix(in srgb,var(--no) 12%,transparent);border-left:5px solid var(--no)}
+.fb.hint{background:var(--grid);border-left:5px solid var(--blue)}
+.fb strong{display:block;margin-bottom:2px}
+.eq{font:400 20px "Do Hyeon";color:var(--blue);display:block;margin-top:4px}
+.done-all{display:none;text-align:center;margin-top:28px;font:400 28px "Do Hyeon";color:var(--blue)}
+.done-all.show{display:block}
+@media(max-width:600px){.meter{width:90px}.dots a{width:30px;height:30px;font-size:13px}.read b{font-size:20px}.fld b{min-width:0;width:100%;text-align:center}}
+.who{display:flex;flex-wrap:wrap;gap:8px}.who label{display:flex;align-items:center;gap:6px;font-weight:700;font-size:15px}.who input{width:96px;min-height:40px;font:500 16px "Noto Sans KR",sans-serif;border:2px solid var(--line);border-radius:10px;padding:0 10px;background:var(--card);color:var(--ink)}.who input:placeholder-shown{border-color:var(--hi)}
+.gate{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px;background:color-mix(in srgb,var(--bg) 70%,transparent);backdrop-filter:blur(8px)}
+.gate[hidden]{display:none}
+.gate form{width:min(100%,380px);background:var(--card);border:2px solid var(--blue);border-radius:22px;padding:26px 24px;display:flex;flex-direction:column;gap:14px;box-shadow:0 18px 50px rgba(20,30,80,.18)}
+.gate h2{margin:0;font:400 28px/1.2 "Do Hyeon",sans-serif;color:var(--blue)}
+.gate p{margin:0;color:var(--sub);font-size:15px}
+.gate label{display:flex;flex-direction:column;gap:6px;font-weight:700}
+.gate input{min-height:48px;font:500 18px "Noto Sans KR",sans-serif;border:2px solid var(--line);border-radius:12px;padding:0 14px;background:var(--bg);color:var(--ink)}
+.gate .err{color:var(--no);font-size:14px;min-height:20px}
+.gate button{min-height:50px;font-size:18px}
+body.locked{overflow:hidden}
+</style>
+</head>
+<body>
+<header class="top"><div class="row">
+  <h1>[활동5] 원의 둘레의 길이와 넓이</h1>
+  <div class="who"><label>학번 <input id="sid" inputmode="numeric" maxlength="6" placeholder="10101" autocomplete="off"></label><label>이름 <input id="sname" maxlength="12" placeholder="이름" autocomplete="off"></label></div>
+  <div class="score"><span id="sc">0 / 8</span><div class="meter"><i id="bar"></i></div><button class="ghost" id="reset">처음부터</button></div>
+  <nav class="dots" id="dots" aria-label="문제 바로가기"></nav>
+</div></header>
+<main>
+  <section class="explore" aria-label="반지름 탐구">
+    <div class="fig"><svg id="ex" viewBox="0 0 300 300" role="img" aria-label="반지름에 따라 커지는 원"></svg></div>
+    <div>
+      <h2>먼저 키워 보기</h2>
+      <p class="lead" style="margin:0">반지름을 바꿔 보세요. 둘레의 길이와 넓이가 각각 어떻게 변하나요?</p>
+      <div class="read">
+        <div><span>반지름 r</span><b id="rR">3 cm</b></div>
+        <div><span>둘레의 길이 2πr</span><b id="rL">6π cm</b></div>
+        <div><span>넓이 πr²</span><b id="rS">9π cm²</b></div>
+      </div>
+      <input type="range" id="rr" min="1" max="12" step="1" value="3" aria-label="반지름 크기">
+      <div class="formula"><span>둘레 l = 2πr</span><span>넓이 S = πr²</span></div>
+      <p class="lead" style="margin:12px 0 0">둘레를 알면 <b>2πr = 둘레</b>로 반지름을 먼저 구하고, 그 반지름으로 넓이를 구해요.</p>
+    </div>
+  </section>
+  <h2>둘레의 길이로 반지름·넓이 구하기</h2>
+  <p class="lead">답은 π 앞의 수만 칸에 적어요. 막히면 힌트를 눌러 보세요.</p>
+  <div class="list" id="listA"></div>
+  <h2>색칠한 부분의 둘레의 길이와 넓이</h2>
+  <p class="lead">둘레는 색칠한 부분을 감싸는 선을 <b>모두</b> 더해요. 곡선도, 직선도, 안쪽 선도!</p>
+  <div class="list" id="listB"></div>
+  <p class="done-all" id="all">8문제를 모두 해결했어요! 🎉</p>
+</main>
+<script>
+{
+const C=150;
+const t=(x,y,s,cls='')=>`<text class="t ${cls}" x="${x}" y="${y}">${s}</text>`;
+const brace=(x1,x2,y,up)=>{const d=up?-14:14;return `<path class="dash" d="M${x1},${y} Q${(x1+x2)/2},${y+d*2} ${x2},${y}"/>`};
+/* 그림 */
+const figCirc=(lab)=>`<svg viewBox="0 0 300 300" role="img" aria-label="둘레가 ${lab}인 원">
+<circle cx="${C}" cy="${C}" r="100" fill="var(--sky)"/><circle cx="${C}" cy="${C}" r="100" fill="none" stroke="var(--hi)" stroke-width="6"/>
+<line class="rad" x1="${C}" y1="${C}" x2="250" y2="${C}"/><circle class="dot" cx="${C}" cy="${C}" r="4"/>
+${t(C,C+18,'O')}${t(200,C-14,'r','x')}${t(C,30,'둘레 '+lab,'big')}</svg>`;
+const FIG={
+f5:`<svg viewBox="0 0 300 300" role="img" aria-label="지름이 10 cm인 원">
+<circle cx="${C}" cy="${C}" r="100" fill="var(--pink)"/><circle class="ring" cx="${C}" cy="${C}" r="100"/>
+<line class="rad" x1="50" y1="${C}" x2="250" y2="${C}"/>${brace(52,248,158,false)}
+<circle class="dot" cx="${C}" cy="${C}" r="4"/>${t(C,C-16,'O')}${t(C,C+40,'10 cm')}</svg>`,
+f6:`<svg viewBox="0 0 300 300" role="img" aria-label="반지름이 6 cm인 반원">
+<path d="M180,50 A100 100 0 0 0 180,250 Z" fill="var(--violet)" stroke="var(--ink)" stroke-width="2"/>
+<line class="rad" x1="80" y1="${C}" x2="180" y2="${C}"/>${brace(82,178,158,false)}
+<path d="M180,${C-12} h-12 v12" fill="none" stroke="var(--ink)" stroke-width="1.3"/>
+<circle class="dot" cx="180" cy="${C}" r="4"/>${t(196,C,'O')}${t(130,C+34,'6 cm')}</svg>`,
+f7:`<svg viewBox="0 0 300 300" role="img" aria-label="반지름 2 cm와 6 cm인 두 원 사이">
+<path fill-rule="evenodd" fill="var(--yellow)" d="M50,${C} a100,100 0 1,0 200,0 a100,100 0 1,0 -200,0 Z M116.7,${C} a33.3,33.3 0 1,0 66.6,0 a33.3,33.3 0 1,0 -66.6,0 Z"/>
+<circle class="ring" cx="${C}" cy="${C}" r="100"/><circle class="ring" cx="${C}" cy="${C}" r="33.3"/>
+<line class="rad" x1="${C}" y1="${C}" x2="250" y2="${C}"/>
+<circle class="dot" cx="${C}" cy="${C}" r="4"/>${t(C-14,C,'O')}
+<path d="M168,${C-28} L165,${C-6}" stroke="var(--ink)" stroke-width="1.3"/><path d="M161,${C-12} l4,6 l4,-6" fill="none" stroke="var(--ink)" stroke-width="1.3"/>
+${t(172,C-40,'2 cm')}${t(218,C-14,'4 cm')}</svg>`,
+f8:`<svg viewBox="0 0 300 300" role="img" aria-label="큰 원 안에 지름이 8 cm인 작은 원 두 개">
+<path fill-rule="evenodd" fill="var(--green)" d="M50,${C} a100,100 0 1,0 200,0 a100,100 0 1,0 -200,0 Z M50,${C} a50,50 0 1,0 100,0 a50,50 0 1,0 -100,0 Z M150,${C} a50,50 0 1,0 100,0 a50,50 0 1,0 -100,0 Z"/>
+<circle class="ring" cx="${C}" cy="${C}" r="100"/><circle class="ring" cx="100" cy="${C}" r="50"/><circle class="ring" cx="200" cy="${C}" r="50"/>
+<line class="rad" x1="50" y1="${C}" x2="250" y2="${C}"/>${brace(52,148,142,true)}
+<circle class="dot" cx="100" cy="${C}" r="4"/><circle class="dot" cx="200" cy="${C}" r="4"/><circle class="dot" cx="${C}" cy="${C}" r="4"/>
+${t(C+8,C+16,'O')}${t(100,C-34,'8 cm')}</svg>`};
+/* 문제 데이터: f = 칸들, tpl의 {} 자리에 입력칸 */
+const QS=[
+{id:'q1',n:1,k:'A',q:'둘레의 길이가 24π cm인 원의 반지름의 길이를 구하시오.',fig:figCirc('24π cm'),
+ f:[{lab:'반지름',tpl:'{} cm',ans:[12]}],h:'원의 둘레는 2πr이에요. 2πr = 24π를 만족하는 r은?',eq:'2πr = 24π',sol:'양변을 2π로 나누면 r = 12 → 반지름 12 cm'},
+{id:'q2',n:2,k:'A',q:'둘레의 길이가 36π cm인 원의 반지름의 길이를 구하시오.',fig:figCirc('36π cm'),
+ f:[{lab:'반지름',tpl:'{} cm',ans:[18]}],h:'2πr = 36π에서 r을 구해요.',eq:'2πr = 36π',sol:'r = 36π ÷ 2π = 18 → 반지름 18 cm'},
+{id:'q3',n:3,k:'A',q:'둘레의 길이가 12π cm인 원의 넓이를 구하시오.',fig:figCirc('12π cm'),
+ f:[{lab:'넓이',tpl:'{}π cm²',ans:[36]}],h:'넓이를 구하려면 반지름이 필요해요. 먼저 2πr = 12π에서 r을 구하세요.',eq:'2πr = 12π → r = 6',sol:'r = 6이므로 넓이 = π × 6² = 36π cm²'},
+{id:'q4',n:4,k:'A',q:'둘레의 길이가 22π cm인 원의 넓이를 구하시오.',fig:figCirc('22π cm'),
+ f:[{lab:'넓이',tpl:'{}π cm²',ans:[121]}],h:'2πr = 22π에서 반지름부터! 그다음 πr².',eq:'2πr = 22π → r = 11',sol:'r = 11이므로 넓이 = π × 11² = 121π cm²'},
+{id:'q5',n:5,k:'B',fig:FIG.f5,
+ f:[{lab:'둘레',tpl:'{}π cm',ans:[10]},{lab:'넓이',tpl:'{}π cm²',ans:[25]}],h:'10 cm는 지름이에요. 반지름은 그 절반!',eq:'r = 5',sol:'둘레 = 2π × 5 = 10π cm, 넓이 = π × 5² = 25π cm²'},
+{id:'q6',n:6,k:'B',fig:FIG.f6,
+ f:[{lab:'둘레',tpl:'({}π + {}) cm',ans:[6,12]},{lab:'넓이',tpl:'{}π cm²',ans:[18]}],h:'반원의 둘레 = 곡선(원둘레의 절반) + 직선(지름). 지름을 빠뜨리지 마세요!',eq:'둘레 = 2π×6×½ + 12',sol:'곡선 6π + 지름 12 → (6π + 12) cm, 넓이 = π × 6² × ½ = 18π cm²'},
+{id:'q7',n:7,k:'B',fig:FIG.f7,
+ f:[{lab:'둘레',tpl:'{}π cm',ans:[16]},{lab:'넓이',tpl:'{}π cm²',ans:[32]}],h:'큰 원의 반지름은 2 + 4 = 6 cm예요. 둘레는 바깥 원과 안쪽 원을 모두 더해요.',eq:'큰 원 r = 6, 작은 원 r = 2',sol:'둘레 = 2π×6 + 2π×2 = 12π + 4π = 16π cm, 넓이 = π×6² − π×2² = 36π − 4π = 32π cm²'},
+{id:'q8',n:8,k:'B',fig:FIG.f8,
+ f:[{lab:'둘레',tpl:'{}π cm',ans:[32]},{lab:'넓이',tpl:'{}π cm²',ans:[32]}],h:'8 cm는 작은 원의 지름이자 큰 원의 반지름이에요. 둘레 = 큰 원 + 작은 원 2개.',eq:'큰 원 r = 8, 작은 원 r = 4',sol:'둘레 = 2π×8 + 2π×4×2 = 16π + 16π = 32π cm, 넓이 = π×8² − π×4²×2 = 64π − 32π = 32π cm²'}
+];
+const QB='다음 그림에서 색칠한 부분의 둘레의 길이와 넓이를 차례대로 구하시오.';
+const fld=(q,f,i)=>{let j=0;const html=f.tpl.split('{}').map((s,k,a)=>`<span>${s}</span>`+(k<a.length-1?`<input data-f="${i}" data-j="${j++}" type="text" inputmode="decimal" autocomplete="off" aria-label="${q.n}번 ${f.lab} 칸 ${j}">`:'')).join('');
+  return `<div class="fld"><b>${f.lab}</b>${html}</div>`};
+const card=q=>`<article class="card" id="${q.id}" data-id="${q.id}">
+  <div class="qh"><span class="num">${String(q.n).padStart(2,'0')}.</span><div class="q">${q.q||QB}</div></div>
+  <div class="fig">${q.fig}</div>
+  <form class="ans" data-form>${q.f.map((f,i)=>fld(q,f,i)).join('')}<button class="main" type="submit">확인</button></form>
+  <div class="btns"><button type="button" data-act="hint">힌트</button><button type="button" class="ghost" data-act="sol">풀이 보기</button></div>
+  <div class="fb" role="status"></div></article>`;
+const st={};
+const byId=id=>QS.find(q=>q.id===id);
+const fb=(id,cls,title,html)=>{const f=document.querySelector(`#${id} .fb`);f.className='fb show '+cls;f.innerHTML=`<strong>${title}</strong>${html}`};
+const ansTxt=q=>q.f.map(f=>{let j=0;return f.lab+' '+f.tpl.replace(/\{\}/g,()=>f.ans[j++])}).join(', ');
+const score=()=>{
+  const d=QS.filter(q=>st[q.id].done).length;
+  document.getElementById('sc').textContent=`${d} / 8`;
+  document.getElementById('bar').style.width=d/8*100+'%';
+  document.getElementById('dots').innerHTML=QS.map(q=>`<a href="#${q.id}" class="${st[q.id].done?'done':''}" aria-label="${q.n}번">${q.n}</a>`).join('');
+  document.getElementById('all').classList.toggle('show',d===8);
+};
+const init=()=>{
+  QS.forEach(q=>st[q.id]={done:false,hint:0});
+  document.getElementById('listA').innerHTML=QS.filter(q=>q.k==='A').map(card).join('');
+  document.getElementById('listB').innerHTML=QS.filter(q=>q.k==='B').map(card).join('');
+  score();
+};
+const num=v=>{v=v.replace(/[π\s]|cm²?|pi/gi,'');return v===''?NaN:Number(v)};
+document.querySelector('main').addEventListener('submit',e=>{
+  e.preventDefault();
+  const c=e.target.closest('.card');if(!c)return;
+  const q=byId(c.dataset.id),ins=[...c.querySelectorAll('input')];
+  if(ins.some(x=>x.value.trim()==='')){fb(q.id,'no','빈칸이 있어요','모든 칸에 수를 적고 확인을 누르세요.');return}
+  const wrong=new Set();
+  ins.forEach(x=>{const f=q.f[x.dataset.f],ok=Math.abs(num(x.value)-f.ans[x.dataset.j])<1e-9;x.className=ok?'good':'bad';if(!ok)wrong.add(f.lab)});
+  if(!wrong.size){fb(q.id,'ok','정답이에요!',q.sol);st[q.id].done=true;c.classList.add('solved');score()}
+  else fb(q.id,'no','다시 해 볼까요?',`<b>${[...wrong].join(', ')}</b> 칸을 다시 확인해 보세요. `+(st[q.id].hint?`<span class="eq">${q.eq}</span>`:'힌트를 눌러 보세요.'));
+});
+document.querySelector('main').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-act]');if(!b)return;
+  const c=b.closest('.card'),q=byId(c.dataset.id),s=st[q.id];
+  if(b.dataset.act==='hint'){
+    s.hint=Math.min(s.hint+1,2);
+    fb(q.id,'hint',`힌트 ${s.hint}`,s.hint===1?q.h:`${q.h}<span class="eq">${q.eq}</span>`);
+    b.textContent=s.hint===2?'힌트 (모두 봄)':'힌트 더 보기';
+  }
+  if(b.dataset.act==='sol')fb(q.id,'hint',`풀이 · 답: ${ansTxt(q)}`,`<span class="eq">${q.eq}</span>${q.sol}`);
+});
+document.getElementById('reset').addEventListener('click',init);
+/* 탐구기 */
+const ex=document.getElementById('ex'),rng=document.getElementById('rr');
+const draw=()=>{
+  const r=+rng.value,px=r*10;
+  ex.innerHTML=`<circle cx="${C}" cy="${C}" r="120" fill="none" stroke="var(--line)" stroke-dasharray="3 5"/>
+<circle cx="${C}" cy="${C}" r="${px}" fill="var(--sky)"/><circle cx="${C}" cy="${C}" r="${px}" fill="none" stroke="var(--hi)" stroke-width="6"/>
+<line class="rad" x1="${C}" y1="${C}" x2="${C+px}" y2="${C}"/><circle class="dot" cx="${C}" cy="${C}" r="4"/>
+${t(C+px/2,C-14,r+' cm',r<3?'':'')}`;
+  document.getElementById('rR').textContent=r+' cm';
+  document.getElementById('rL').textContent=2*r+'π cm';
+  document.getElementById('rS').textContent=r*r+'π cm²';
+};
+rng.addEventListener('input',draw);
+draw();init();
+}
+</script>
+<div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gateT"><form id="gateF" novalidate>
+<h2 id="gateT">입장하기</h2><p>학번과 이름을 적어야 활동을 시작할 수 있어요.</p>
+<label>학번 <input id="gS" inputmode="numeric" maxlength="6" placeholder="예) 10101" autocomplete="off"></label>
+<label>이름 <input id="gN" maxlength="12" placeholder="예) 홍길동" autocomplete="off"></label>
+<div class="err" id="gE" role="alert"></div>
+<button class="main" type="submit">시작하기</button></form></div>
+<script>
+{
+const sid=document.getElementById('sid'),nm=document.getElementById('sname'),all=document.getElementById('all'),base=all.textContent,key='circle-act-who';
+try{const v=JSON.parse(localStorage.getItem(key)||'{}');sid.value=v.s||'';nm.value=v.n||''}catch(e){}
+const save=()=>{try{localStorage.setItem(key,JSON.stringify({s:sid.value,n:nm.value}))}catch(e){}};
+const paint=()=>{if(!all.classList.contains('show')){all.textContent=base;return}
+  const who=[sid.value.trim(),nm.value.trim()].filter(Boolean).join(' ');const d=new Date(),tm=`${d.getMonth()+1}월 ${d.getDate()}일 ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+  all.textContent=(who?who+' 학생, ':'학번과 이름을 적어 주세요! ')+base+' ('+tm+' 완료)'};
+sid.addEventListener('input',()=>{save();paint()});nm.addEventListener('input',()=>{save();paint()});
+const watch=new MutationObserver(()=>{watch.disconnect();paint();watch.observe(all,{attributes:true,attributeFilter:['class']})});
+watch.observe(all,{attributes:true,attributeFilter:['class']});
+const gate=document.getElementById('gate'),gS=document.getElementById('gS'),gN=document.getElementById('gN'),gE=document.getElementById('gE');
+gS.value=sid.value;gN.value=nm.value;document.body.classList.add('locked');setTimeout(()=>(gS.value?gN:gS).focus(),50);
+gS.addEventListener('input',()=>{gS.value=gS.value.replace(/[^0-9]/g,'')});
+document.getElementById('gateF').addEventListener('submit',e=>{e.preventDefault();
+  const s=gS.value.trim(),n=gN.value.trim();
+  if(!/^[0-9]{4,6}$/.test(s)){gE.textContent='학번을 숫자로 바르게 적어 주세요. (예: 10101)';gS.focus();return}
+  if(n.length<2){gE.textContent='이름을 적어 주세요.';gN.focus();return}
+  sid.value=s;nm.value=n;save();paint();gate.hidden=true;document.body.classList.remove('locked')});
+}
+</script>
+<style>.send{max-width:1180px;margin:0 auto 56px;padding:0 max(5vw,16px)}.send div{background:var(--card);border:2px solid var(--blue);border-radius:18px;padding:18px 20px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}.send p{margin:0;font-weight:700;font-size:18px}.send small{display:block;font-weight:400;font-size:14px;color:var(--sub);margin-top:2px}.send a{display:inline-flex;align-items:center;min-height:50px;padding:0 24px;border-radius:25px;background:var(--blue);color:var(--card);font-weight:700;font-size:17px;text-decoration:none}.send a:focus-visible{outline:3px solid var(--hi);outline-offset:2px}.send a[aria-disabled=true]{opacity:.45;pointer-events:none}</style>
+<section class="send" aria-label="결과 제출"><div><p><span id="sendT">결과 제출</span><small>다 풀었으면 버튼을 눌러 선생님께 결과를 보내세요. 새 창에 ‘제출 완료!’가 보이면 끝이에요.</small></p><a id="sendA" href="#" target="_blank" rel="noopener">결과 제출하기</a></div></section>
+<script>
+{
+const U="https://script.google.com/macros/s/AKfycbyoM94f15XixO9wxhp8C96UDISVd4RnfT_Yo7WMgO6EyD9ZFEItAGWdto8Kzr3URbLX/exec",ACT="활동5 원의 둘레의 길이와 넓이";
+const a=document.getElementById('sendA'),sc=document.getElementById('sc'),sid=document.getElementById('sid'),nm=document.getElementById('sname');
+const upd=()=>{const m=(sc&&(sc.textContent||'').match(/(\d+)\s*\/\s*(\d+)/))||['',String(document.querySelectorAll('.card.solved').length),String(document.querySelectorAll('.card').length)];const s=sid.value.trim(),n=nm.value.trim();
+  a.setAttribute('aria-disabled',String(!(/^[0-9]{4,6}$/.test(s)&&n.length>=2)));
+  a.href=U+'?'+new URLSearchParams({act:ACT,sid:s,name:n,score:m[1],total:m[2]}).toString();
+  document.getElementById('sendT').textContent='결과 제출 · '+m[1]+' / '+m[2]+' 해결'};
+const ob=new MutationObserver(upd);ob.observe(sc||document.querySelector('main'),{childList:true,characterData:true,subtree:true,attributes:!sc});
+sid.addEventListener('input',upd);nm.addEventListener('input',upd);
+const gf=document.getElementById('gateF');if(gf)gf.addEventListener('submit',()=>setTimeout(upd,0));
+upd();
+}
+</script>
+<a href="../index.html" id="home-btn" aria-label="수학 활동실로 돌아가기" style="position:fixed;left:12px;bottom:12px;z-index:99999;background:#24303a;color:#fff;font:600 13px 'Noto Sans KR',sans-serif;padding:7px 12px;border-radius:999px;text-decoration:none;opacity:.85;box-shadow:0 2px 8px rgba(0,0,0,.2)">⌂ 활동실</a>
+</body>
+</html>

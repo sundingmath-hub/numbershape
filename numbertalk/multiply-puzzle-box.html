@@ -1,0 +1,571 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>곱셈 퍼즐 상자</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=IBM+Plex+Sans+KR:wght@400;500;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+/* Layout: 퍼즐 번호 타일 6개 → 선택한 퍼즐 화면(놀이판 + 오른쪽 확인 패널) */
+:root{
+  --bg:#EEF2F7; --surface:#FFFFFF; --ink:#1A2332; --muted:#5A6577; --rule:#D3DBE6; --soft:#F4F6FA; --grid:#E3E9F1;
+  --navy:#23385E; --gold:#B07A12; --primary:#23385E; --primary-ink:#FFFFFF;
+  --c1:#1F8A70; --c2:#B5570F; --c3:#5B3FA0; --c4:#C0392B; --c5:#2878AE; --c6:#6B4E2E;
+  --ok:#1C7F4A; --ok-bg:#E3F4EA; --bad:#B93A27; --bad-bg:#FBE8E4; --tape:#CDD4DE; --dot:#3A4352;
+  --f-display:"Jua","IBM Plex Sans KR",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  --f-num:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0E141E; --surface:#171F2C; --ink:#E5EBF3; --muted:#9AA6B7; --rule:#2B3647; --soft:#1D2634; --grid:#1B2433;
+  --navy:#8EB0EC; --gold:#E2B04A; --primary:#8EB0EC; --primary-ink:#0E141E;
+  --c1:#3CC09C; --c2:#F08A45; --c3:#A88BF0; --c4:#F2705C; --c5:#5AB0E6; --c6:#C9A27A;
+  --ok:#5BD08E; --ok-bg:#16301F; --bad:#F2846F; --bad-bg:#3A1C17; --tape:#3A4558; --dot:#C9D3E0; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E141E; --surface:#171F2C; --ink:#E5EBF3; --muted:#9AA6B7; --rule:#2B3647; --soft:#1D2634; --grid:#1B2433;
+  --navy:#8EB0EC; --gold:#E2B04A; --primary:#8EB0EC; --primary-ink:#0E141E;
+  --c1:#3CC09C; --c2:#F08A45; --c3:#A88BF0; --c4:#F2705C; --c5:#5AB0E6; --c6:#C9A27A;
+  --ok:#5BD08E; --ok-bg:#16301F; --bad:#F2846F; --bad-bg:#3A1C17; --tape:#3A4558; --dot:#C9D3E0; color-scheme:dark}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px}
+.wrap{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+.eyebrow{font-size:13px;letter-spacing:.06em;color:var(--muted);font-weight:500}
+h1{font-family:var(--f-display);font-weight:400;font-size:clamp(30px,5vw,44px);line-height:1.1;margin:2px 0 0}
+.lede{margin:6px 0 0;color:var(--muted);max-width:60ch}
+.key{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:14.5px;background:var(--surface);border:1px solid var(--rule);border-radius:12px;padding:10px 14px}
+.key b{font-family:var(--f-display);font-weight:400;font-size:16px;color:var(--navy)}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-weight:700;font-size:13px;color:#fff}
+
+/* 퍼즐 타일 */
+.tiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+@media (max-width:900px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:460px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tile{display:flex;flex-direction:column;gap:2px;text-decoration:none;color:var(--ink);background:var(--surface);border:1px solid var(--rule);border-radius:12px;padding:10px 12px;border-top:5px solid var(--c)}
+.tile .n{font-family:var(--f-display);font-size:15px;color:var(--c)}
+.tile .nm{font-family:var(--f-display);font-size:17px;line-height:1.2}
+.tile .pg{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.tile[aria-current="page"]{background:var(--c);color:#fff}
+.tile[aria-current="page"] .n,.tile[aria-current="page"] .pg{color:#fff}
+.tile:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+.layout{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:860px){.layout{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--rule);border-radius:14px;padding:16px 18px;min-width:0}
+.panel{display:flex;flex-direction:column;gap:14px;min-width:0}
+.head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin-bottom:6px}
+.head h2{font-family:var(--f-display);font-weight:400;font-size:26px;margin:0;color:var(--pc)}
+.head p{margin:0;color:var(--muted);font-size:15px}
+h3{font-size:14px;margin:0 0 8px;color:var(--muted);font-weight:700}
+.talk{border-left:4px solid var(--gold);background:var(--soft);padding:10px 12px;border-radius:0 10px 10px 0;font-size:15px}
+.talk b{font-family:var(--f-display);font-weight:400;font-size:16px;color:var(--gold);margin-right:6px}
+.hint{font-size:14.5px;background:var(--soft);border:1px dashed var(--rule);border-radius:10px;padding:10px 12px}
+button{font-family:var(--f-body);font-size:15px;font-weight:700;cursor:pointer;border-radius:10px;padding:9px 16px;border:1px solid var(--rule);background:var(--surface);color:var(--ink)}
+button.primary{background:var(--pc,var(--primary));color:#fff;border-color:var(--pc,var(--primary))}
+button.ghost{background:transparent}
+button:disabled{opacity:.4;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.spread{justify-content:space-between}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-family:var(--f-num);font-size:14px;font-weight:600;padding:6px 12px;border-radius:9px}
+.chip[aria-pressed="true"]{background:var(--pc);color:#fff;border-color:var(--pc)}
+.chip.done::after{content:" ✓";color:var(--ok)}
+.chip[aria-pressed="true"].done::after{color:#fff}
+.num{font-family:var(--f-num);font-weight:600;font-variant-numeric:tabular-nums}
+input.n{width:72px;font-family:var(--f-num);font-size:22px;font-weight:600;text-align:center;padding:6px 4px;border-radius:10px;border:2px solid var(--rule);background:var(--surface);color:var(--ink)}
+input.n.w{width:110px}
+input.d{width:46px;font-family:var(--f-num);font-size:30px;font-weight:600;text-align:center;padding:2px;border-radius:8px;border:2px dashed var(--pc);background:var(--soft);color:var(--pc)}
+input.ok{border-color:var(--ok)!important;background:var(--ok-bg)!important;border-style:solid!important}
+input.bad{border-color:var(--bad)!important;background:var(--bad-bg)!important}
+.op{font-family:var(--f-num);font-size:24px;color:var(--muted)}
+.fb{font-size:15px;font-weight:500;min-height:1.6em}
+.fb.ok{color:var(--ok)} .fb.bad{color:var(--bad)}
+.big{font-family:var(--f-num);font-weight:600;font-size:clamp(28px,5vw,40px);line-height:1.1;font-variant-numeric:tabular-nums}
+.done-box{border:2px solid var(--ok);background:var(--ok-bg);color:var(--ok);border-radius:12px;padding:10px 14px;font-weight:700}
+
+/* ① 넓이 조각 */
+.tray{display:flex;flex-wrap:wrap;gap:10px;min-height:76px;padding:10px;border:2px dashed var(--rule);border-radius:12px}
+.piece{font-family:var(--f-num);font-size:26px;font-weight:600;color:var(--c1);min-width:90px;height:56px;border:2px solid var(--c1);background:var(--surface)}
+.piece.sel{background:var(--c1);color:#fff;transform:translateY(-3px);box-shadow:0 4px 0 color-mix(in srgb,var(--c1) 40%,transparent)}
+.areawrap{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto 1fr;gap:6px;margin-top:14px}
+.colh,.rowh{font-family:var(--f-num);font-weight:600;color:var(--muted);font-size:15px;display:grid;text-align:center}
+.rowh{align-content:stretch}
+.rowh span,.colh span{display:flex;align-items:center;justify-content:center;min-height:24px}
+.agrid{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:110px 110px;gap:0;border:3px solid var(--c1);border-radius:6px;overflow:hidden;transition:grid-template-columns .5s,grid-template-rows .5s}
+.acell{border:1px solid color-mix(in srgb,var(--c1) 45%,transparent);border-radius:0;background:var(--soft);font-family:var(--f-num);font-size:26px;font-weight:600;color:var(--c1);padding:0;min-width:0}
+.acell.filled{background:color-mix(in srgb,var(--c1) 14%,var(--surface))}
+.acell.win{background:color-mix(in srgb,var(--c1) 24%,var(--surface))}
+
+/* ② 카드 */
+.cards{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+@media (max-width:760px){.cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.mc{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 4px;border:2px solid var(--rule);border-radius:12px;min-height:86px;justify-content:center}
+.mc .k{font-size:11.5px;color:var(--muted);font-weight:700}
+.mc .v{font-family:var(--f-num);font-size:clamp(17px,2.4vw,22px);font-weight:600}
+.mc.t-p .v{color:var(--navy)} .mc.t-a .v{color:var(--c2)}
+.mc.sel{border-color:var(--c2);background:color-mix(in srgb,var(--c2) 12%,var(--surface));transform:translateY(-3px)}
+.mc.gone{visibility:hidden}
+.slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) ;gap:8px;align-items:stretch}
+.slot{border:2px dashed var(--rule);border-radius:12px;padding:8px 6px;text-align:center;display:flex;flex-direction:column;justify-content:center;min-height:74px;background:var(--soft)}
+.slot .k{font-size:12px;font-weight:700;color:var(--muted)}
+.slot .v{font-family:var(--f-num);font-weight:600;font-size:clamp(16px,2.4vw,22px)}
+.slot .e{font-size:13px;color:var(--muted)}
+.slot.full{border-style:solid;border-color:var(--c2);background:color-mix(in srgb,var(--c2) 10%,var(--surface))}
+.slot.next{border-color:var(--c2);animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 4px color-mix(in srgb,var(--c2) 25%,transparent)}}
+.mc.shake{animation:sh .35s}
+@keyframes sh{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.found{display:flex;flex-direction:column;gap:6px;font-size:14.5px}
+.found div{padding:6px 10px;border-radius:8px;background:var(--soft)}
+
+/* ③ ⑤ 표 */
+.bands{display:flex;gap:6px;justify-content:center}
+.bands span{font-family:var(--f-num);font-weight:600;font-size:clamp(30px,6vw,46px);padding:2px 14px;border-radius:10px;background:var(--soft);color:var(--pc)}
+.tbl{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:15px}
+.tbl th,.tbl td{padding:7px 6px;border-bottom:1px solid var(--rule);text-align:center}
+.tbl th{color:var(--muted);font-size:12.5px}
+.tbl td{font-family:var(--f-num);font-weight:600}
+.tblbox{overflow-x:auto}
+.foundchips{display:flex;flex-wrap:wrap;gap:6px}
+.foundchips span{font-family:var(--f-num);font-weight:600;font-size:14px;padding:4px 10px;border-radius:8px;background:var(--ok-bg);color:var(--ok)}
+.meter{height:10px;border-radius:99px;background:var(--soft);border:1px solid var(--rule);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--pc);transition:width .4s}
+
+/* ⑥ 그림 */
+.stage{background:var(--surface);border:1px solid var(--rule);border-radius:14px;padding:10px;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:22px 22px}
+.stage svg{display:block;width:100%;height:auto;max-height:60vh}
+svg .lnA{stroke:var(--navy)} svg .lnB{stroke:var(--gold)}
+svg text{font-family:var(--f-num);font-weight:600}
+svg .lblA{fill:var(--navy)} svg .lblB{fill:var(--gold)}
+svg .tapeq{fill:var(--muted);font-size:2px}
+svg .dot{fill:var(--dot);stroke:var(--surface);stroke-width:.08}
+svg .new{stroke:var(--c6)!important} svg .dnew{fill:var(--c6)}
+svg .tape{fill:var(--tape);stroke:var(--muted);stroke-width:.06;stroke-dasharray:.3 .2}
+.eq{font-family:var(--f-num);font-weight:600;font-size:clamp(26px,4.5vw,36px)}
+footer{font-size:13px;color:var(--muted);text-align:center}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">넘버토크 · 선 곱셈 심화</div>
+    <h1>곱셈 퍼즐 상자</h1>
+    <p class="lede">두 자리 수 × 두 자리 수를 여섯 가지 퍼즐로 풀어 봐요. 모든 퍼즐의 열쇠는 자리별 곱의 합이에요.</p>
+  </header>
+  <div class="key"><b>열쇠</b> 23 × 14 →
+    <span class="pill" style="background:var(--c4)">백 2×1 = 2</span>
+    <span class="pill" style="background:var(--c5)">십 2×4 + 3×1 = 11</span>
+    <span class="pill" style="background:var(--c1)">일 3×4 = 12</span>
+    → 오른쪽부터 자리올림 → <span class="num">322</span></div>
+
+  <nav class="tiles" id="tiles" aria-label="퍼즐 선택"></nav>
+
+  <!-- ① 넓이 조각 -->
+  <section id="v-area" style="--pc:var(--c1)" hidden>
+    <div class="layout">
+      <div class="card">
+        <div class="head"><h2>① 넓이 조각 맞추기</h2><p>조각을 눌러 고른 뒤 칸을 눌러 놓아요.</p></div>
+        <div class="chips" id="aSets"></div>
+        <h3 style="margin-top:14px">조각</h3>
+        <div class="tray" id="aTray"></div>
+        <div class="areawrap">
+          <div></div><div class="colh" id="aCol"></div>
+          <div class="rowh" id="aRow"></div>
+          <div class="agrid" id="aGrid"></div>
+        </div>
+        <p class="note" style="font-size:13.5px;color:var(--muted);margin:8px 0 0">놓은 조각을 다시 누르면 조각 칸으로 돌아가요.</p>
+      </div>
+      <div class="panel">
+        <div class="card"><h3>직사각형 확인</h3><div class="fb" id="aFb1">조각 네 개를 모두 놓아 보세요.</div></div>
+        <div class="card">
+          <h3>원래 곱셈식</h3>
+          <div class="row"><input class="n" id="aE1" inputmode="numeric" aria-label="첫째 수"><span class="op">×</span><input class="n" id="aE2" inputmode="numeric" aria-label="둘째 수"><span class="op">=</span><input class="n w" id="aE3" inputmode="numeric" aria-label="곱"><button class="primary" id="aChk">확인</button></div>
+          <div class="fb" id="aFb2"></div>
+        </div>
+        <div class="talk"><b>토크</b>가장 큰 조각과 가장 작은 조각은 어디에 놓였나요? 남은 두 조각을 더한 값은 선 곱셈의 어느 무리와 같을까요?</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ② 짝 맞추기 -->
+  <section id="v-match" style="--pc:var(--c2)" hidden>
+    <div class="card">
+      <div class="head"><h2>② 세 장 짝 맞추기</h2><p>문제 · 자리별 곱의 합 · 답 카드를 한 장씩 골라 세트를 만들어요.</p></div>
+      <div class="row spread" style="margin-bottom:10px"><span class="num" id="mStat"></span><button class="ghost" id="mShuffle">새로 섞기</button></div>
+      <div class="slots" id="mSlots" aria-live="polite"></div>
+      <div class="fb" id="mGuide" style="margin:8px 0 12px;font-weight:700"></div>
+      <div class="cards" id="mCards"></div>
+      <div class="fb" id="mFb" style="margin-top:10px"></div>
+    </div>
+    <div class="layout" style="margin-top:18px">
+      <div class="card"><h3>모은 세트</h3><div class="found" id="mFound"><div style="color:var(--muted)">아직 없어요.</div></div></div>
+      <div class="talk"><b>토크</b>답이 288인 카드가 두 장이에요. 답이 같은데 자리별 곱의 합은 왜 다를까요? 세트를 모을 때마다 왜 맞는지 짝에게 말로 설명해 보세요.</div>
+    </div>
+  </section>
+
+  <!-- ③ 거꾸로 추리 -->
+  <section id="v-reverse" style="--pc:var(--c3)" hidden>
+    <div class="layout">
+      <div class="card">
+        <div class="head"><h2>③ 거꾸로 추리하기</h2><p>자리별 곱의 합만 보고 원래 곱셈을 모두 찾아요.</p></div>
+        <div class="chips" id="rSets"></div>
+        <div class="bands" id="rBands" style="margin:18px 0 8px"></div>
+        <p style="text-align:center;margin:0;color:var(--muted)" id="rNeed"></p>
+        <div class="meter" style="margin-top:10px"><i id="rMeter"></i></div>
+      </div>
+      <div class="panel">
+        <div class="card">
+          <h3>찾은 곱셈 넣어 보기</h3>
+          <form class="row" id="rForm"><input class="n" id="rA" inputmode="numeric" aria-label="첫째 수"><span class="op">×</span><input class="n" id="rB" inputmode="numeric" aria-label="둘째 수"><button class="primary" type="submit">확인</button></form>
+          <div class="fb" id="rFb"></div>
+          <div class="foundchips" id="rFound"></div>
+        </div>
+        <div class="card"><button class="ghost" id="rHintBtn">실마리 보기</button><div class="hint" id="rHint" hidden style="margin-top:10px"></div></div>
+        <div class="talk"><b>토크</b>답이 두 개씩 나오는 이유는 무엇일까요? 4 | 10 | 4는 왜 네 개일까요?</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ④ 숨은 숫자 -->
+  <section id="v-hidden" style="--pc:var(--c4)" hidden>
+    <div class="layout">
+      <div class="card">
+        <div class="head"><h2>④ 숨은 숫자 찾기</h2><p>□에 들어갈 숫자를 넣어요. 같은 식 안의 □도 숫자가 다를 수 있어요.</p></div>
+        <div class="chips" id="hSets"></div>
+        <form id="hForm" style="margin-top:22px">
+          <div class="row eq" id="hEq" style="justify-content:center;gap:4px"></div>
+          <div class="row" style="justify-content:center;margin-top:16px"><button class="primary" type="submit">확인</button></div>
+        </form>
+        <div class="fb" id="hFb" style="text-align:center;margin-top:8px"></div>
+      </div>
+      <div class="panel">
+        <div class="card"><button class="ghost" id="hHintBtn">실마리 보기</button><div class="hint" id="hHint" hidden style="margin-top:10px"></div></div>
+        <div class="talk"><b>토크</b>□가 두 개인 문제에서 어느 □부터 찾았나요? 친구는 어디서부터 시작했는지 비교해 보세요.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ⑤ 거꾸로 써도 같은 곱셈 -->
+  <section id="v-mirror" style="--pc:var(--c5)" hidden>
+    <div class="layout">
+      <div class="card">
+        <div class="head"><h2>⑤ 거꾸로 써도 같은 곱셈</h2><p>12 × 42 = 504, 두 수를 거꾸로 쓴 21 × 24도 504! 이런 짝을 찾아요.</p></div>
+        <form class="row" id="xForm"><input class="n" id="xA" inputmode="numeric" value="12" aria-label="첫째 수"><span class="op">×</span><input class="n" id="xB" inputmode="numeric" value="42" aria-label="둘째 수"><button class="primary" type="submit">거꾸로 써서 비교</button></form>
+        <div class="row" style="margin-top:8px"><span style="font-size:13.5px;color:var(--muted)">먼저 해 보기:</span><button class="chip" data-x="12,42">12 × 42</button><button class="chip" data-x="13,62">13 × 62</button><button class="chip" data-x="23,14">23 × 14</button></div>
+        <div class="tblbox" style="margin-top:14px" id="xTable"></div>
+        <div class="fb" id="xFb" style="margin-top:6px"></div>
+        <label class="row" style="margin-top:6px;font-size:15px;cursor:pointer"><input type="checkbox" id="xClue" style="width:18px;height:18px;accent-color:var(--c5)"> 실마리: 십의 자리끼리의 곱과 일의 자리끼리의 곱 보기</label>
+        <div class="hint" id="xClueBox" hidden style="margin-top:8px"></div>
+      </div>
+      <div class="panel">
+        <div class="card">
+          <h3>찾은 짝 <span class="num" id="xCount"></span></h3>
+          <div class="meter" style="margin-bottom:10px"><i id="xMeter"></i></div>
+          <div class="foundchips" id="xFound"></div>
+          <p style="font-size:13.5px;color:var(--muted);margin:10px 0 0">12 × 21처럼 거꾸로 써도 같은 곱셈이 되는 경우는 세지 않아요. 진짜 짝은 모두 14쌍이에요.</p>
+        </div>
+        <div class="card"><button class="ghost" id="xRuleBtn">규칙 확인하기</button><div class="hint" id="xRule" hidden style="margin-top:10px"></div></div>
+        <div class="talk"><b>토크</b>두 수를 모두 거꾸로 쓰면 자리별 곱의 합 세 칸은 어떻게 바뀌나요? 그래서 언제 답이 같아질까요?</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ⑥ 가려진 선 -->
+  <section id="v-tape" style="--pc:var(--c6)" hidden>
+    <div class="layout">
+      <div class="stage"><svg id="tSvg" role="img" aria-label="일부 선이 가려진 선 곱셈 그림"></svg></div>
+      <div class="panel">
+        <div class="card">
+          <div class="head"><h2>⑥ 가려진 선 찾기</h2></div>
+          <p style="margin:0 0 10px;color:var(--muted);font-size:15px">회색 테이프 아래에 선이 숨어 있어요. 테이프 폭은 선의 개수와 상관없어요.</p>
+          <div class="chips" id="tSets"></div>
+          <div class="eq" id="tEq" style="margin:14px 0 6px"></div>
+          <form class="row" id="tForm"><span>가려진 선</span><input class="n" id="tIn" inputmode="numeric" aria-label="가려진 선의 개수"><span>개</span><button class="primary" type="submit">테이프 떼기</button></form>
+          <div class="fb" id="tFb"></div>
+        </div>
+        <div class="talk"><b>토크</b>교점을 하나도 세지 않고 가려진 선의 개수를 알 수 있을까요? 어떤 방법이 가장 빨랐나요?</div>
+      </div>
+    </div>
+  </section>
+
+  <footer>자리별 곱의 합 = 십×십 | 십×일 + 일×십 | 일×일</footer>
+</div>
+
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const bands=(A,B)=>{const a1=Math.floor(A/10),a2=A%10,b1=Math.floor(B/10),b2=B%10;return [a1*b1,a1*b2+a2*b1,a2*b2];};
+const rev=n=>Number(String(n).split('').reverse().join(''));
+const two=v=>Number.isInteger(v)&&v>=10&&v<=99;
+const val=el=>{const s=el.value.trim();return s===''?NaN:Number(s);};
+const store={get(k,d){try{const v=localStorage.getItem('mpz-'+k);return v?JSON.parse(v):d;}catch(e){return d;}},set(k,v){try{localStorage.setItem('mpz-'+k,JSON.stringify(v));}catch(e){}}};
+const P=Object.assign({area:[],match:0,reverse:{},hidden:[],mirror:[],tape:[]},store.get('prog',{}));
+function save(){store.set('prog',P);drawTiles();}
+function fb(el,ok,msg){el.className='fb '+(ok===null?'':ok?'ok':'bad');el.textContent=msg;}
+
+/* ---------- 타일 ---------- */
+const VIEWS=[
+ {id:'area',n:'①',nm:'넓이 조각',c:'--c1',pg:()=>`${P.area.length} / 3`},
+ {id:'match',n:'②',nm:'세 장 짝',c:'--c2',pg:()=>`${P.match} / 6 세트`},
+ {id:'reverse',n:'③',nm:'거꾸로 추리',c:'--c3',pg:()=>`${Object.values(P.reverse).reduce((s,a)=>s+a.length,0)} / 10`},
+ {id:'hidden',n:'④',nm:'숨은 숫자',c:'--c4',pg:()=>`${P.hidden.length} / 4`},
+ {id:'mirror',n:'⑤',nm:'거꾸로 써도 같은',c:'--c5',pg:()=>`${P.mirror.length} / 14`},
+ {id:'tape',n:'⑥',nm:'가려진 선',c:'--c6',pg:()=>`${P.tape.length} / 3`},
+];
+function drawTiles(){
+  const cur=location.hash.slice(1)||'area';
+  $('tiles').innerHTML=VIEWS.map(v=>`<a class="tile" href="#${v.id}" style="--c:var(${v.c})" ${v.id===cur?'aria-current="page"':''}><span class="n">퍼즐 ${v.n}</span><span class="nm">${v.nm}</span><span class="pg">${v.pg()}</span></a>`).join('');
+}
+
+/* ---------- ① 넓이 조각 ---------- */
+const AREA=[{A:23,B:14,order:[1,0,3,2]},{A:12,B:13,order:[3,0,1,2]},{A:34,B:21,order:[2,3,0,1]}];
+const AS={i:0,pieces:[],placed:[null,null,null,null],sel:null,win:false};
+const parts=n=>[Math.floor(n/10)*10,n%10];
+function loadArea(i){
+  AS.i=i;const {A,B,order}=AREA[i];const [a1,a2]=parts(A),[b1,b2]=parts(B);
+  const raw=[a1*b1,a2*b1,a1*b2,a2*b2];AS.pieces=order.map(k=>raw[k]);
+  AS.placed=[null,null,null,null];AS.sel=null;AS.win=false;
+  ['aE1','aE2','aE3'].forEach(id=>{$(id).value='';$(id).className='n'+(id==='aE3'?' w':'');});
+  fb($('aFb2'),null,'');drawArea();
+}
+function layoutOf(g){ // 칸 값 g[0..3] = [r0c0,r0c1,r1c0,r1c1] 이 되는 가로·세로 찾기
+  const {A,B}=AREA[AS.i];const pa=parts(A),pb=parts(B);
+  const opts=[[pa,pb],[pb,pa]];
+  for(const [cs,rs] of opts) for(const c of [cs,[cs[1],cs[0]]]) for(const r of [rs,[rs[1],rs[0]]])
+    if(g[0]===c[0]*r[0]&&g[1]===c[1]*r[0]&&g[2]===c[0]*r[1]&&g[3]===c[1]*r[1]) return {c,r};
+  return null;
+}
+function drawArea(){
+  $('aSets').innerHTML=AREA.map((s,i)=>`<button class="chip${P.area.includes(i)?' done':''}" data-i="${i}" aria-pressed="${i===AS.i}">세트 ${i+1}</button>`).join('');
+  const used=new Set(AS.placed.filter(x=>x!==null));
+  $('aTray').innerHTML=AS.pieces.map((v,k)=>used.has(k)?'':`<button class="piece${AS.sel===k?' sel':''}" data-k="${k}" aria-label="조각 ${v}">${v}</button>`).join('')||'<span style="color:var(--muted);align-self:center">조각을 모두 놓았어요.</span>';
+  $('aGrid').innerHTML=AS.placed.map((k,c)=>`<button class="acell${k!==null?' filled':''}${AS.win?' win':''}" data-c="${c}" aria-label="${k!==null?AS.pieces[k]+' 놓인 칸':'빈 칸'}">${k!==null?AS.pieces[k]:''}</button>`).join('');
+  const full=AS.placed.every(x=>x!==null);
+  let lay=null;
+  if(full){const g=AS.placed.map(k=>AS.pieces[k]);lay=layoutOf(g);}
+  if(lay){
+    AS.win=true;
+    $('aGrid').style.gridTemplateColumns=`minmax(52px,${lay.c[0]}fr) minmax(52px,${lay.c[1]}fr)`;
+    $('aGrid').style.gridTemplateRows=`minmax(60px,${lay.r[0]*9}px) minmax(60px,${lay.r[1]*9}px)`;
+    $('aCol').style.gridTemplateColumns=$('aGrid').style.gridTemplateColumns;
+    $('aCol').innerHTML=`<span>${lay.c[0]}</span><span>${lay.c[1]}</span>`;
+    $('aRow').style.gridTemplateRows=$('aGrid').style.gridTemplateRows;
+    $('aRow').innerHTML=`<span>${lay.r[0]}</span><span>${lay.r[1]}</span>`;
+    fb($('aFb1'),true,`직사각형 완성! 가로 ${lay.c[0]} + ${lay.c[1]}, 세로 ${lay.r[0]} + ${lay.r[1]}. 칸 크기도 실제 넓이 비율로 바뀌었어요. 이제 곱셈식을 써 보세요.`);
+    [...$('aGrid').children].forEach(b=>b.classList.add('win'));
+  }else{
+    AS.win=false;
+    $('aGrid').style.gridTemplateColumns='1fr 1fr';$('aGrid').style.gridTemplateRows='110px 110px';
+    $('aCol').style.gridTemplateColumns='1fr 1fr';$('aCol').innerHTML='<span>가로 ?</span><span>?</span>';
+    $('aRow').style.gridTemplateRows='110px 110px';$('aRow').innerHTML='<span>세로 ?</span><span>?</span>';
+    if(full) fb($('aFb1'),false,'가로와 세로가 맞지 않아요. 같은 줄의 조각들은 같은 길이를 나눠 가져야 해요. 큰 조각과 작은 조각의 자리를 바꿔 보세요.');
+    else fb($('aFb1'),null,'조각 네 개를 모두 놓아 보세요.');
+  }
+}
+$('aSets').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b)loadArea(+b.dataset.i);});
+$('aTray').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=+b.dataset.k;AS.sel=AS.sel===k?null:k;drawArea();});
+$('aGrid').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;const c=+b.dataset.c;
+  if(AS.sel!==null){AS.placed[c]=AS.sel;AS.sel=null;}else if(AS.placed[c]!==null){AS.placed[c]=null;}
+  drawArea();});
+$('aChk').onclick=()=>{
+  const {A,B}=AREA[AS.i],x=val($('aE1')),y=val($('aE2')),z=val($('aE3'));
+  if(!AS.win){fb($('aFb2'),false,'먼저 조각으로 직사각형을 완성해 보세요.');return;}
+  const pairOk=(x===A&&y===B)||(x===B&&y===A);
+  $('aE1').className='n '+(pairOk?'ok':'bad');$('aE2').className='n '+(pairOk?'ok':'bad');$('aE3').className='n w '+(z===A*B?'ok':'bad');
+  if(pairOk&&z===A*B){fb($('aFb2'),true,`정답! ${A} × ${B} = ${A*B}. 네 조각을 더하면 ${AS.pieces.slice().sort((p,q)=>q-p).join(' + ')} = ${A*B}이에요.`);if(!P.area.includes(AS.i)){P.area.push(AS.i);save();drawArea();}}
+  else if(!pairOk) fb($('aFb2'),false,'가로 두 길이를 더하면 한 수, 세로 두 길이를 더하면 다른 한 수가 돼요.');
+  else fb($('aFb2'),false,'곱이 맞지 않아요. 네 조각을 모두 더해 보세요.');
+};
+
+/* ---------- ② 짝 맞추기 ---------- */
+const PAIRS=[[12,13],[23,14],[34,21],[15,16],[16,18],[12,24]];
+const MS={cards:[],sel:[],gone:new Set(),found:[],moves:0};
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function newMatch(){
+  const c=[];PAIRS.forEach(([A,B])=>{c.push({t:'p',A,B,v:`${A} × ${B}`});c.push({t:'b',v:bands(A,B).join(' | ')});c.push({t:'a',v:String(A*B)});});
+  MS.cards=shuffle(c);MS.sel=[];MS.gone=new Set();MS.found=[];MS.moves=0;fb($('mFb'),null,'');drawMatch();
+}
+const KN={p:'문제',b:'자리별 곱의 합',a:'답'};
+const ORDER=['p','b','a'];
+function drawMatch(){
+  const pick={};MS.sel.forEach(k=>pick[MS.cards[k].t]=MS.cards[k]);
+  const missing=ORDER.filter(t=>!pick[t]);
+  $('mSlots').innerHTML=ORDER.map(t=>`<div class="slot${pick[t]?' full':''}${!pick[t]&&t===missing[0]?' next':''}"><span class="k">${KN[t]} 카드</span>${pick[t]?`<span class="v">${pick[t].v}</span>`:'<span class="e">아직 안 골랐어요</span>'}</div>`).join('');
+  $('mGuide').textContent=MS.found.length===6?'':MS.sel.length===0
+    ?'아래 카드에서 문제 · 자리별 곱의 합 · 답 카드를 한 장씩, 모두 세 장 고르세요. 세 장이 모이면 바로 맞는지 알려줘요.'
+    :`${missing.map(t=>KN[t]+' 카드').join('와 ')}를 더 골라요. 세 장이 모이면 자동으로 확인해요.`;
+  $('mCards').innerHTML=MS.cards.map((c,i)=>`<button class="mc t-${c.t}${MS.sel.includes(i)?' sel':''}${MS.gone.has(i)?' gone':''}" data-i="${i}" ${MS.gone.has(i)?'tabindex="-1" aria-hidden="true"':''}><span class="k">${KN[c.t]}</span><span class="v">${c.v}</span></button>`).join('');
+  $('mStat').textContent=`모은 세트 ${MS.found.length} / 6 · 시도 ${MS.moves}번`;
+  $('mFound').innerHTML=MS.found.length?MS.found.map(f=>`<div>${f}</div>`).join(''):'<div style="color:var(--muted)">아직 없어요.</div>';
+}
+$('mCards').addEventListener('click',e=>{
+  const b=e.target.closest('[data-i]');if(!b)return;const i=+b.dataset.i;if(MS.gone.has(i))return;
+  fb($('mFb'),null,'');
+  if(MS.sel.includes(i)){MS.sel=MS.sel.filter(x=>x!==i);drawMatch();return;}
+  const ty=MS.cards[i].t;
+  MS.sel=MS.sel.filter(k=>MS.cards[k].t!==ty); // 같은 종류를 또 고르면 바꿔 끼움
+  MS.sel.push(i);
+  if(MS.sel.length<3){drawMatch();return;}
+  MS.moves++;
+  const cs=MS.sel.map(k=>MS.cards[k]),by=t=>cs.find(c=>c.t===t);
+  const p=by('p'),bc=by('b'),a=by('a');let ok=false,msg='';
+  if(bands(p.A,p.B).join(' | ')!==bc.v) msg=`${p.v}의 자리별 곱의 합을 다시 계산해 보세요. 십×십 | 십×일 + 일×십 | 일×일이에요.`;
+  else if(bands(p.A,p.B).join(' | ')!==bc.v) msg=`${p.v}의 자리별 곱의 합을 다시 계산해 보세요. 십×십 | 십×일 + 일×십 | 일×일이에요.`;
+  else if(Number(a.v)!==p.A*p.B) msg=`자리별 곱의 합 ${bc.v}을(를) 오른쪽부터 자리올림하면 얼마가 될까요?`;
+  else ok=true;
+  if(ok){
+    const [a1,a2]=[Math.floor(p.A/10),p.A%10],[b1,b2]=[Math.floor(p.B/10),p.B%10];
+    MS.sel.forEach(k=>MS.gone.add(k));
+    MS.found.push(`<b class="num">${p.v}</b> → ${a1}×${b1} | ${a1}×${b2} + ${a2}×${b1} | ${a2}×${b2} = <span class="num">${bc.v}</span> → <b class="num">${a.v}</b>`);
+    fb($('mFb'),true,MS.found.length===6?`모든 세트를 모았어요! 시도 ${MS.moves}번.`:'세트 완성! 왜 맞는지 짝에게 설명해 보세요.');
+    if(MS.found.length>P.match){P.match=MS.found.length;save();}
+    MS.sel=[];drawMatch();
+  }else{
+    fb($('mFb'),false,msg);
+    const sel=MS.sel.slice();MS.sel=[];drawMatch();
+    sel.forEach(k=>{const el=$('mCards').children[k];el.classList.add('shake');});
+  }
+});
+$('mShuffle').onclick=newMatch;
+
+/* ---------- ③ 거꾸로 추리 ---------- */
+const RT=[[2,7,3],[3,10,3],[6,13,6],[4,10,4]];
+const RS={i:0};
+const solutions=t=>{const r=[];for(let A=10;A<100;A++)for(let B=10;B<100;B++){const b=bands(A,B);if(b[0]===t[0]&&b[1]===t[1]&&b[2]===t[2])r.push(`${A} × ${B}`);}return r;};
+const factor=n=>{const r=[];for(let x=1;x<=9;x++)for(let y=1;y<=9;y++)if(x*y===n)r.push(`${x}×${y}`);return r;};
+function drawRev(){
+  const t=RT[RS.i],sol=solutions(t),got=P.reverse[RS.i]||[];
+  $('rSets').innerHTML=RT.map((x,i)=>`<button class="chip${(P.reverse[i]||[]).length===solutions(x).length?' done':''}" data-i="${i}" aria-pressed="${i===RS.i}">${x.join(' | ')}</button>`).join('');
+  $('rBands').innerHTML=t.map(x=>`<span>${x}</span>`).join('');
+  $('rNeed').textContent=`이 자리별 곱의 합을 만드는 곱셈은 모두 ${sol.length}개예요. ${got.length}개 찾았어요.`;
+  $('rMeter').style.width=(got.length/sol.length*100)+'%';
+  $('rFound').innerHTML=got.map(s=>`<span>${s}</span>`).join('');
+  $('rHint').innerHTML=`첫째 칸 <b>${t[0]}</b> = 십의 자리끼리의 곱 → ${factor(t[0]).join(', ')}<br>셋째 칸 <b>${t[2]}</b> = 일의 자리끼리의 곱 → ${factor(t[2]).join(', ')}<br>이 조합 중 가운데 칸이 <b>${t[1]}</b>이 되는 것만 남겨 보세요.`;
+}
+$('rSets').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;RS.i=+b.dataset.i;$('rHint').hidden=true;fb($('rFb'),null,'');$('rA').value='';$('rB').value='';drawRev();});
+$('rHintBtn').onclick=()=>{$('rHint').hidden=!$('rHint').hidden;};
+$('rForm').addEventListener('submit',e=>{e.preventDefault();
+  const A=val($('rA')),B=val($('rB'));
+  if(!two(A)||!two(B)){fb($('rFb'),false,'두 자리 수 두 개를 넣어 주세요.');return;}
+  const t=RT[RS.i],b=bands(A,B),key=`${A} × ${B}`,got=P.reverse[RS.i]||(P.reverse[RS.i]=[]);
+  if(b.join()===t.join()){
+    if(got.includes(key)) fb($('rFb'),null,'이미 찾은 곱셈이에요. 다른 것도 있을까요?');
+    else{got.push(key);save();const n=solutions(t).length;fb($('rFb'),true,got.length===n?`모두 찾았어요! ${got.length}개 전부.`:`맞아요! ${A} × ${B} → ${b.join(' | ')}. 남은 것도 찾아보세요.`);}
+    $('rA').value='';$('rB').value='';$('rA').focus();
+  }else fb($('rFb'),false,`${A} × ${B}의 자리별 곱의 합은 ${b.join(' | ')}이에요. 어느 칸이 다른지 비교해 보세요.`);
+  drawRev();
+});
+
+/* ---------- ④ 숨은 숫자 ---------- */
+const HQ=[{a:'2?',b:'1?',ans:322},{a:'?3',b:'2?',ans:598},{a:'3?',b:'?4',ans:1224},{a:'?5',b:'?5',ans:625}];
+const HS={i:0};
+function drawHid(){
+  const q=HQ[HS.i];let n=0;
+  const part=s=>s.split('').map(ch=>ch==='?'?`<input class="d" maxlength="1" inputmode="numeric" data-h="${n++}" aria-label="숨은 숫자 ${n}">`:`<span>${ch}</span>`).join('');
+  $('hEq').innerHTML=`${part(q.a)}<span class="op" style="margin:0 6px">×</span>${part(q.b)}<span class="op" style="margin:0 6px">=</span><span>${q.ans}</span>`;
+  $('hSets').innerHTML=HQ.map((x,i)=>`<button class="chip${P.hidden.includes(i)?' done':''}" data-i="${i}" aria-pressed="${i===HS.i}">문제 ${i+1}</button>`).join('');
+  $('hHint').innerHTML=`답 ${q.ans}의 일의 자리 숫자 <b>${q.ans%10}</b>는 (일의 자리 × 일의 자리)의 끝자리에서 나와요. 일의 자리에 들어갈 수 있는 숫자 후보를 먼저 줄이고, 나머지는 곱이 ${q.ans}이 되는지 확인해 보세요.`;
+  fb($('hFb'),null,'');
+}
+$('hSets').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;HS.i=+b.dataset.i;$('hHint').hidden=true;drawHid();});
+$('hHintBtn').onclick=()=>{$('hHint').hidden=!$('hHint').hidden;};
+$('hEq').addEventListener('input',e=>{const el=e.target;if(!el.matches('input.d'))return;el.value=el.value.replace(/\D/g,'').slice(-1);el.className='d';const nx=$('hEq').querySelector(`[data-h="${+el.dataset.h+1}"]`);if(el.value&&nx)nx.focus();});
+$('hForm').addEventListener('submit',e=>{e.preventDefault();
+  const q=HQ[HS.i],ins=[...$('hEq').querySelectorAll('input.d')];
+  if(ins.some(x=>x.value==='')){fb($('hFb'),false,'□를 모두 채워 주세요.');return;}
+  let k=0;const fill=s=>Number(s.split('').map(ch=>ch==='?'?ins[k++].value:ch).join(''));
+  const A=fill(q.a),B=fill(q.b);
+  if(A<10||B<10){fb($('hFb'),false,'십의 자리에는 0이 올 수 없어요.');return;}
+  if(A*B===q.ans){ins.forEach(x=>x.className='d ok');fb($('hFb'),true,`정답! ${A} × ${B} = ${q.ans}. 자리별 곱의 합은 ${bands(A,B).join(' | ')}이에요.`);if(!P.hidden.includes(HS.i)){P.hidden.push(HS.i);save();}const c=$('hSets').children[HS.i];c.classList.add('done');}
+  else{ins.forEach(x=>x.className='d bad');fb($('hFb'),false,`${A} × ${B} = ${A*B}. 곱이 ${q.ans}이 되려면 어느 숫자를 바꿔야 할까요?`);}
+});
+
+/* ---------- ⑤ 거꾸로 써도 같은 곱셈 ---------- */
+const canon=(A,B)=>{const m1=[A,B].sort((x,y)=>x-y).join('×'),m2=[rev(A),rev(B)].sort((x,y)=>x-y).join('×');return [m1,m2].sort().join(' = ');};
+function drawMirror(msg){
+  $('xCount').textContent=`${P.mirror.length} / 14`;
+  $('xMeter').style.width=(P.mirror.length/14*100)+'%';
+  $('xFound').innerHTML=P.mirror.map(s=>`<span>${s}</span>`).join('')||'<span style="background:var(--soft);color:var(--muted)">아직 없어요</span>';
+  $('xRule').innerHTML=P.mirror.length>=3
+    ?'<b>규칙</b>: 십의 자리 숫자끼리의 곱 = 일의 자리 숫자끼리의 곱이면 거꾸로 써도 답이 같아요.<br><b>이유</b>: 두 수를 거꾸로 쓰면 자리별 곱의 합의 순서가 뒤집혀요(2 | 11 | 12 → 12 | 11 | 2). 가운데 칸은 그대로라서, 양 끝 칸이 같으면 결과도 같아요.'
+    :`짝을 3개 이상 찾으면 규칙을 확인할 수 있어요. (지금 ${P.mirror.length}개)`;
+}
+function runMirror(count=true){
+  const A=val($('xA')),B=val($('xB'));
+  if(!two(A)||!two(B)){fb($('xFb'),false,'두 자리 수 두 개를 넣어 주세요.');return;}
+  if(A%10===0||B%10===0){fb($('xFb'),false,'일의 자리가 0이면 거꾸로 썼을 때 한 자리 수가 돼요. 다른 수를 넣어 보세요.');return;}
+  const RA=rev(A),RB=rev(B),b1=bands(A,B),b2=bands(RA,RB);
+  const row=(x,y,b,c)=>`<tr><td style="color:var(--navy)">${x} × ${y}</td>${b.map((v,i)=>`<td style="color:${['var(--c4)','var(--c5)','var(--c1)'][i]}">${v}</td>`).join('')}<td style="font-size:18px;color:${c}">${x*y}</td></tr>`;
+  const same=A*B===RA*RB;
+  $('xTable').innerHTML=`<table class="tbl"><thead><tr><th>곱셈</th><th>백의 자리</th><th>십의 자리</th><th>일의 자리</th><th>답</th></tr></thead><tbody>${row(A,B,b1,'var(--ink)')}${row(RA,RB,b2,same?'var(--ok)':'var(--bad)')}</tbody></table>`;
+  const a1=Math.floor(A/10),a2=A%10,c1=Math.floor(B/10),c2=B%10;
+  $('xClueBox').innerHTML=`${A} × ${B}: 십의 자리끼리 ${a1} × ${c1} = <b>${a1*c1}</b>, 일의 자리끼리 ${a2} × ${c2} = <b>${a2*c2}</b>`;
+  const trivial=(B===RA)||(A===RA&&B===RB);
+  if(!same) fb($('xFb'),false,`답이 달라요 (${A*B}와 ${RA*RB}). 표에서 자리별 곱의 합이 어떻게 바뀌었는지 보세요.`);
+  else if(trivial) fb($('xFb'),null,`답이 같지만, 거꾸로 쓰면 ${RA} × ${RB}로 원래와 같은 곱셈(순서만 바뀐 곱셈)이 돼요. 규칙 없이도 당연히 같아요. 다른 짝을 찾아보세요.`);
+  else if(!count) fb($('xFb'),null,'');
+  else{const k=canon(A,B);if(P.mirror.includes(k))fb($('xFb'),true,`같아요! 하지만 이미 찾은 짝이에요: ${k}`);else{P.mirror.push(k);save();fb($('xFb'),true,`새 짝 발견! ${A} × ${B} = ${RA} × ${RB} = ${A*B}`);}}
+  drawMirror();
+}
+$('xForm').addEventListener('submit',e=>{e.preventDefault();runMirror();});
+document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{const [a,c]=b.dataset.x.split(',');$('xA').value=a;$('xB').value=c;runMirror();});
+$('xClue').onchange=()=>{$('xClueBox').hidden=!$('xClue').checked;};
+$('xRuleBtn').onclick=()=>{$('xRule').hidden=!$('xRule').hidden;};
+
+/* ---------- ⑥ 가려진 선 ---------- */
+const TQ=[{a:[2,3],b:[1,4],hide:['A',1],eq:'2□ × 14 = 322'},{a:[1,2],b:[1,3],hide:['B',1],eq:'12 × 1□ = 156'},{a:[1,3],b:[2,1],hide:['A',0],eq:'□3 × 21 = 273'}];
+const TS={i:0,open:false};
+function renderTape(){
+  const q=TQ[TS.i],open=TS.open||P.tape.includes(TS.i),g=1,G=3+2.3,h=1.7,M=1.3;
+  const hidA=i=>q.hide[0]==='A'&&q.hide[1]===i,hidB=j=>q.hide[0]==='B'&&q.hide[1]===j;
+  const mk=(d,isH)=>{const L=[];d.forEach((x,i)=>{const c=i*G;for(let p=0;p<x;p++)L.push({i,s:c+(p-(x-1)/2)*g,h:isH(i)});});return L;};
+  const LA=mk(q.a,hidA),LB=mk(q.b,hidB);
+  const rng=(L,d,isH)=>{let lo=Infinity,hi=-Infinity;L.forEach(l=>{lo=Math.min(lo,l.s);hi=Math.max(hi,l.s);});d.forEach((x,i)=>{if(isH(i)){lo=Math.min(lo,i*G-h);hi=Math.max(hi,i*G+h);}});return [lo,hi];};
+  const [aMin,aMax]=rng(LA,q.a,hidA),[bMin,bMax]=rng(LB,q.b,hidB);
+  const Pt=(sa,sb)=>[sa+sb,sa-sb];
+  let s='';
+  const seg=(p1,p2,cls)=>`<line class="${cls}" x1="${p1[0]}" y1="${p1[1]}" x2="${p2[0]}" y2="${p2[1]}" stroke-width=".11" stroke-linecap="round"/>`;
+  LA.forEach(l=>{if(l.h&&!open)return;s+=seg(Pt(l.s,bMin-M),Pt(l.s,bMax+M),'lnA'+(l.h?' new':''));});
+  LB.forEach(l=>{if(l.h&&!open)return;s+=seg(Pt(aMin-M,l.s),Pt(aMax+M,l.s),'lnB'+(l.h?' new':''));});
+  LA.forEach(la=>LB.forEach(lb=>{const hidden=la.h||lb.h;if(hidden&&!open)return;const [x,y]=Pt(la.s,lb.s);s+=`<circle class="${hidden?'dnew':'dot'}" cx="${x}" cy="${y}" r=".24"/>`;}));
+  if(!open){
+    let poly;
+    if(q.hide[0]==='A'){const c=q.hide[1]*G;poly=[Pt(c-h,bMin-M),Pt(c+h,bMin-M),Pt(c+h,bMax+M),Pt(c-h,bMax+M)];var mid=Pt(c,(bMin+bMax)/2);}
+    else{const c=q.hide[1]*G;poly=[Pt(aMin-M,c-h),Pt(aMin-M,c+h),Pt(aMax+M,c+h),Pt(aMax+M,c-h)];var mid=Pt((aMin+aMax)/2,c);}
+    s+=`<polygon class="tape" points="${poly.map(p=>p.join(',')).join(' ')}"/><text x="${mid[0]}" y="${mid[1]+.7}" font-size="2" text-anchor="middle" style="fill:var(--muted)">?</text>`;
+  }
+  q.a.forEach((d,i)=>{const [x,y]=Pt(i*G,bMin-M-1);s+=`<text class="lblA" x="${x}" y="${y+.5}" font-size="1.3" text-anchor="middle">${hidA(i)&&!open?'?':d}</text>`;});
+  q.b.forEach((d,j)=>{const [x,y]=Pt(aMin-M-1,j*G);s+=`<text class="lblB" x="${x-.2}" y="${y+.3}" font-size="1.3" text-anchor="middle">${hidB(j)&&!open?'?':d}</text>`;});
+  const pts=[Pt(aMin-M-2,bMin-M-2),Pt(aMax+M+1,bMax+M+1),Pt(aMin-M-2,bMax+M+1),Pt(aMax+M+1,bMin-M-2)];
+  const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);
+  $('tSvg').setAttribute('viewBox',`${Math.min(...xs)} ${Math.min(...ys)} ${Math.max(...xs)-Math.min(...xs)} ${Math.max(...ys)-Math.min(...ys)}`);
+  $('tSvg').innerHTML=s;
+}
+function drawTape(){
+  const q=TQ[TS.i];
+  $('tSets').innerHTML=TQ.map((x,i)=>`<button class="chip${P.tape.includes(i)?' done':''}" data-i="${i}" aria-pressed="${i===TS.i}">그림 ${i+1}</button>`).join('');
+  $('tEq').textContent=q.eq;renderTape();
+}
+$('tSets').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;TS.i=+b.dataset.i;TS.open=false;$('tIn').value='';$('tIn').className='n';fb($('tFb'),null,'');drawTape();});
+$('tForm').addEventListener('submit',e=>{e.preventDefault();
+  const q=TQ[TS.i],v=val($('tIn'));
+  if(!Number.isInteger(v)||v<1||v>9){fb($('tFb'),false,'1부터 9까지의 수를 넣어 주세요.');return;}
+  const a=q.a.slice(),b=q.b.slice();const real=(q.hide[0]==='A'?a:b)[q.hide[1]];
+  (q.hide[0]==='A'?a:b)[q.hide[1]]=v;const A=a[0]*10+a[1],B=b[0]*10+b[1];
+  if(v===real){TS.open=true;$('tIn').className='n ok';fb($('tFb'),true,`정답! 테이프 아래에 선 ${v}개가 있었어요. ${A} × ${B} = ${A*B}, 자리별 곱의 합 ${bands(A,B).join(' | ')}.`);if(!P.tape.includes(TS.i)){P.tape.push(TS.i);save();}drawTape();}
+  else{$('tIn').className='n bad';fb($('tFb'),false,`선이 ${v}개라면 ${A} × ${B} = ${A*B}. 문제의 답과 달라요. 다시 생각해 보세요.`);}
+});
+
+/* ---------- 라우팅 ---------- */
+const IDS=VIEWS.map(v=>v.id);
+function route(){const v=IDS.includes(location.hash.slice(1))?location.hash.slice(1):'area';IDS.forEach(x=>$('v-'+x).hidden=x!==v);drawTiles();}
+window.addEventListener('hashchange',route);
+loadArea(0);newMatch();drawRev();drawHid();drawMirror();runMirror(false);fb($('xFb'),null,'위 표처럼 두 수를 거꾸로 쓴 곱셈과 비교해요. 다른 수도 넣어 보세요.');
+drawTape();route();
+})();
+</script>
+
+<a href="../index.html" id="home-btn" aria-label="수학 활동실로 돌아가기" style="position:fixed;left:12px;bottom:12px;z-index:99999;background:#24303a;color:#fff;font:600 13px 'Noto Sans KR',sans-serif;padding:7px 12px;border-radius:999px;text-decoration:none;opacity:.85;box-shadow:0 2px 8px rgba(0,0,0,.2)">⌂ 활동실</a>
+</body></html>

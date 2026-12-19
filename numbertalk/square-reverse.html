@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>넘버토크 제곱수 거꾸로 찾기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#1d2433;--muted:#5d6678;--line:#d9dee7;--bg:#f6f4ef;--card:#fff;--g:#2e7d32;--gf:#e8f5e9;--o:#e65100;--of:#fff3e0;--p:#5e35b1;--pf:#ede7f6;--r:#c62828;--rf:#fdecea}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Noto Sans KR",system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+.wrap{max-width:860px;margin:0 auto;padding:18px 18px 48px}
+.kicker{font-size:13px;font-weight:700;color:var(--g);letter-spacing:.04em}
+h1{margin:2px 0 4px;font-size:clamp(22px,3.4vw,32px);font-weight:900}
+.sub{color:var(--muted);font-size:14px;margin:0 0 12px}
+.tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.tab{border:2px solid var(--line);background:#fff;border-radius:999px;padding:8px 16px;font:inherit;font-weight:700;font-size:15px;cursor:pointer;color:var(--muted)}
+.tab[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 14px;font:inherit;font-size:15px;font-weight:700;cursor:pointer;color:var(--ink);min-height:42px}
+.btn:hover{background:#f1f3f7}
+.btn.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btn.sel{background:var(--p);border-color:var(--p);color:#fff}
+.btn.right{background:var(--g);border-color:var(--g);color:#fff}
+.btn.wrong{background:var(--rf);border-color:var(--r);color:var(--r)}
+.btn:disabled{cursor:default}
+.numrow{display:flex;justify-content:center;gap:6px;margin:6px 0 4px}
+.dg{width:clamp(52px,11vw,76px);height:clamp(68px,14vw,96px);border-radius:12px;background:#fff;border:2px solid var(--ink);display:flex;align-items:center;justify-content:center;font-size:clamp(36px,8vw,56px);font-weight:900;transition:all .25s}
+.dg.last{border-color:var(--o);color:var(--o);background:var(--of)}
+.dg.cover{background:repeating-linear-gradient(45deg,#cfd6e0,#cfd6e0 6px,#e3e8ef 6px,#e3e8ef 12px);color:transparent;border-color:#aab3c2}
+.dg.front{border-color:var(--p);color:var(--p);background:var(--pf)}
+.qhead{text-align:center;color:var(--muted);font-weight:700;font-size:15px}
+.ans{text-align:center;font-size:clamp(22px,4vw,30px);font-weight:900;margin-top:4px;min-height:40px}
+.step{border-left:5px solid var(--line);padding:4px 0 4px 14px;margin:14px 0}
+.step.on{border-color:var(--p)}
+.step.ok{border-color:var(--g)}
+.step h3{margin:0 0 6px;font-size:16px}
+.step p{margin:0 0 8px;font-size:15px;line-height:1.6}
+.choices{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.choices .btn{min-width:48px}
+.fb{font-weight:700;margin-top:8px;min-height:22px;font-size:15px}
+.fb.ok{color:var(--g)} .fb.bad{color:var(--r)}
+input.num{width:110px;font:inherit;font-size:20px;font-weight:800;padding:6px 10px;border:2px solid var(--line);border-radius:10px;text-align:center}
+input.num.ok{border-color:var(--g);background:var(--gf)} input.num.bad{border-color:var(--r);background:var(--rf)}
+table.ref{border-collapse:collapse;margin-top:8px;font-size:14px}
+table.ref td,table.ref th{border:1px solid var(--line);padding:5px 9px;text-align:center}
+table.ref th{background:#f1f3f7}
+.hidden{display:none}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.badge{font-size:14px;color:var(--muted);font-weight:700}
+.big{font-size:clamp(40px,9vw,64px);font-weight:900;text-align:center;letter-spacing:.02em}
+.speedrow{display:flex;justify-content:center;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.speedrow .eq{font-size:26px;font-weight:900}
+.log{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin-top:10px;font-size:15px}
+.log div{border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:#fff}
+.log .o{border-color:var(--g);background:var(--gf)} .log .x{border-color:var(--r);background:var(--rf)}
+.tip{font-size:13.5px;color:var(--muted);line-height:1.6}
+.tip b{color:var(--ink)}
+input,select,textarea{color:#1d2433;background:#fff;-webkit-text-fill-color:#1d2433;caret-color:#1d2433}
+.eqrow input.ok,input.num.ok{background:#eef8ef}
+.eqrow input.bad,input.num.bad{background:#fdeeee}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="kicker">넘버토크 (Number Talk)</div>
+  <h1>제곱수 거꾸로 찾기</h1>
+  <p class="sub">제곱한 결과만 보고 원래 수를 찾아요. 소인수분해 없이, 끝자리와 앞부분만 보고!</p>
+  <div class="tabs">
+    <button class="tab" id="tStep" aria-pressed="true">① 단계별로 찾기</button>
+    <button class="tab" id="tSpeed" aria-pressed="false">② 스피드 도전 (10문제)</button>
+  </div>
+
+  <!-- 단계별 -->
+  <section id="stepMode">
+    <div class="card">
+      <div class="top"><span class="badge" id="solved">맞힌 문제 0개</span><button class="btn" id="newQ">🎲 다른 문제</button></div>
+      <div class="qhead">□ × □ = ?</div>
+      <div class="numrow" id="digits"></div>
+      <div class="ans" id="ansLine"></div>
+
+      <div class="step on" id="s1">
+        <h3>1단계 · 끝자리를 보고 일의 자리 후보 고르기</h3>
+        <p>끝자리가 <b id="lastD"></b>예요. 제곱해서 끝자리가 <b id="lastD2"></b>이 되는 한 자리 수를 <b>모두</b> 골라 보세요.</p>
+        <div class="choices" id="c1"></div>
+        <div class="choices" style="margin-top:8px"><button class="btn primary" id="ok1">확인</button><button class="btn" id="hint1">💡 힌트 표</button></div>
+        <div id="ref" class="hidden"></div>
+        <div class="fb" id="fb1"></div>
+      </div>
+
+      <div class="step hidden" id="s2">
+        <h3>2단계 · 뒤 두 자리를 가리고 십의 자리 정하기</h3>
+        <p>남은 수는 <b id="front"></b>. 이 수를 넘지 않는 <b>가장 큰 제곱수</b>는?</p>
+        <div class="choices" id="c2"></div>
+        <div class="fb" id="fb2"></div>
+      </div>
+
+      <div class="step hidden" id="s3">
+        <h3>3단계 · 두 후보 중 고르기</h3>
+        <p>후보는 <b id="cands"></b>. 둘 사이의 <b id="mid"></b>를 제곱해서 비교해 보세요. (5-끝수 곱셈법!)</p>
+        <div class="choices"><span style="font-size:18px;font-weight:800" id="midq"></span><input class="num" id="midIn" inputmode="numeric" aria-label="5로 끝나는 수의 제곱"><button class="btn primary" id="ok3">확인</button></div>
+        <div class="choices hidden" id="c3" style="margin-top:10px"></div>
+        <div class="fb" id="fb3"></div>
+      </div>
+
+      <div class="step hidden" id="sDone">
+        <div class="fb ok" id="fbDone" style="font-size:18px"></div>
+        <div class="choices" style="margin-top:8px"><button class="btn primary" id="next">다음 문제 ▶</button></div>
+      </div>
+    </div>
+    <div class="card tip">
+      <b>찾는 방법 요약</b><br>
+      ① <b>끝자리</b> → 일의 자리 후보 (0→0, 1→1·9, 4→2·8, 5→5, 6→4·6, 9→3·7)<br>
+      ② <b>뒤 두 자리 가리기</b> → 남은 수를 넘지 않는 가장 큰 제곱수로 십의 자리 결정<br>
+      ③ 후보가 둘이면 <b>사이의 □5²</b>과 비교 → 작으면 작은 쪽, 크면 큰 쪽
+    </div>
+  </section>
+
+  <!-- 스피드 -->
+  <section id="speedMode" class="hidden">
+    <div class="card">
+      <div class="top"><span class="badge" id="spInfo">문제 1 / 10</span><span class="badge" id="spTime">0.0초</span></div>
+      <div id="spPlay">
+        <div class="big" id="spN"></div>
+        <div class="speedrow"><input class="num" id="spIn" inputmode="numeric" aria-label="원래 수"><span class="eq">의 제곱</span><button class="btn primary" id="spOk">확인</button></div>
+        <div class="fb" id="spFb" style="text-align:center"></div>
+      </div>
+      <div id="spEnd" class="hidden" style="text-align:center">
+        <div class="big" id="spScore"></div>
+        <div class="badge" id="spSum"></div>
+        <div class="choices" style="justify-content:center;margin-top:10px"><button class="btn primary" id="spAgain">다시 도전</button></div>
+      </div>
+      <div class="log" id="spLog"></div>
+    </div>
+  </section>
+</div>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const LASTMAP={0:[0],1:[1,9],4:[2,8],5:[5],6:[4,6],9:[3,7]};
+let n,N,solved=0,picked=new Set(),tens=null,cands=[];
+const pickN=()=>{let r;do{r=1+Math.floor(Math.random()*50)}while(r===n);return r;};
+
+function newProblem(v){
+  n=v||pickN(); N=n*n; picked.clear(); tens=null;
+  cands=LASTMAP[N%10];
+  ['s2','s3','sDone'].forEach(id=>$(id).classList.add('hidden'));
+  ['s1','s2','s3'].forEach(id=>{$(id).classList.remove('ok');$(id).classList.remove('on');});
+  $('s1').classList.add('on');
+  ['fb1','fb2','fb3'].forEach(id=>{$(id).textContent='';$(id).className='fb';});
+  $('ansLine').textContent='';
+  $('ref').classList.add('hidden');
+  $('lastD').textContent=N%10; $('lastD2').textContent=N%10;
+  drawDigits('last');
+  const c1=$('c1'); c1.innerHTML='';
+  for(let d=0;d<=9;d++){const b=document.createElement('button');b.className='btn';b.textContent=d;b.onclick=()=>{if(b.disabled)return;picked.has(d)?picked.delete(d):picked.add(d);b.classList.toggle('sel');};c1.appendChild(b);}
+  $('ok1').disabled=false;
+  $('midIn').value='';$('midIn').className='num';$('midIn').disabled=false;$('ok3').disabled=false;
+}
+function drawDigits(mode){
+  const s=String(N), box=$('digits'); box.innerHTML='';
+  [...s].forEach((ch,i)=>{
+    const d=document.createElement('div'); d.className='dg'; d.textContent=ch;
+    const fromEnd=s.length-1-i;
+    if(mode==='last'&&fromEnd===0) d.classList.add('last');
+    if(mode==='cover'){ if(fromEnd<2) d.classList.add('cover'); else d.classList.add('front'); }
+    box.appendChild(d);
+  });
+}
+$('hint1').onclick=()=>{
+  const r=$('ref'); r.classList.toggle('hidden');
+  r.innerHTML=`<table class="ref"><tr><th>수</th>${[0,1,2,3,4,5,6,7,8,9].map(x=>`<td>${x}</td>`).join('')}</tr><tr><th>제곱</th>${[0,1,2,3,4,5,6,7,8,9].map(x=>`<td>${x*x}</td>`).join('')}</tr><tr><th>끝자리</th>${[0,1,2,3,4,5,6,7,8,9].map(x=>`<td><b>${x*x%10}</b></td>`).join('')}</tr></table>`;
+};
+$('ok1').onclick=()=>{
+  const want=[...cands].sort().join(','), got=[...picked].sort().join(',');
+  const fb=$('fb1');
+  if(want===got){
+    fb.className='fb ok'; fb.textContent=`맞아요! 일의 자리 후보: ${cands.join(', ')}`;
+    [...$('c1').children].forEach(b=>{b.disabled=true;if(cands.includes(+b.textContent)){b.classList.remove('sel');b.classList.add('right');}});
+    $('ok1').disabled=true; $('s1').classList.replace('on','ok'); goStep2();
+  }else{
+    fb.className='fb bad';
+    fb.textContent=got.length===0?'숫자를 골라 주세요.':(picked.size<cands.length&&[...picked].every(x=>cands.includes(x))?'하나 더 있어요! 제곱하면 끝자리가 같은 수가 또 있어요.':'다시 생각해 보세요. 고른 수를 제곱하면 끝자리가 '+(N%10)+'인가요?');
+  }
+};
+function goStep2(){
+  const s=String(N), F=s.length>2?+s.slice(0,-2):0;
+  $('s2').classList.remove('hidden'); $('s2').classList.add('on');
+  drawDigits('cover');
+  $('front').textContent=s.length>2?F:'0 (남는 수가 없어요)';
+  const c2=$('c2'); c2.innerHTML='';
+  for(let t=0;t<=5;t++){
+    const b=document.createElement('button'); b.className='btn'; b.innerHTML=`${t*t}<span style="font-weight:500;font-size:12px;color:inherit;opacity:.75"> (${t}×${t})</span>`;
+    b.onclick=()=>{
+      const right=Math.floor(n/10);
+      if(t===right){
+        tens=t; [...c2.children].forEach(x=>x.disabled=true); b.classList.add('right');
+        $('fb2').className='fb ok'; $('fb2').textContent=`맞아요! ${t*t} = ${t}×${t} → 십의 자리는 ${t}`;
+        $('s2').classList.replace('on','ok'); drawDigits('none'); goStep3();
+      }else{
+        b.classList.add('wrong');
+        $('fb2').className='fb bad';
+        $('fb2').textContent=t*t>F?`${t*t} > ${F} → 너무 커요.`:`${F} 이하인 제곱수 중에 ${t*t}보다 더 큰 수가 있어요.`;
+      }
+    };
+    c2.appendChild(b);
+  }
+}
+function finish(){
+  $('ansLine').textContent=`${N} = ${n} × ${n}`;
+  $('sDone').classList.remove('hidden');
+  $('fbDone').textContent=`🎉 정답! 원래 수 = ${n}  (${n} × ${n} = ${N})`;
+  solved++; $('solved').textContent=`맞힌 문제 ${solved}개`;
+}
+function goStep3(){
+  const list=cands.map(u=>tens*10+u).filter(v=>v>=1);
+  if(list.length===1){finish();return;}
+  const lo=Math.min(...list), hi=Math.max(...list), mid=tens*10+5;
+  $('s3').classList.remove('hidden'); $('s3').classList.add('on');
+  $('cands').textContent=`${lo}, ${hi}`; $('mid').textContent=mid;
+  $('midq').textContent=`${mid} × ${mid} =`;
+  const c3=$('c3'); c3.classList.add('hidden'); c3.innerHTML='';
+  $('ok3').onclick=()=>{
+    const ok=String($('midIn').value).trim()===String(mid*mid);
+    $('midIn').className='num '+(ok?'ok':'bad');
+    if(!ok){$('fb3').className='fb bad';$('fb3').textContent=`${tens} × ${tens+1} = ${tens*(tens+1)} 뒤에 25를 붙여 보세요.`;return;}
+    $('midIn').disabled=true; $('ok3').disabled=true;
+    $('fb3').className='fb'; $('fb3').textContent='';
+    c3.classList.remove('hidden');
+    c3.innerHTML=`<span style="font-weight:800;font-size:18px">${N} ?  ${mid*mid}</span>`;
+    [[lo,`${N} < ${mid*mid} → ${lo}`],[hi,`${N} > ${mid*mid} → ${hi}`]].forEach(([v,t])=>{
+      const b=document.createElement('button');b.className='btn';b.textContent=t;
+      b.onclick=()=>{
+        if(v===n){[...c3.querySelectorAll('button')].forEach(x=>x.disabled=true);b.classList.add('right');$('fb3').className='fb ok';$('fb3').textContent=`맞아요! ${N} ${N<mid*mid?'<':'>'} ${mid*mid}`;$('s3').classList.replace('on','ok');finish();}
+        else{b.classList.add('wrong');$('fb3').className='fb bad';$('fb3').textContent=`두 수의 크기를 다시 비교해 보세요.`;}
+      };
+      c3.appendChild(b);
+    });
+  };
+  $('midIn').onkeydown=e=>{if(e.key==='Enter')$('ok3').click();};
+}
+$('newQ').onclick=()=>newProblem();
+$('next').onclick=()=>newProblem();
+
+// speed
+let sp={list:[],i:0,t0:0,timer:null,res:[]};
+function spStart(){
+  const pool=[...Array(50)].map((_,i)=>i+1).sort(()=>Math.random()-.5);
+  sp={list:pool.slice(0,10),i:0,t0:performance.now(),timer:null,res:[]};
+  $('spLog').innerHTML=''; $('spEnd').classList.add('hidden'); $('spPlay').classList.remove('hidden');
+  clearInterval(sp.timer); sp.timer=setInterval(()=>{$('spTime').textContent=((performance.now()-sp.t0)/1000).toFixed(1)+'초';},100);
+  spShow();
+}
+function spShow(){
+  const v=sp.list[sp.i]; $('spN').textContent=v*v; $('spInfo').textContent=`문제 ${sp.i+1} / 10`;
+  $('spIn').value=''; $('spIn').className='num'; $('spFb').textContent=''; try{$('spIn').focus()}catch(e){}
+}
+function spCheck(){
+  const v=sp.list[sp.i], a=String($('spIn').value).trim(); if(a==='')return;
+  const ok=a===String(v); sp.res.push(ok);
+  const d=document.createElement('div'); d.className=ok?'o':'x'; d.textContent=`${v*v} = ${v}² ${ok?'⭕':'❌ ('+a+')'}`; $('spLog').appendChild(d);
+  sp.i++;
+  if(sp.i>=10){
+    clearInterval(sp.timer); const sec=((performance.now()-sp.t0)/1000).toFixed(1);
+    $('spPlay').classList.add('hidden'); $('spEnd').classList.remove('hidden');
+    const sc=sp.res.filter(Boolean).length; $('spScore').textContent=`${sc} / 10`; $('spSum').textContent=`걸린 시간 ${sec}초`;
+  }else spShow();
+}
+$('spOk').onclick=spCheck; $('spIn').onkeydown=e=>{if(e.key==='Enter')spCheck();};
+$('spAgain').onclick=spStart;
+
+$('tStep').onclick=()=>{$('tStep').setAttribute('aria-pressed','true');$('tSpeed').setAttribute('aria-pressed','false');$('stepMode').classList.remove('hidden');$('speedMode').classList.add('hidden');clearInterval(sp.timer);};
+$('tSpeed').onclick=()=>{$('tSpeed').setAttribute('aria-pressed','true');$('tStep').setAttribute('aria-pressed','false');$('speedMode').classList.remove('hidden');$('stepMode').classList.add('hidden');spStart();};
+newProblem(43);
+})();
+</script>
+<a href="../index.html" id="home-btn" aria-label="수학 활동실로 돌아가기" style="position:fixed;left:12px;bottom:12px;z-index:99999;background:#24303a;color:#fff;font:600 13px 'Noto Sans KR',sans-serif;padding:7px 12px;border-radius:999px;text-decoration:none;opacity:.85;box-shadow:0 2px 8px rgba(0,0,0,.2)">⌂ 활동실</a>
+</body>
+</html>

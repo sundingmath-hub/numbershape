@@ -1,0 +1,879 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>제곱수 1</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600;700&display=swap">
+<style>
+  :root {
+    --bg: #eef2f0;
+    --grid-line: rgba(28,43,42,0.07);
+    --surface: #ffffff;
+    --surface-alt: #f4f7f5;
+    --ink: #1c2b2a;
+    --ink-soft: #52645f;
+    --ink-faint: #90a19c;
+    --border: #cbd7d2;
+    --border-strong: #a9bab4;
+    --accent: #c1601f;
+    --accent-strong: #a34f18;
+    --accent-ink: #fff8f2;
+    --accent-tint: #f6e4d3;
+    --level-ha: #3d7a6b;
+    --level-ha-tint: #dcefe8;
+    --level-jung: #a34f18;
+    --level-jung-tint: #f3e2d0;
+    --level-sang: #6a4fa3;
+    --level-sang-tint: #ece5f7;
+    --good: #2f8f52;
+    --good-bg: #e2f3e6;
+    --good-ink: #16532c;
+    --bad: #c8422f;
+    --bad-bg: #fbe8e4;
+    --bad-ink: #7a2417;
+    --shadow: 0 1px 2px rgba(28,43,42,0.06), 0 8px 24px -12px rgba(28,43,42,0.18);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #10201d;
+      --grid-line: rgba(233,241,239,0.055);
+      --surface: #16302a;
+      --surface-alt: #1b3830;
+      --ink: #eaf2ef;
+      --ink-soft: #a9c3bc;
+      --ink-faint: #6f8b84;
+      --border: #2c4a41;
+      --border-strong: #3d6357;
+      --accent: #e2924b;
+      --accent-strong: #f0a862;
+      --accent-ink: #201304;
+      --accent-tint: #3a2a17;
+      --level-ha: #6bbfa5;
+      --level-ha-tint: #1c3931;
+      --level-jung: #e2924b;
+      --level-jung-tint: #3a2a17;
+      --level-sang: #b79ae0;
+      --level-sang-tint: #2e2542;
+      --good: #63c98a;
+      --good-bg: #17321f;
+      --good-ink: #a6e3bb;
+      --bad: #ea8272;
+      --bad-bg: #3a1e19;
+      --bad-ink: #f3b3a6;
+      --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 12px 28px -14px rgba(0,0,0,0.55);
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --bg: #10201d;
+    --grid-line: rgba(233,241,239,0.055);
+    --surface: #16302a;
+    --surface-alt: #1b3830;
+    --ink: #eaf2ef;
+    --ink-soft: #a9c3bc;
+    --ink-faint: #6f8b84;
+    --border: #2c4a41;
+    --border-strong: #3d6357;
+    --accent: #e2924b;
+    --accent-strong: #f0a862;
+    --accent-ink: #201304;
+    --accent-tint: #3a2a17;
+    --level-ha: #6bbfa5;
+    --level-ha-tint: #1c3931;
+    --level-jung: #e2924b;
+    --level-jung-tint: #3a2a17;
+    --level-sang: #b79ae0;
+    --level-sang-tint: #2e2542;
+    --good: #63c98a;
+    --good-bg: #17321f;
+    --good-ink: #a6e3bb;
+    --bad: #ea8272;
+    --bad-bg: #3a1e19;
+    --bad-ink: #f3b3a6;
+    --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 12px 28px -14px rgba(0,0,0,0.55);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background:
+      repeating-linear-gradient(0deg, var(--grid-line) 0 1px, transparent 1px 28px),
+      repeating-linear-gradient(90deg, var(--grid-line) 0 1px, transparent 1px 28px),
+      var(--bg);
+    color: var(--ink);
+    font-family: "IBM Plex Sans KR", "Apple SD Gothic Neo", sans-serif;
+    display: flex;
+    justify-content: center;
+    padding: clamp(20px, 5vw, 56px) 16px;
+  }
+
+  .page {
+    width: 100%;
+    max-width: 600px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .masthead {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .masthead-eyebrow {
+    font-size: 0.78rem;
+    letter-spacing: 0.08em;
+    color: var(--ink-faint);
+    font-weight: 500;
+  }
+
+  .masthead h1 {
+    margin: 2px 0 0;
+    font-size: 1.5rem;
+    font-weight: 700;
+    text-wrap: balance;
+    letter-spacing: -0.01em;
+  }
+
+  .student-tag {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 0.8rem;
+    color: var(--ink-soft);
+    margin-top: 5px;
+  }
+  .student-tag[hidden] { display: none; }
+
+  .score-chip {
+    font-family: "IBM Plex Mono", monospace;
+    font-variant-numeric: tabular-nums;
+    font-size: 0.85rem;
+    color: var(--ink-soft);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 6px 14px;
+    box-shadow: var(--shadow);
+  }
+
+  .progress-wrap[hidden] { display: none; }
+
+  .progress-track {
+    display: grid;
+    grid-template-columns: repeat(30, 1fr);
+    gap: 3px;
+  }
+
+  .seg {
+    height: 7px;
+    border-radius: 3px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    transition: background 0.25s ease, border-color 0.25s ease, transform 0.15s ease;
+  }
+  .seg.ha { border-color: color-mix(in srgb, var(--level-ha) 45%, var(--border)); }
+  .seg.jung { border-color: color-mix(in srgb, var(--level-jung) 45%, var(--border)); }
+  .seg.sang { border-color: color-mix(in srgb, var(--level-sang) 45%, var(--border)); }
+  .seg.solved.ha { background: var(--level-ha); border-color: var(--level-ha); }
+  .seg.solved.jung { background: var(--level-jung); border-color: var(--level-jung); }
+  .seg.solved.sang { background: var(--level-sang); border-color: var(--level-sang); }
+  .seg.current { transform: scaleY(1.6); box-shadow: var(--shadow); }
+
+  .legend {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    font-size: 0.76rem;
+    color: var(--ink-soft);
+    margin-top: 8px;
+  }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend i { width: 9px; height: 9px; border-radius: 2px; display: inline-block; }
+  .legend .ha-dot { background: var(--level-ha); }
+  .legend .jung-dot { background: var(--level-jung); }
+  .legend .sang-dot { background: var(--level-sang); }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+
+  .card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 22px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface-alt);
+  }
+
+  .q-number {
+    font-family: "IBM Plex Mono", monospace;
+    font-variant-numeric: tabular-nums;
+    font-size: 0.9rem;
+    color: var(--ink-soft);
+  }
+
+  .level-pill {
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 4px 11px;
+    border-radius: 999px;
+  }
+  .level-pill.ha { color: var(--level-ha); background: var(--level-ha-tint); }
+  .level-pill.jung { color: var(--level-jung); background: var(--level-jung-tint); }
+  .level-pill.sang { color: var(--level-sang); background: var(--level-sang-tint); }
+
+  .equation-pane {
+    padding: 40px 24px 30px;
+    text-align: center;
+    background-image: repeating-linear-gradient(var(--grid-line) 0 1px, transparent 1px 34px);
+    background-position: 0 12px;
+  }
+
+  .equation {
+    font-family: "IBM Plex Mono", monospace;
+    font-weight: 600;
+    font-size: clamp(2rem, 9vw, 3rem);
+    letter-spacing: 0.01em;
+  }
+
+  .answer-row {
+    display: flex;
+    align-items: stretch;
+    gap: 10px;
+    padding: 0 24px 22px;
+  }
+
+  .answer-field {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--surface-alt);
+    border: 1.5px solid var(--border-strong);
+    border-radius: 12px;
+    padding: 0 14px;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .answer-field:focus-within {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent);
+  }
+
+  .answer-field label {
+    font-family: "IBM Plex Mono", monospace;
+    font-weight: 600;
+    color: var(--ink-soft);
+    font-size: 1.05rem;
+  }
+
+  .answer-field input {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    background: transparent;
+    outline: none;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 1.05rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+    padding: 13px 0;
+  }
+  .answer-field input::placeholder { color: var(--ink-faint); }
+
+  button, a.btn {
+    font-family: "IBM Plex Sans KR", sans-serif;
+    font-weight: 600;
+    font-size: 0.95rem;
+    border-radius: 12px;
+    border: none;
+    cursor: pointer;
+    padding: 0 22px;
+    transition: background 0.15s ease, transform 0.1s ease, opacity 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+  }
+  button:active, a.btn:active { transform: translateY(1px); }
+  button:disabled { cursor: not-allowed; opacity: 0.5; }
+
+  .btn-check {
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+  .btn-check:hover:not(:disabled) { background: var(--accent-strong); }
+
+  .feedback {
+    margin: 0 24px 0;
+    border-radius: 12px;
+    padding: 13px 16px;
+    font-size: 0.92rem;
+    display: none;
+    align-items: center;
+    gap: 10px;
+    line-height: 1.5;
+  }
+  .feedback.show { display: flex; }
+  .feedback.good { background: var(--good-bg); color: var(--good-ink); }
+  .feedback.bad { background: var(--bad-bg); color: var(--bad-ink); }
+  .feedback .mark {
+    font-family: "IBM Plex Mono", monospace;
+    font-weight: 700;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+  }
+
+  .card-bottom {
+    display: flex;
+    justify-content: flex-end;
+    padding: 18px 24px 24px;
+  }
+
+  .btn-next {
+    background: var(--good);
+    color: #ffffff;
+    padding: 0 22px;
+    height: 44px;
+  }
+  .btn-next:hover:not(:disabled) { filter: brightness(1.06); }
+  .btn-next[hidden] { display: none; }
+
+  .hint {
+    padding: 0 24px 20px;
+    font-size: 0.82rem;
+    color: var(--ink-faint);
+  }
+
+  #gate[hidden], #quiz-body[hidden], #finish[hidden] { display: none; }
+
+  /* gate (name entry) */
+  #gate { padding: 40px 28px 34px; }
+  #gate h2 { margin: 0 0 6px; font-size: 1.2rem; }
+  #gate > p { margin: 0; color: var(--ink-soft); font-size: 0.9rem; }
+  .field-group { display: flex; flex-direction: column; gap: 6px; margin-top: 18px; }
+  .field-group label { font-size: 0.82rem; font-weight: 600; color: var(--ink-soft); }
+  .field-group input {
+    background: var(--surface-alt);
+    border: 1.5px solid var(--border-strong);
+    border-radius: 12px;
+    padding: 13px 14px;
+    font-family: "IBM Plex Sans KR", sans-serif;
+    font-size: 1rem;
+    color: var(--ink);
+    outline: none;
+    width: 100%;
+  }
+  .field-group input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent);
+  }
+  .gate-error {
+    color: var(--bad);
+    font-size: 0.82rem;
+    margin-top: 12px;
+  }
+  .gate-error[hidden] { display: none; }
+  .btn-start { width: 100%; margin-top: 22px; padding: 14px; font-size: 1rem; height: auto; }
+
+  /* completion state */
+  #finish {
+    padding: 44px 28px 40px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+  #finish .big {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 2.4rem;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  #finish h2 { margin: 4px 0 2px; font-size: 1.3rem; }
+  #finish > p { margin: 0; color: var(--ink-soft); font-size: 0.92rem; }
+  .finish-stats {
+    display: flex;
+    gap: 28px;
+    margin: 22px 0 6px;
+    font-family: "IBM Plex Mono", monospace;
+  }
+  .finish-stats div { text-align: center; }
+  .finish-stats .num { font-size: 1.3rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .finish-stats .lbl { font-size: 0.72rem; color: var(--ink-faint); margin-top: 2px; }
+
+  .submit-box {
+    margin-top: 18px;
+    padding-top: 18px;
+    border-top: 1px dashed var(--border);
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .submit-box p { margin: 0 0 14px; font-size: 0.85rem; color: var(--ink-soft); max-width: 360px; }
+  .code-chip {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 0.95rem;
+    font-weight: 600;
+    background: var(--surface-alt);
+    border: 1px dashed var(--border-strong);
+    border-radius: 10px;
+    padding: 10px 18px;
+    letter-spacing: 0.03em;
+    margin-bottom: 16px;
+  }
+  .btn-submit {
+    background: var(--accent);
+    color: var(--accent-ink);
+    padding: 14px 28px;
+    font-size: 1rem;
+    height: auto;
+  }
+  .btn-submit:hover { background: var(--accent-strong); }
+  .submit-note {
+    font-size: 0.76rem;
+    color: var(--ink-faint);
+    margin-top: 10px;
+    max-width: 340px;
+  }
+  .btn-restart {
+    margin-top: 26px;
+    background: transparent;
+    color: var(--ink-soft);
+    text-decoration: underline;
+    font-weight: 500;
+    padding: 4px;
+    height: auto;
+  }
+
+  @media (max-width: 480px) {
+    .progress-track { grid-template-columns: repeat(10, 1fr); grid-template-rows: repeat(3, 1fr); }
+    .answer-row { flex-direction: column; }
+    button.btn-check { padding: 13px; height: auto; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+  }
+</style>
+
+<div class="page">
+  <div class="masthead">
+    <div>
+      <div class="masthead-eyebrow">제곱수</div>
+      <h1>정답을 맞혀야 다음 문제로</h1>
+      <div class="student-tag" id="student-tag" hidden></div>
+    </div>
+    <div class="score-chip" id="score-chip">0 / 30 완료</div>
+  </div>
+
+  <div class="progress-wrap" id="progress-wrap">
+    <div class="progress-track" id="progress-track"></div>
+    <div class="legend">
+      <span><i class="ha-dot"></i>1–10</span>
+      <span><i class="jung-dot"></i>11–20</span>
+      <span><i class="sang-dot"></i>21–30</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div id="gate">
+      <h2>시작하기 전에</h2>
+      <p>학번과 이름을 입력하면 다 풀었을 때 결과를 제출할 수 있어요.</p>
+      <div class="field-group">
+        <label for="gate-id">학번</label>
+        <input id="gate-id" type="text" inputmode="numeric" placeholder="예: 10203" autocomplete="off">
+      </div>
+      <div class="field-group">
+        <label for="gate-name">이름</label>
+        <input id="gate-name" type="text" placeholder="예: 홍길동" autocomplete="off">
+      </div>
+      <div class="gate-error" id="gate-error" hidden>학번과 이름을 모두 입력해 주세요.</div>
+      <button class="btn-check btn-start" id="btn-start">시작하기</button>
+    </div>
+
+    <div id="quiz-body" hidden>
+      <div class="card-top">
+        <span class="q-number" id="q-number">문제 01 / 30</span>
+        <span class="level-pill ha" id="level-pill">하</span>
+      </div>
+      <div class="equation-pane">
+        <div class="equation" id="equation">7²</div>
+      </div>
+      <div class="answer-row">
+        <div class="answer-field">
+          <label for="answer-input">=</label>
+          <input id="answer-input" type="text" inputmode="numeric" autocomplete="off" placeholder="정답 입력" aria-label="제곱수 값">
+        </div>
+        <button class="btn-check" id="btn-check">확인</button>
+      </div>
+      <div class="feedback" id="feedback" role="status" aria-live="polite">
+        <span class="mark" id="feedback-mark">✕</span>
+        <span id="feedback-text"></span>
+      </div>
+      <div class="hint" id="hint">Enter를 눌러도 확인할 수 있어요.</div>
+      <div class="card-bottom">
+        <button class="btn-next" id="btn-next" hidden>다음 문제 →</button>
+      </div>
+    </div>
+
+    <div id="finish" hidden>
+      <div class="masthead-eyebrow">넘버토크</div>
+      <div class="big" id="finish-time">00:00</div>
+      <h2>30문제를 모두 풀었어요</h2>
+      <p>걸린 시간이에요. 아래에서 결과를 확인하세요.</p>
+      <div class="finish-stats">
+        <div><div class="num" id="stat-tries">0</div><div class="lbl">총 시도</div></div>
+        <div><div class="num" id="stat-perfect">0</div><div class="lbl">한 번에 정답</div></div>
+        <div><div class="num" id="stat-retry">0</div><div class="lbl">재시도한 문제</div></div>
+      </div>
+
+      <div class="submit-box">
+        <p>아래 버튼을 누르면 학번·이름·활동명·소요시간·시도 횟수가 선생님 시트로 자동 전송돼요.</p>
+        <div class="code-chip" id="code-chip">완료 코드: ----</div>
+        <button class="btn btn-submit" id="btn-submit" type="button">결과 제출하기 →</button>
+        <p class="submit-note" id="submit-note">제출하면 화면에 "제출 완료"라고 표시돼요.</p>
+      </div>
+
+      <button class="btn btn-restart" id="btn-restart">처음부터 다시 풀기</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var QUESTIONS = [];
+  for (var n = 1; n <= 30; n++) {
+    var level = n <= 10 ? "ha" : (n <= 20 ? "jung" : "sang");
+    QUESTIONS.push({ level: level, n: n, answer: n * n });
+  }
+
+  var LEVEL_LABEL = { ha: "하", jung: "중", sang: "상" };
+
+  var FORM_ACTION_URL = "https://docs.google.com/forms/d/e/1FAIpQLSfknavNuC_JKO6YUa9V_1LyB0hZC6NCvUrYspRpIu5m6JFs9A/formResponse";
+  var FORM_ENTRIES = {
+    id: "entry.845918390",     // 학번
+    name: "entry.728905878",   // 이름
+    code: "entry.1504948697",  // 완료 코드
+    time: "entry.1575435555",  // 소요시간
+    tries: "entry.841558817",  // 총 시도 횟수
+    perfect: "entry.1732405559", // 한 번에 정답
+    retry: "entry.1517198507"  // 재시도한 문항수
+  };
+
+  var els = {
+    progressWrap: document.getElementById("progress-wrap"),
+    progressTrack: document.getElementById("progress-track"),
+    scoreChip: document.getElementById("score-chip"),
+    studentTag: document.getElementById("student-tag"),
+    gate: document.getElementById("gate"),
+    gateId: document.getElementById("gate-id"),
+    gateName: document.getElementById("gate-name"),
+    gateError: document.getElementById("gate-error"),
+    btnStart: document.getElementById("btn-start"),
+    q_number: document.getElementById("q-number"),
+    levelPill: document.getElementById("level-pill"),
+    equation: document.getElementById("equation"),
+    input: document.getElementById("answer-input"),
+    btnCheck: document.getElementById("btn-check"),
+    feedback: document.getElementById("feedback"),
+    feedbackMark: document.getElementById("feedback-mark"),
+    feedbackText: document.getElementById("feedback-text"),
+    btnNext: document.getElementById("btn-next"),
+    quizBody: document.getElementById("quiz-body"),
+    finish: document.getElementById("finish"),
+    finishTime: document.getElementById("finish-time"),
+    statTries: document.getElementById("stat-tries"),
+    statPerfect: document.getElementById("stat-perfect"),
+    statRetry: document.getElementById("stat-retry"),
+    codeChip: document.getElementById("code-chip"),
+    btnSubmit: document.getElementById("btn-submit"),
+    submitNote: document.getElementById("submit-note"),
+    btnRestart: document.getElementById("btn-restart")
+  };
+
+  function buildProgressTrack() {
+    els.progressTrack.innerHTML = "";
+    QUESTIONS.forEach(function (q, i) {
+      var seg = document.createElement("div");
+      seg.className = "seg " + q.level;
+      seg.dataset.index = i;
+      els.progressTrack.appendChild(seg);
+    });
+  }
+
+  function freshState() {
+    return {
+      studentId: "",
+      studentName: "",
+      finishTimeLabel: "",
+      index: 0,
+      solved: new Array(QUESTIONS.length).fill(false),
+      attemptsThisQuestion: 0,
+      totalTries: 0,
+      perfectCount: 0,
+      retriedCount: 0,
+      startedAt: null,
+      code: ""
+    };
+  }
+
+  var state = (window.claude && window.claude.hot && window.claude.hot.data && window.claude.hot.data.state)
+    ? window.claude.hot.data.state
+    : freshState();
+
+  function normalizeAnswer(raw) {
+    var s = String(raw).trim();
+    s = s.replace(/[−–—]/g, "-");
+    s = s.replace(/\s+/g, "");
+    var m = s.match(/-?\d+(\.\d+)?/g);
+    if (!m || m.length === 0) return null;
+    return parseFloat(m[m.length - 1]);
+  }
+
+  function allSolved() {
+    return state.solved.every(Boolean);
+  }
+
+  function hasStudent() {
+    return !!(state.studentId && state.studentName);
+  }
+
+  function renderProgress() {
+    var segs = els.progressTrack.children;
+    for (var i = 0; i < segs.length; i++) {
+      segs[i].classList.toggle("solved", state.solved[i]);
+      segs[i].classList.toggle("current", i === state.index && !allSolved());
+    }
+    els.scoreChip.textContent = state.solved.filter(Boolean).length + " / " + QUESTIONS.length + " 완료";
+  }
+
+  function renderQuestion() {
+    var q = QUESTIONS[state.index];
+    els.q_number.textContent = "문제 " + String(state.index + 1).padStart(2, "0") + " / " + QUESTIONS.length;
+    els.levelPill.textContent = LEVEL_LABEL[q.level];
+    els.levelPill.className = "level-pill " + q.level;
+    els.equation.textContent = q.n + "²";
+    els.input.value = "";
+    els.input.disabled = false;
+    els.btnCheck.disabled = false;
+    els.btnCheck.hidden = false;
+    els.btnNext.hidden = true;
+    els.feedback.className = "feedback";
+    els.feedback.classList.remove("show");
+    state.attemptsThisQuestion = 0;
+    renderProgress();
+    setTimeout(function () { els.input.focus(); }, 0);
+  }
+
+  function showFeedback(correct) {
+    els.feedback.classList.add("show");
+    if (correct) {
+      els.feedback.classList.add("good");
+      els.feedback.classList.remove("bad");
+      els.feedbackMark.textContent = "✓";
+      els.feedbackText.textContent = state.attemptsThisQuestion === 1
+        ? "정답이에요. 한 번에 맞혔어요!"
+        : "정답이에요.";
+    } else {
+      els.feedback.classList.add("bad");
+      els.feedback.classList.remove("good");
+      els.feedbackMark.textContent = "✕";
+      els.feedbackText.textContent = "아직 정답이 아니에요. 다시 계산해 보세요.";
+    }
+  }
+
+  function checkAnswer() {
+    var q = QUESTIONS[state.index];
+    var val = normalizeAnswer(els.input.value);
+    state.attemptsThisQuestion++;
+    state.totalTries++;
+
+    if (val === null) {
+      showFeedback(false);
+      els.feedbackText.textContent = "숫자로 답을 입력해 주세요. 예: 49";
+      persist();
+      return;
+    }
+
+    if (val === q.answer) {
+      state.solved[state.index] = true;
+      if (state.attemptsThisQuestion === 1) state.perfectCount++;
+      else state.retriedCount++;
+      showFeedback(true);
+      els.input.disabled = true;
+      els.btnCheck.hidden = true;
+      els.btnNext.hidden = false;
+      renderProgress();
+      setTimeout(function () { els.btnNext.focus(); }, 0);
+    } else {
+      showFeedback(false);
+    }
+    persist();
+  }
+
+  function goNext() {
+    if (state.index < QUESTIONS.length - 1) {
+      state.index++;
+      renderQuestion();
+      persist();
+    } else {
+      showFinish();
+      persist();
+    }
+  }
+
+  // Small deterministic hash so the same student + same result always
+  // gets the same completion code (two independent 32-bit rolling hashes).
+  function generateCode() {
+    var raw = [state.studentId, state.studentName, state.totalTries, state.perfectCount, state.retriedCount].join("|");
+    var h1 = 0, h2 = 0;
+    for (var i = 0; i < raw.length; i++) {
+      var c = raw.charCodeAt(i);
+      h1 = (Math.imul(h1, 31) + c) >>> 0;
+      h2 = (Math.imul(h2, 131) + c) >>> 0;
+    }
+    var p1 = h1.toString(36).toUpperCase().slice(-4).padStart(4, "0");
+    var p2 = h2.toString(36).toUpperCase().slice(-4).padStart(4, "0");
+    return p1 + "-" + p2;
+  }
+
+  function submitResult() {
+    if (els.btnSubmit.disabled) return;
+    els.btnSubmit.disabled = true;
+    els.btnSubmit.textContent = "제출 중...";
+    var params = new URLSearchParams();
+    params.set(FORM_ENTRIES.id, state.studentId);
+    params.set(FORM_ENTRIES.name, state.studentName);
+    params.set(FORM_ENTRIES.code, state.code);
+    params.set(FORM_ENTRIES.time, state.finishTimeLabel || "");
+    params.set(FORM_ENTRIES.tries, String(state.totalTries));
+    params.set(FORM_ENTRIES.perfect, String(state.perfectCount));
+    params.set(FORM_ENTRIES.retry, String(state.retriedCount));
+
+    fetch(FORM_ACTION_URL, { method: "POST", mode: "no-cors", body: params })
+      .then(function () {
+        els.btnSubmit.textContent = "제출 완료 ✓";
+        els.submitNote.textContent = "선생님 구글 폼으로 결과가 저장되었어요.";
+      })
+      .catch(function () {
+        els.btnSubmit.disabled = false;
+        els.btnSubmit.textContent = "결과 제출하기 →";
+        els.submitNote.textContent = "제출에 실패했어요. 인터넷 연결을 확인하고 다시 눌러주세요.";
+      });
+  }
+
+  function showGate() {
+    els.progressWrap.hidden = true;
+    els.studentTag.hidden = true;
+    els.gate.hidden = false;
+    els.quizBody.hidden = true;
+    els.finish.hidden = true;
+    setTimeout(function () { els.gateId.focus(); }, 0);
+  }
+
+  function showQuiz() {
+    els.progressWrap.hidden = false;
+    els.studentTag.hidden = false;
+    els.studentTag.textContent = "학번 " + state.studentId + " · " + state.studentName + "님";
+    els.gate.hidden = true;
+    els.quizBody.hidden = false;
+    els.finish.hidden = true;
+    renderQuestion();
+  }
+
+  function showFinish() {
+    els.progressWrap.hidden = false;
+    els.studentTag.hidden = false;
+    els.gate.hidden = true;
+    els.quizBody.hidden = true;
+    els.finish.hidden = false;
+    renderProgress();
+
+    var elapsed = Math.round((Date.now() - state.startedAt) / 1000);
+    var mm = String(Math.floor(elapsed / 60)).padStart(2, "0");
+    var ss = String(elapsed % 60).padStart(2, "0");
+    if (!state.finishTimeLabel) state.finishTimeLabel = mm + ":" + ss;
+    els.finishTime.textContent = state.finishTimeLabel;
+    els.statTries.textContent = state.totalTries;
+    els.statPerfect.textContent = state.perfectCount;
+    els.statRetry.textContent = state.retriedCount;
+
+    if (!state.code) state.code = generateCode();
+    els.codeChip.textContent = "완료 코드: " + state.code;
+    els.btnSubmit.disabled = false;
+    els.btnSubmit.textContent = "결과 제출하기 →";
+    els.submitNote.textContent = "제출하면 화면에 \"제출 완료\"라고 표시돼요.";
+  }
+
+  function restart() {
+    state = freshState();
+    persist();
+    showGate();
+  }
+
+  function persist() {
+    if (window.claude && window.claude.hot && window.claude.hot.snapshot) {
+      window.claude.hot.snapshot({ state: state });
+    }
+  }
+
+  function tryStart() {
+    var id = els.gateId.value.trim();
+    var name = els.gateName.value.trim();
+    if (!id || !name) {
+      els.gateError.hidden = false;
+      return;
+    }
+    els.gateError.hidden = true;
+    state.studentId = id;
+    state.studentName = name;
+    state.startedAt = Date.now();
+    persist();
+    showQuiz();
+  }
+
+  els.btnStart.addEventListener("click", tryStart);
+  els.gateId.addEventListener("keydown", function (e) { if (e.key === "Enter") els.gateName.focus(); });
+  els.gateName.addEventListener("keydown", function (e) { if (e.key === "Enter") tryStart(); });
+
+  els.btnCheck.addEventListener("click", checkAnswer);
+  els.btnNext.addEventListener("click", goNext);
+  els.btnRestart.addEventListener("click", restart);
+  els.btnSubmit.addEventListener("click", submitResult);
+  els.input.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") {
+      if (!els.btnNext.hidden) goNext();
+      else checkAnswer();
+    }
+  });
+
+  function start() {
+    buildProgressTrack();
+    if (!hasStudent()) {
+      showGate();
+    } else if (allSolved()) {
+      showFinish();
+    } else {
+      showQuiz();
+    }
+  }
+
+  if (window.claude && window.claude.hot && window.claude.hot.ready) {
+    window.claude.hot.ready(start);
+  } else {
+    start();
+  }
+})();
+</script>
+
+<a href="../index.html" id="home-btn" aria-label="수학 활동실로 돌아가기" style="position:fixed;left:12px;bottom:12px;z-index:99999;background:#24303a;color:#fff;font:600 13px 'Noto Sans KR',sans-serif;padding:7px 12px;border-radius:999px;text-decoration:none;opacity:.85;box-shadow:0 2px 8px rgba(0,0,0,.2)">⌂ 활동실</a>
+</body></html>

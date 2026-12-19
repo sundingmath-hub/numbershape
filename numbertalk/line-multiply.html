@@ -1,0 +1,484 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>선 곱셈 교점 사냥</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=IBM+Plex+Sans+KR:wght@400;500;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+/* Layout: 모눈 위의 무대(선 그림) + 오른쪽 진행 패널. 폰에서는 위아래로 쌓임 */
+:root{
+  --bg:#EEF2F7; --surface:#FFFFFF; --ink:#1A2332; --muted:#5A6577; --rule:#D3DBE6; --grid:#E3E9F1;
+  --lineA:#23385E; --lineB:#B07A12; --primary:#23385E; --primary-ink:#FFFFFF;
+  --g0:#1E9455; --g1:#2878AE; --g2:#CF3E2B; --g3:#7A4FC0; --g4:#D07A1E; --g5:#7A6A4F;
+  --ok:#1C7F4A; --ok-bg:#E3F4EA; --bad:#B93A27; --bad-bg:#FBE8E4; --soft:#F5F7FB; --dot:#8592A6;
+  --f-display:"Jua","IBM Plex Sans KR",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  --f-num:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0E141E; --surface:#171F2C; --ink:#E5EBF3; --muted:#9AA6B7; --rule:#2B3647; --grid:#1B2433;
+  --lineA:#8EB0EC; --lineB:#E2B04A; --primary:#8EB0EC; --primary-ink:#0E141E;
+  --g0:#43C383; --g1:#56AEE3; --g2:#F26C57; --g3:#AE8BF2; --g4:#F0A453; --g5:#C9B48F;
+  --ok:#5BD08E; --ok-bg:#16301F; --bad:#F2846F; --bad-bg:#3A1C17; --soft:#1D2634; --dot:#7D8A9E; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E141E; --surface:#171F2C; --ink:#E5EBF3; --muted:#9AA6B7; --rule:#2B3647; --grid:#1B2433;
+  --lineA:#8EB0EC; --lineB:#E2B04A; --primary:#8EB0EC; --primary-ink:#0E141E;
+  --g0:#43C383; --g1:#56AEE3; --g2:#F26C57; --g3:#AE8BF2; --g4:#F0A453; --g5:#C9B48F;
+  --ok:#5BD08E; --ok-bg:#16301F; --bad:#F2846F; --bad-bg:#3A1C17; --soft:#1D2634; --dot:#7D8A9E; color-scheme:dark}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px}
+.wrap{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px}
+.eyebrow{font-size:13px;letter-spacing:.06em;color:var(--muted);font-weight:500}
+h1{font-family:var(--f-display);font-weight:400;font-size:clamp(30px,5vw,44px);line-height:1.1;margin:2px 0 0;text-wrap:balance}
+h1 .x{color:var(--lineB)}
+.lede{margin:6px 0 0;color:var(--muted);max-width:52ch}
+nav.tabs{display:flex;gap:6px;background:var(--surface);border:1px solid var(--rule);border-radius:999px;padding:5px;flex-wrap:wrap}
+@media (max-width:560px){nav.tabs{width:100%;flex-wrap:nowrap}nav.tabs a{flex:1;text-align:center;padding:7px 6px;font-size:15.5px}}
+nav.tabs a{font-family:var(--f-display);font-size:17px;text-decoration:none;color:var(--muted);padding:7px 16px;border-radius:999px}
+nav.tabs a[aria-current="page"]{background:var(--primary);color:var(--primary-ink)}
+nav.tabs a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--lineB);outline-offset:2px}
+
+.layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:860px){.layout{grid-template-columns:1fr}}
+.stage{background:var(--surface);border:1px solid var(--rule);border-radius:14px;padding:10px;min-width:0;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:22px 22px;background-position:-1px -1px}
+.stage svg{display:block;width:100%;height:auto;max-height:68vh;touch-action:manipulation}
+.panel{display:flex;flex-direction:column;gap:14px;min-width:0}
+.card{background:var(--surface);border:1px solid var(--rule);border-radius:14px;padding:16px 18px;min-width:0}
+.card h2{font-family:var(--f-display);font-weight:400;font-size:22px;margin:0 0 6px;line-height:1.25}
+.card h3{font-size:14px;margin:0 0 8px;color:var(--muted);font-weight:700;letter-spacing:.02em}
+.prob{font-family:var(--f-num);font-weight:600;font-size:clamp(34px,6vw,48px);line-height:1;letter-spacing:-.01em;margin:4px 0 8px;font-variant-numeric:tabular-nums}
+.prob .a{color:var(--lineA)} .prob .b{color:var(--lineB)} .prob .op{color:var(--muted);font-weight:500;margin:0 .15em}
+.tag{display:inline-block;font-size:12.5px;font-weight:700;padding:2px 10px;border-radius:999px;background:var(--soft);color:var(--muted);border:1px solid var(--rule)}
+.talk{border-left:4px solid var(--lineB);background:var(--soft);padding:10px 12px;border-radius:0 10px 10px 0;font-size:15px}
+.talk b{font-family:var(--f-display);font-weight:400;font-size:16px;color:var(--lineB);margin-right:6px}
+
+button{font-family:var(--f-body);font-size:15px;font-weight:700;cursor:pointer;border-radius:10px;padding:9px 16px;border:1px solid var(--rule);background:var(--surface);color:var(--ink)}
+button.primary{background:var(--primary);color:var(--primary-ink);border-color:var(--primary)}
+button:disabled{opacity:.4;cursor:default}
+button.ghost{background:transparent}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.spread{justify-content:space-between}
+
+/* 따라하기 단계 */
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.steps button{width:34px;height:34px;padding:0;border-radius:50%;font-family:var(--f-num);font-size:14px}
+.steps button[aria-current="step"]{background:var(--primary);color:var(--primary-ink);border-color:var(--primary)}
+.steps button.done{border-color:var(--primary);color:var(--primary)}
+.stepbody{font-size:16px}
+.stepbody p{margin:0 0 10px}
+.stepbody ul{margin:0 0 10px;padding-left:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+.stepbody li{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.chipc{display:inline-block;min-width:68px;font-size:13px;font-weight:700;padding:2px 9px;border-radius:999px;color:#fff;text-align:center}
+.num{font-family:var(--f-num);font-weight:600;font-variant-numeric:tabular-nums}
+.why{background:var(--soft);border:1px dashed var(--rule);border-radius:10px;padding:10px 12px;font-size:14.5px;margin-top:4px}
+.big-ans{font-family:var(--f-num);font-size:30px;font-weight:600}
+
+/* 자리올림 표 */
+.carry{width:100%;border-collapse:collapse;font-size:14.5px;font-variant-numeric:tabular-nums}
+.carry th,.carry td{padding:6px 6px;border-bottom:1px solid var(--rule);text-align:center}
+.carry th{color:var(--muted);font-weight:700;font-size:12.5px}
+.carry td.w{font-family:var(--f-num);font-weight:600;font-size:17px}
+.tablebox{overflow-x:auto}
+
+/* 도전 문제 목록 */
+.sets{display:flex;flex-direction:column;gap:10px}
+.set{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.set .lab{font-family:var(--f-display);font-size:16px;min-width:200px;color:var(--muted)}
+@media (max-width:560px){.set .lab{min-width:100%}}
+.pchip{font-family:var(--f-num);font-size:14px;font-weight:600;padding:6px 11px;border-radius:9px}
+.pchip[aria-pressed="true"]{background:var(--primary);color:var(--primary-ink);border-color:var(--primary)}
+.pchip.solved::after{content:" ✓";color:var(--ok)}
+.pchip[aria-pressed="true"].solved::after{color:var(--primary-ink)}
+
+.boxes{display:flex;gap:8px;flex-wrap:wrap}
+.box{display:flex;flex-direction:column;align-items:center;gap:4px}
+.box label{font-size:12.5px;font-weight:700}
+.box input{width:64px;font-family:var(--f-num);font-size:22px;font-weight:600;text-align:center;padding:6px 4px;border-radius:10px;border:2px solid var(--rule);background:var(--surface);color:var(--ink)}
+.box input.ok,#chAns.ok{border-color:var(--ok);background:var(--ok-bg)}
+.box input.bad,#chAns.bad{border-color:var(--bad);background:var(--bad-bg)}
+#chAns{width:150px;font-family:var(--f-num);font-size:24px;font-weight:600;text-align:center;padding:6px;border-radius:10px;border:2px solid var(--rule);background:var(--surface);color:var(--ink)}
+.fb{font-size:15px;font-weight:500;min-height:1.6em}
+.fb.ok{color:var(--ok)} .fb.bad{color:var(--bad)}
+.tally{font-size:14px;color:var(--muted)}
+.switch{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:500;cursor:pointer}
+.switch input{width:20px;height:20px;accent-color:var(--primary)}
+
+/* 내가 만든 곱셈 */
+.mk{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.mk input{width:110px;font-family:var(--f-num);font-size:24px;font-weight:600;text-align:center;padding:6px;border-radius:10px;border:2px solid var(--rule);background:var(--surface);color:var(--ink)}
+.mk .op{font-family:var(--f-num);font-size:24px;color:var(--muted)}
+.note{font-size:14px;color:var(--muted)}
+.warn{font-size:14.5px;background:var(--soft);border-left:4px solid var(--g2);padding:8px 12px;border-radius:0 10px 10px 0}
+
+/* SVG */
+svg .lnA{stroke:var(--lineA)} svg .lnB{stroke:var(--lineB)}
+svg .ghost{stroke-dasharray:.35 .3;opacity:.55}
+svg text{font-family:var(--f-num);font-weight:600}
+svg .lblA{fill:var(--lineA)} svg .lblB{fill:var(--lineB)}
+svg .cap{font-family:var(--f-body);font-weight:700;fill:var(--muted)}
+svg .dot{fill:var(--dot);stroke:var(--surface);stroke-width:.08}
+svg .hit{fill:transparent;cursor:pointer}
+svg .mark{fill:none;stroke-width:.12}
+svg .dim{opacity:.18}
+svg .fade-in{animation:fi .45s ease both}
+@keyframes fi{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){svg .fade-in{animation:none}}
+footer{font-size:13px;color:var(--muted);text-align:center}
+</style>
+
+<div class="wrap">
+  <header>
+    <div>
+      <div class="eyebrow">넘버토크 2차시 · 선 곱셈(사선 곱셈)</div>
+      <h1>교점 사냥 <span class="x">×</span></h1>
+      <p class="lede">자리 숫자만큼 선을 긋고, 선이 만나는 점을 같은 자리끼리 모아 세면 곱셈이 끝나요.</p>
+    </div>
+    <nav class="tabs" aria-label="활동 선택">
+      <a href="#follow" data-view="follow">따라하기</a>
+      <a href="#challenge" data-view="challenge">도전 문제</a>
+      <a href="#make" data-view="make">내가 만든 곱셈</a>
+    </nav>
+  </header>
+
+  <!-- 따라하기 -->
+  <section id="view-follow" class="layout">
+    <div class="stage"><svg id="svgFollow" role="img" aria-label="선 곱셈 그림"></svg></div>
+    <div class="panel">
+      <div class="card">
+        <div class="row spread">
+          <div class="row">
+            <button class="pchip" id="fP1" aria-pressed="true">① 함께 12 × 13</button>
+            <button class="pchip" id="fP2" aria-pressed="false">② 스스로 23 × 14</button>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="steps" id="fSteps"></div>
+        <h2 id="fTitle"></h2>
+        <div class="stepbody" id="fBody"></div>
+        <div class="row spread" style="margin-top:12px">
+          <button id="fPrev" class="ghost">← 이전</button>
+          <button id="fNext" class="primary">다음 →</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 도전 문제 -->
+  <section id="view-challenge" hidden>
+    <div class="card" style="margin-bottom:18px">
+      <div class="sets" id="sets"></div>
+    </div>
+    <div class="layout">
+      <div class="stage"><svg id="svgCh" role="img" aria-label="도전 문제 선 곱셈 그림"></svg></div>
+      <div class="panel">
+        <div class="card">
+          <span class="tag" id="chTag"></span>
+          <div class="prob" id="chProb"></div>
+          <div class="talk" id="chTalk"></div>
+        </div>
+        <div class="card">
+          <h3>1. 교점을 눌러 표시하며 세어 보세요</h3>
+          <div class="row spread">
+            <span class="tally" id="chTally"></span>
+            <button class="ghost" id="chReset">표시 지우기</button>
+          </div>
+          <label class="switch" style="margin-top:8px"><input type="checkbox" id="chHint"> 힌트: 같은 자리끼리 색칠하기</label>
+        </div>
+        <div class="card">
+          <h3>2. 자리별 곱의 합 (왼쪽 → 오른쪽)</h3>
+          <div class="boxes" id="chBoxes"></div>
+          <div class="row" style="margin-top:10px"><button class="primary" id="chCheck1">확인</button></div>
+          <div class="fb" id="chFb1"></div>
+        </div>
+        <div class="card">
+          <h3>3. 자리올림 처리 후 답</h3>
+          <div class="row"><span class="num" id="chEq"></span><input id="chAns" inputmode="numeric" autocomplete="off" aria-label="최종 답"><button class="primary" id="chCheck2">확인</button></div>
+          <div class="fb" id="chFb2"></div>
+          <div class="row" style="margin-top:6px"><button class="ghost" id="chShowCarry">자리올림 과정 보기</button><button id="chNext">다음 문제 →</button></div>
+          <div class="tablebox" id="chCarry" hidden></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 내가 만든 곱셈 -->
+  <section id="view-make" hidden>
+    <div class="card" style="margin-bottom:18px">
+      <div class="row spread">
+        <form class="mk" id="mkForm">
+          <input id="mkA" inputmode="numeric" value="19" aria-label="첫째 수">
+          <span class="op">×</span>
+          <input id="mkB" inputmode="numeric" value="19" aria-label="둘째 수">
+          <button class="primary" type="submit">선 긋기</button>
+        </form>
+        <label class="switch"><input type="checkbox" id="mkHide"> 답 가리기 (먼저 예상해 보기)</label>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <span class="note">이런 곱셈도 해 보세요:</span>
+        <button class="pchip" data-mk="19,19">19 × 19</button>
+        <button class="pchip" data-mk="105,12">105 × 12</button>
+        <button class="pchip" data-mk="11,11">11 × 11</button>
+        <button class="pchip" data-mk="111,111">111 × 111</button>
+        <button class="pchip" data-mk="31,13">31 × 13</button>
+        <button class="pchip" data-mk="13,31">13 × 31</button>
+      </div>
+      <p class="note" style="margin:8px 0 0">1부터 999까지의 수를 넣을 수 있어요. 0인 자리는 점선으로 그려요.</p>
+    </div>
+    <div class="layout">
+      <div class="stage"><svg id="svgMk" role="img" aria-label="내가 만든 곱셈 선 그림"></svg></div>
+      <div class="panel" id="mkPanel"></div>
+    </div>
+  </section>
+
+  <footer>교점 = 선과 선이 만나는 점 · 자리별 곱의 합 = 같은 자리로 모인 교점의 개수</footer>
+</div>
+
+<script>
+(function(){
+const PLACE=['일','십','백','천','만','십만'];
+const PV=['1','10','100','1000','10000','100000'];
+const gcol=r=>`var(--g${Math.min(r,5)})`;
+const $=id=>document.getElementById(id);
+const digits=n=>String(n).split('').map(Number);
+const esc=s=>String(s);
+
+/* ---------- 계산 ---------- */
+function analyze(A,B){
+  const a=digits(A),b=digits(B),m=a.length,n=b.length,K=m+n-1,groups=[];
+  for(let k=0;k<K;k++){
+    const terms=[];
+    for(let i=0;i<m;i++){const j=k-i;if(j>=0&&j<n)terms.push({i,j,da:a[i],db:b[j],v:a[i]*b[j]});}
+    groups.push({k,r:K-1-k,terms,sum:terms.reduce((s,t)=>s+t.v,0)});
+  }
+  const steps=[];let carry=0;const out=[];
+  for(let k=K-1;k>=0;k--){
+    const g=groups[k],v=g.sum+carry;
+    if(k===0){steps.push({r:g.r,sum:g.sum,cin:carry,v,write:String(v),cout:0});out.unshift(String(v));}
+    else{const d=v%10,c=Math.floor(v/10);steps.push({r:g.r,sum:g.sum,cin:carry,v,write:String(d),cout:c});out.unshift(String(d));carry=c;}
+  }
+  const answer=Number(out.join(''));
+  return {A,B,a,b,m,n,K,groups,steps,answer,ok:answer===A*B,needsCarry:groups.some(g=>g.sum>=10),total:groups.reduce((s,g)=>s+g.sum,0)};
+}
+const placeName=r=>PLACE[r]+'의 자리';
+
+/* ---------- 그림 ---------- */
+function geom(info){
+  const g=1,gap=2.3,maxk=Math.max(1,...info.a,...info.b),G=(maxk-1)*g+gap;
+  const LA=[],LB=[];
+  info.a.forEach((d,i)=>{const c=i*G,k=Math.max(d,1);for(let p=0;p<k;p++)LA.push({i,s:c+(p-(k-1)/2)*g,ghost:d===0,c});});
+  info.b.forEach((d,j)=>{const c=j*G,k=Math.max(d,1);for(let q=0;q<k;q++)LB.push({j,s:c+(q-(k-1)/2)*g,ghost:d===0,c});});
+  const dots=[];
+  LA.forEach(la=>{if(la.ghost)return;LB.forEach(lb=>{if(lb.ghost)return;
+    const k=la.i+lb.j;dots.push({id:dots.length,x:la.s+lb.s,y:la.s-lb.s,k,r:info.K-1-k});});});
+  const mn=arr=>Math.min(...arr.map(o=>o.s)),mx=arr=>Math.max(...arr.map(o=>o.s));
+  return {G,LA,LB,dots,aMin:mn(LA),aMax:mx(LA),bMin:mn(LB),bMax:mx(LB)};
+}
+
+function render(svg,info,o){
+  o=Object.assign({lines:'AB',dots:'plain',zones:false,footer:'none',highlight:null,marks:null,anim:false},o||{});
+  const ge=geom(info),M=1.4,sw=.11;
+  const segA=ge.LA.map(l=>{const t0=ge.bMin-M,t1=ge.bMax+M;return {l,x1:l.s+t0,y1:l.s-t0,x2:l.s+t1,y2:l.s-t1};});
+  const segB=ge.LB.map(l=>{const t0=ge.aMin-M,t1=ge.aMax+M;return {l,x1:t0+l.s,y1:t0-l.s,x2:t1+l.s,y2:t1-l.s};});
+  const pts=[...segA.flatMap(s=>[[s.x1,s.y1],[s.x2,s.y2]]),...segB.flatMap(s=>[[s.x1,s.y1],[s.x2,s.y2]])];
+  let x0=Math.min(...pts.map(p=>p[0]))-2.2,x1=Math.max(...pts.map(p=>p[0]))+1,y0=Math.min(...pts.map(p=>p[1]))-2.2,y1=Math.max(...pts.map(p=>p[1]))+1.8;
+  const footY=y1+.9; if(o.footer!=='none') y1=footY+2.6;
+  const fs=Math.max(.95,(x1-x0)/26);
+  let h='';
+  // zones
+  if(o.zones){
+    for(let k=0;k<info.K;k++){
+      const ds=ge.dots.filter(d=>d.k===k);if(!ds.length)continue;
+      const r=info.K-1-k;
+      const bx0=Math.min(...ds.map(d=>d.x))-.6,bx1=Math.max(...ds.map(d=>d.x))+.6,by0=Math.min(...ds.map(d=>d.y))-.6,by1=Math.max(...ds.map(d=>d.y))+.6;
+      const dim=o.highlight!=null&&o.highlight!==k;
+      h+=`<rect class="${o.anim?'fade-in':''}${dim?' dim':''}" x="${bx0}" y="${by0}" width="${bx1-bx0}" height="${by1-by0}" rx=".6" fill="${gcol(r)}" fill-opacity=".12" stroke="${gcol(r)}" stroke-opacity=".55" stroke-width=".06" stroke-dasharray=".25 .18"/>`;
+    }
+  }
+  const showA=o.lines==='A'||o.lines==='AB',showB=o.lines==='AB';
+  if(showA) segA.forEach((s,ix)=>{h+=`<line class="lnA${s.l.ghost?' ghost':''}${o.anim==='A'?' fade-in':''}" style="${o.anim==='A'?`animation-delay:${ix*70}ms`:''}" x1="${s.x1}" y1="${s.y1}" x2="${s.x2}" y2="${s.y2}" stroke-width="${sw}" stroke-linecap="round"/>`;});
+  if(showB) segB.forEach((s,ix)=>{h+=`<line class="lnB${s.l.ghost?' ghost':''}${o.anim==='B'?' fade-in':''}" style="${o.anim==='B'?`animation-delay:${ix*70}ms`:''}" x1="${s.x1}" y1="${s.y1}" x2="${s.x2}" y2="${s.y2}" stroke-width="${sw}" stroke-linecap="round"/>`;});
+  // digit labels
+  if(showA) info.a.forEach((d,i)=>{const c=i*ge.G,t=ge.bMin-M-.9;h+=`<text class="lblA" x="${c+t-.2}" y="${c-t+.6}" font-size="${fs*1.2}" text-anchor="middle">${d}</text>`;});
+  if(showB) info.b.forEach((d,j)=>{const c=j*ge.G,t=ge.aMin-M-.9;h+=`<text class="lblB" x="${t+c-.3}" y="${t-c+.1}" font-size="${fs*1.2}" text-anchor="middle">${d}</text>`;});
+  if(showA){const t=ge.bMin-M-.9;const cx=(info.m-1)*ge.G/2;h+=`<text class="lblA" x="${cx+t+1.6}" y="${cx-t+2.1}" font-size="${fs*.85}" text-anchor="start">${info.A}</text>`;}
+  if(showB){const t=ge.aMin-M-.9;const cx=(info.n-1)*ge.G/2;h+=`<text class="lblB" x="${t+cx-1.6}" y="${t-cx-1.3}" font-size="${fs*.85}" text-anchor="end">${info.B}</text>`;}
+  // dots
+  if(o.dots!=='none'&&showB){
+    const rr=.24;
+    ge.dots.forEach(d=>{
+      const dim=o.highlight!=null&&o.highlight!==d.k;
+      const fill=o.dots==='color'?`style="fill:${gcol(d.r)}"`:'';
+      h+=`<g class="${o.anim==='dots'?'fade-in':''}${dim?' dim':''}"><circle class="dot" ${fill} cx="${d.x}" cy="${d.y}" r="${rr}"/>`;
+      if(o.marks&&o.marks.has(d.id)) h+=`<circle class="mark" cx="${d.x}" cy="${d.y}" r="${rr+.17}" style="stroke:var(--ink)"/>`;
+      if(o.marks) h+=`<circle class="hit" data-dot="${d.id}" cx="${d.x}" cy="${d.y}" r=".46"/>`;
+      h+='</g>';
+    });
+  }
+  // footer
+  if(o.footer!=='none'){
+    for(let k=0;k<info.K;k++){
+      const r=info.K-1-k,x=k*ge.G,g=info.groups[k];
+      const dim=o.highlight!=null&&o.highlight!==k;
+      let val='';
+      if(o.footer==='counts') val=String(g.sum);
+      else if(o.footer==='tally'){const c=ge.dots.filter(d=>d.k===k&&o.marks&&o.marks.has(d.id)).length;val=c+'개';}
+      h+=`<g class="${dim?'dim':''}"><text class="cap" x="${x}" y="${footY+.6}" font-size="${fs*.62}" text-anchor="middle" style="fill:${gcol(r)}">${placeName(r)}</text>`;
+      if(val) h+=`<text x="${x}" y="${footY+2.1}" font-size="${fs*1.15}" text-anchor="middle" style="fill:${gcol(r)}">${val}</text>`;
+      h+='</g>';
+    }
+  }
+  svg.setAttribute('viewBox',`${x0} ${y0} ${x1-x0} ${y1-y0}`);
+  svg.innerHTML=h;
+  return ge;
+}
+
+/* 설명 문장 */
+function termText(info,t){
+  const pa=info.m-1-t.i,pb=info.n-1-t.j;
+  return `${t.da}×${t.db}`+` <span class="note">(${info.A}의 ${PLACE[pa]}의 자리 × ${info.B}의 ${PLACE[pb]}의 자리 → ${PV[pa]}×${PV[pb]}=${PV[pa+pb]})</span>`;
+}
+function carryTable(info){
+  let h='<table class="carry"><thead><tr><th>자리</th><th>곱의 합</th><th>받은 올림</th><th>합계</th><th>쓰는 수</th><th>올림</th></tr></thead><tbody>';
+  info.steps.forEach(s=>{h+=`<tr><td style="color:${gcol(s.r)};font-weight:700">${placeName(s.r)}</td><td class="num">${s.sum}</td><td class="num">${s.cin?'+'+s.cin:'–'}</td><td class="num">${s.v}</td><td class="w">${s.write}</td><td class="num">${s.cout?s.cout+' → 왼쪽':'–'}</td></tr>`;});
+  return h+'</tbody></table>';
+}
+function chip(r){return `<span class="chipc" style="background:${gcol(r)}">${placeName(r)}</span>`;}
+
+/* ---------- 따라하기 ---------- */
+const F={P:[analyze(12,13),analyze(23,14)],p:0,s:0};
+function followSteps(info){
+  const [a1,a2]=info.a,[b1,b2]=info.b;
+  const pos=['왼쪽','가운데','오른쪽'];
+  const st=[];
+  st.push({t:'두 수를 자리별로 나누기',o:{lines:'none',dots:'none'},b:`<p><b class="num" style="color:var(--lineA)">${info.A}</b> → 십의 자리 숫자 <b class="num">${a1}</b>, 일의 자리 숫자 <b class="num">${a2}</b></p><p><b class="num" style="color:var(--lineB)">${info.B}</b> → 십의 자리 숫자 <b class="num">${b1}</b>, 일의 자리 숫자 <b class="num">${b2}</b></p><div class="talk"><b>생각</b>자리 숫자만큼 선을 긋는다면 선은 모두 몇 개 필요할까요?</div>`});
+  st.push({t:`${info.A}을(를) 선으로 긋기`,o:{lines:'A',dots:'none',anim:'A'},b:`<p>오른쪽 위로 올라가는 방향(/)으로, 십의 자리 숫자 ${a1}만큼 선 ${a1}개를 긋고 조금 띄운 다음 일의 자리 숫자 ${a2}만큼 선 ${a2}개를 그어요.</p><p class="note">묶음 사이를 띄우는 이유: 십의 자리 선과 일의 자리 선을 구별하기 위해서예요.</p>`});
+  st.push({t:`${info.B}을(를) 선으로 긋기`,o:{lines:'AB',dots:'none',anim:'B'},b:`<p>이번에는 오른쪽 아래로 내려가는 방향(\\)으로, 십의 자리 ${b1}개, 띄우고, 일의 자리 ${b2}개를 그어요.</p><p>두 방향의 선이 서로 겹치며 지나가요.</p>`});
+  st.push({t:'교점 찾기',o:{lines:'AB',dots:'plain',anim:'dots'},b:`<p>선과 선이 만나는 점이 <b>교점</b>이에요. 이 그림의 교점은 모두 <b class="num">${info.total}</b>개예요.</p><div class="talk"><b>생각</b>교점들이 몇 무리로 나뉘어 보이나요? 어디에 몰려 있나요?</div>`});
+  st.push({t:'같은 자리끼리 묶기',o:{lines:'AB',dots:'color',zones:true,footer:'names',anim:'dots'},b:`<p>교점이 <b>왼쪽 · 가운데 · 오른쪽</b> 세 무리로 나뉘어요.</p><ul>${info.groups.map((g,k)=>`<li>${chip(g.r)} ${pos[k]} 무리</li>`).join('')}</ul><p class="note">가운데 무리는 위쪽과 아래쪽 두 덩어리로 나뉘어 있지만 같은 자리예요. 다음 단계에서 이유를 확인해요.</p>`});
+  st.push({t:'묶음별로 세기 = 자리별 곱의 합',o:{lines:'AB',dots:'color',zones:true,footer:'counts'},b:`<ul>${info.groups.map(g=>`<li>${chip(g.r)}<span>${g.terms.map(t=>termText(info,t)).join('<br>+ ')} <br>= <b class="num">${g.sum}</b></span></li>`).join('')}</ul><div class="why">가운데 두 덩어리는 <b>(십의 자리 × 일의 자리)</b>와 <b>(일의 자리 × 십의 자리)</b>예요. 둘 다 자릿값이 10 × 1 = 10이라서 같은 십의 자리로 모여요.</div>`});
+  st.push({t:info.needsCarry?'자리올림 처리하고 답 쓰기':'답 쓰기',o:{lines:'AB',dots:'color',zones:true,footer:'counts'},b:`<p>자리별 곱의 합: <b class="num">${info.groups.map(g=>g.sum).join(' | ')}</b></p>${info.needsCarry?`<p>10 이상인 자리는 십의 자리 숫자를 <b>왼쪽 자리로 올려요</b>. 오른쪽(일의 자리)부터 차례로 처리해요.</p><div class="tablebox">${carryTable(info)}</div>`:`<p>모든 자리가 9 이하라서 자리올림 없이 그대로 이어 쓰면 돼요.</p>`}<p style="margin-top:10px">${info.A} × ${info.B} = <span class="big-ans">${info.answer}</span></p><div class="talk"><b>토크</b>${info.needsCarry?'왜 오른쪽부터 자리올림을 처리할까요? 왼쪽부터 하면 어떤 문제가 생길지 짝과 이야기해 보세요.':'가운데 두 덩어리가 왜 같은 자리인지 짝에게 내 말로 설명해 보세요.'}</div>`});
+  return st;
+}
+function drawFollow(anim){
+  const info=F.P[F.p],st=followSteps(info),cur=st[F.s];
+  const opts=Object.assign({},cur.o);if(!anim)opts.anim=false;
+  render($('svgFollow'),info,opts);
+  $('fTitle').textContent=`${F.s+1}. ${cur.t}`;
+  $('fBody').innerHTML=cur.b;
+  $('fSteps').innerHTML=st.map((s,i)=>`<button data-s="${i}" ${i===F.s?'aria-current="step"':''} class="${i<F.s?'done':''}" aria-label="${i+1}단계 ${s.t}">${i+1}</button>`).join('');
+  $('fPrev').disabled=F.s===0;
+  $('fNext').textContent=F.s===st.length-1?(F.p===0?'② 23 × 14로 →':'도전 문제로 →'):'다음 →';
+  $('fP1').setAttribute('aria-pressed',F.p===0);$('fP2').setAttribute('aria-pressed',F.p===1);
+}
+$('fSteps').addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(!b)return;F.s=+b.dataset.s;drawFollow(true);});
+$('fPrev').onclick=()=>{if(F.s>0){F.s--;drawFollow(false);}};
+$('fNext').onclick=()=>{const n=followSteps(F.P[F.p]).length;
+  if(F.s<n-1){F.s++;drawFollow(true);}
+  else if(F.p===0){F.p=1;F.s=0;drawFollow(true);}
+  else{location.hash='challenge';}};
+$('fP1').onclick=()=>{F.p=0;F.s=0;drawFollow(true);};
+$('fP2').onclick=()=>{F.p=1;F.s=0;drawFollow(true);};
+document.addEventListener('keydown',e=>{if($('view-follow').hidden||e.target.tagName==='INPUT')return;if(e.key==='ArrowRight')$('fNext').click();if(e.key==='ArrowLeft')$('fPrev').click();});
+
+/* ---------- 도전 문제 ---------- */
+const SETS=[
+  {id:'A',name:'A 자리올림 없음',talk:'자리별 곱의 합이 모두 9 이하예요. 그럼 답을 어떻게 바로 쓸 수 있을까요?',list:[[11,13],[13,21],[12,24],[21,22],[11,34],[22,22],[21,31]]},
+  {id:'B',name:'B 자리올림 있음',talk:'10이 넘는 자리가 나와요. 넘친 수는 어느 쪽 자리로 보내야 할까요?',list:[[12,15],[11,19],[14,22],[18,21],[12,18],[15,16],[16,18]]},
+  {id:'C',name:'C 세 자리 × 두 자리',talk:'선을 긋기 전에 예상: 교점 무리가 몇 개 생길까요?',list:[[123,21],[214,32]]},
+  {id:'D',name:'D 세 자리 × 세 자리',talk:'두 자리 × 두 자리는 무리가 3개, 세 자리 × 두 자리는 4개였어요. 이번엔 몇 개일까요? 규칙을 찾아보세요.',list:[[123,213],[142,231]]},
+];
+const C={set:0,idx:0,info:null,marks:new Set(),solved:new Set(),carryShown:false};
+try{const s=JSON.parse(localStorage.getItem('lm-solved')||'[]');s.forEach(x=>C.solved.add(x));}catch(e){}
+const key=(A,B)=>A+'x'+B;
+function drawSets(){
+  $('sets').innerHTML=SETS.map((s,si)=>`<div class="set"><span class="lab">${s.name}</span>${s.list.map((p,pi)=>`<button class="pchip${C.solved.has(key(p[0],p[1]))?' solved':''}" data-si="${si}" data-pi="${pi}" aria-pressed="${si===C.set&&pi===C.idx}">${p[0]}×${p[1]}</button>`).join('')}</div>`).join('');
+}
+$('sets').addEventListener('click',e=>{const b=e.target.closest('button[data-si]');if(!b)return;C.set=+b.dataset.si;C.idx=+b.dataset.pi;loadCh();});
+function loadCh(){
+  const s=SETS[C.set],[A,B]=s.list[C.idx];
+  C.info=analyze(A,B);C.marks=new Set();C.carryShown=false;
+  $('chTag').textContent=s.name;
+  $('chProb').innerHTML=`<span class="a">${A}</span><span class="op">×</span><span class="b">${B}</span>`;
+  $('chTalk').innerHTML=`<b>생각</b>${s.talk}`;
+  $('chBoxes').innerHTML=C.info.groups.map((g,k)=>`<div class="box"><label for="chb${k}" style="color:${gcol(g.r)}">${PLACE[g.r]}의 자리</label><input id="chb${k}" inputmode="numeric" autocomplete="off"></div>`).join('');
+  $('chEq').textContent=`${A} × ${B} =`;
+  $('chAns').value='';$('chAns').className='';
+  $('chFb1').textContent='';$('chFb1').className='fb';$('chFb2').textContent='';$('chFb2').className='fb';
+  $('chCarry').hidden=true;$('chShowCarry').textContent='자리올림 과정 보기';
+  drawSets();drawCh();
+}
+function drawCh(){
+  const hint=$('chHint').checked;
+  render($('svgCh'),C.info,{lines:'AB',dots:hint?'color':'plain',zones:hint,footer:'tally',marks:C.marks});
+  $('chTally').textContent=`표시한 교점 ${C.marks.size}개 / 전체 ${C.info.total}개`;
+}
+$('svgCh').addEventListener('click',e=>{const t=e.target.closest('[data-dot]');if(!t)return;const id=+t.dataset.dot;C.marks.has(id)?C.marks.delete(id):C.marks.add(id);drawCh();});
+$('chReset').onclick=()=>{C.marks.clear();drawCh();};
+$('chHint').onchange=drawCh;
+$('chCheck1').onclick=()=>{
+  let all=true,blank=false;
+  C.info.groups.forEach((g,k)=>{const el=$('chb'+k),v=el.value.trim();if(v===''){blank=true;all=false;el.className='';return;}const ok=Number(v)===g.sum;el.className=ok?'ok':'bad';if(!ok)all=false;});
+  const fb=$('chFb1');
+  if(blank&&!all){fb.className='fb bad';fb.textContent='빈칸을 모두 채운 뒤 확인해요.';return;}
+  if(all){fb.className='fb ok';fb.textContent=C.info.needsCarry?'맞았어요! 10 이상인 자리가 있으니 자리올림을 처리해 답을 써 보세요.':'맞았어요! 모두 9 이하이니 그대로 이어 쓰면 답이에요.';$('chAns').focus();}
+  else{fb.className='fb bad';fb.textContent='빨간 칸을 다시 세어 보세요. 힌트를 켜면 같은 자리 교점이 같은 색으로 보여요.';}
+};
+$('chCheck2').onclick=()=>{
+  const v=$('chAns').value.trim().replace(/,/g,''),fb=$('chFb2');
+  if(v===''){fb.className='fb bad';fb.textContent='답을 입력해 주세요.';return;}
+  if(Number(v)===C.info.answer){
+    $('chAns').className='ok';fb.className='fb ok';fb.textContent=`정답! ${C.info.A} × ${C.info.B} = ${C.info.answer}`;
+    C.solved.add(key(C.info.A,C.info.B));try{localStorage.setItem('lm-solved',JSON.stringify([...C.solved]));}catch(e){}drawSets();
+  }else{
+    $('chAns').className='bad';fb.className='fb bad';
+    const raw=C.info.groups.map(g=>g.sum).join('');
+    fb.textContent=(C.info.needsCarry&&v===raw)?'자리별 곱의 합을 그대로 이어 붙였어요. 10 이상인 자리는 왼쪽으로 올려야 해요.':'다시 해 보세요. 오른쪽(일의 자리)부터 자리올림을 처리해요.';
+  }
+};
+$('chAns').addEventListener('keydown',e=>{if(e.key==='Enter')$('chCheck2').click();});
+$('chBoxes').addEventListener('keydown',e=>{if(e.key==='Enter')$('chCheck1').click();});
+$('chShowCarry').onclick=()=>{C.carryShown=!C.carryShown;$('chCarry').hidden=!C.carryShown;$('chCarry').innerHTML=carryTable(C.info);$('chShowCarry').textContent=C.carryShown?'자리올림 과정 숨기기':'자리올림 과정 보기';};
+$('chNext').onclick=()=>{const s=SETS[C.set];if(C.idx<s.list.length-1)C.idx++;else{C.set=(C.set+1)%SETS.length;C.idx=0;}loadCh();};
+
+/* ---------- 내가 만든 곱셈 ---------- */
+function drawMk(){
+  const A=parseInt($('mkA').value,10),B=parseInt($('mkB').value,10),P=$('mkPanel');
+  if(!(A>=1&&A<=999&&B>=1&&B<=999)){P.innerHTML='<div class="card"><p class="fb bad" style="margin:0">1부터 999까지의 자연수를 넣어 주세요.</p></div>';$('svgMk').innerHTML='';return;}
+  const info=analyze(A,B),hide=$('mkHide').checked;
+  render($('svgMk'),info,{lines:'AB',dots:'color',zones:!hide,footer:hide?'names':'counts'});
+  const maxG=Math.max(...info.groups.map(g=>g.sum));
+  let h=`<div class="card"><div class="prob"><span class="a">${A}</span><span class="op">×</span><span class="b">${B}</span></div><p class="note" style="margin:0">교점 무리 <b class="num">${info.K}</b>개 · 교점 전체 <b class="num">${hide?'?':info.total}</b>개</p></div>`;
+  if(hide){
+    h+=`<div class="card"><div class="talk"><b>예상</b>그림을 보고 먼저 자리별 곱의 합과 답을 예상해 보세요. 다 했으면 ‘답 가리기’를 꺼서 확인해요.</div></div>`;
+  }else{
+    h+=`<div class="card"><h3>자리별 곱의 합</h3><div class="stepbody"><ul>${info.groups.map(g=>`<li>${chip(g.r)}<span class="num">${g.terms.map(t=>`${t.da}×${t.db}`).join(' + ')} = ${g.sum}</span></li>`).join('')}</ul></div></div>`;
+    h+=`<div class="card"><h3>${info.needsCarry?'자리올림 처리':'자리올림 없음'}</h3>${info.needsCarry?`<div class="tablebox">${carryTable(info)}</div>`:'<p class="note" style="margin:0">모든 자리가 9 이하라서 그대로 이어 쓰면 돼요.</p>'}<p style="margin:10px 0 0">${A} × ${B} = <span class="big-ans">${info.answer}</span></p></div>`;
+  }
+  if(maxG>=40) h+=`<div class="warn">교점이 ${maxG}개나 모인 자리가 있어요. 이렇게 큰 자리 숫자끼리 곱하면 하나하나 세기 힘들어요. 선 곱셈이 편한 수와 불편한 수는 어떻게 다를까요?</div>`;
+  if(info.a.includes(0)||info.b.includes(0)) h+=`<div class="warn" style="border-left-color:var(--g1)">0인 자리는 선을 그을 수 없어서 점선으로 자리만 표시했어요. 그 줄에는 교점이 생기지 않아요. 그럼 그 자리의 곱의 합은 얼마일까요?</div>`;
+  P.innerHTML=h;
+}
+$('mkForm').addEventListener('submit',e=>{e.preventDefault();drawMk();});
+$('mkHide').onchange=drawMk;
+document.querySelectorAll('[data-mk]').forEach(b=>b.onclick=()=>{const [a,c]=b.dataset.mk.split(',');$('mkA').value=a;$('mkB').value=c;drawMk();});
+
+/* ---------- 라우팅 ---------- */
+const VIEWS=['follow','challenge','make'];
+function route(){
+  const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'follow';
+  VIEWS.forEach(x=>$('view-'+x).hidden=x!==v);
+  document.querySelectorAll('nav.tabs a').forEach(a=>a.dataset.view===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+}
+window.addEventListener('hashchange',route);
+drawFollow(false);loadCh();drawMk();route();
+})();
+</script>
+
+<a href="../index.html" id="home-btn" aria-label="수학 활동실로 돌아가기" style="position:fixed;left:12px;bottom:12px;z-index:99999;background:#24303a;color:#fff;font:600 13px 'Noto Sans KR',sans-serif;padding:7px 12px;border-radius:999px;text-decoration:none;opacity:.85;box-shadow:0 2px 8px rgba(0,0,0,.2)">⌂ 활동실</a>
+</body></html>

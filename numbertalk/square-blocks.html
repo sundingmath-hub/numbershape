@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>넘버토크 블럭 맞추기 — 1부터 50까지 제곱수</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;
+  --ink:#1d2433; --muted:#5d6678; --line:#d9dee7; --bg:#f6f4ef; --card:#fff;
+  --h:#7e57c2; --hf:#e3d9f6; --t:#2e7d32; --tf:#c8e6c9; --u:#e65100; --uf:#ffe0b2;
+  --m:#1565c0; --mf:#d6e8fb; --c:#c62828; --cf:#ffcdd2; --ok:#2e7d32; --bad:#c62828;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Noto Sans KR",system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header{padding:18px 20px 6px;max-width:1200px;margin:0 auto}
+.kicker{font-size:13px;font-weight:700;color:var(--t);letter-spacing:.04em}
+h1{margin:2px 0 4px;font-size:clamp(22px,3.2vw,32px);font-weight:900}
+.sub{color:var(--muted);font-size:14px;margin:0}
+main{max-width:1200px;margin:0 auto;padding:10px 20px 40px;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px}
+@media (max-width:900px){main{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.tab{border:2px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font:inherit;font-weight:700;font-size:15px;cursor:pointer;color:var(--muted)}
+.tab[aria-pressed="true"].line{border-color:#1565c0;color:#fff;background:#1565c0}
+.tab[aria-pressed="true"].place{border-color:var(--t);color:#fff;background:var(--t)}
+.tab[aria-pressed="true"].diff{border-color:var(--u);color:#fff;background:var(--u)}
+.bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.nbox{display:flex;align-items:center;gap:6px}
+.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 12px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;color:var(--ink);min-height:38px}
+.btn:hover{background:#f1f3f7}
+.btn.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+.nnum{font-size:26px;font-weight:900;min-width:96px;text-align:center}
+.dsel{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+.dsel .btn{min-width:38px;padding:6px 8px}
+.dsel .btn[aria-pressed="true"]{background:var(--u);color:#fff;border-color:var(--u)}
+.guide{font-size:14px;color:var(--muted);margin:2px 0 8px;line-height:1.55}
+.guide b{color:var(--ink)}
+#stageWrap{position:relative;border:1px dashed var(--line);border-radius:12px;background:#fbfbfd;overflow:hidden}
+svg#stage{display:block;width:100%;height:auto;touch-action:none;user-select:none;-webkit-user-select:none}
+.piece{cursor:grab}
+.piece.drag{cursor:grabbing}
+.toast{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:7px 14px;border-radius:999px;font-size:14px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
+.toast.show{opacity:.92}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-top:8px}
+.sw{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:4px;border:2px solid}
+#eq{margin-top:12px;display:none}
+#eq.show{display:block}
+.eqrow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:17px;margin:6px 0}
+.eqrow .lab{font-size:13px;font-weight:700;padding:2px 8px;border-radius:999px;margin-right:2px}
+.eqrow input{width:90px;font:inherit;font-size:17px;font-weight:700;padding:5px 8px;border:2px solid var(--line);border-radius:8px;text-align:center}
+.eqrow input.ok{border-color:var(--ok);background:#eef8ef}
+.eqrow input.bad{border-color:var(--bad);background:#fdeeee}
+.result{font-weight:700;margin-top:8px;min-height:24px}
+.result.ok{color:var(--ok)} .result.bad{color:var(--bad)}
+aside h2{font-size:16px;margin:0 0 6px}
+.board{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}
+.cell{position:relative;aspect-ratio:1;border:1px solid var(--line);border-radius:7px;background:#fff;font:inherit;font-size:13px;font-weight:700;cursor:pointer;padding:0;color:var(--ink)}
+.cell.cur{outline:3px solid var(--ink);outline-offset:-1px}
+.cell .dots{position:absolute;bottom:2px;left:0;right:0;display:flex;justify-content:center;gap:2px}
+.cell .dot{width:6px;height:6px;border-radius:50%}
+.cell.donep{background:#eef8ef} .cell.doned{background:#fff4e6} .cell.doneb{background:linear-gradient(135deg,#eef8ef 50%,#fff4e6 50%)}
+.small{font-size:12.5px;color:var(--muted);line-height:1.55}
+.count{font-size:14px;margin:8px 0 2px}
+input,select,textarea{color:#1d2433;background:#fff;-webkit-text-fill-color:#1d2433;caret-color:#1d2433}
+.eqrow input.ok,input.num.ok{background:#eef8ef}
+.eqrow input.bad,input.num.bad{background:#fdeeee}
+</style>
+</head>
+<body>
+<header>
+  <div class="kicker">넘버토크 (Number Talk)</div>
+  <h1>블럭 맞추기 — 1부터 50까지 제곱수</h1>
+  <p class="sub">정사각형을 블럭으로 나누고 옮겨서 n × n을 구해 보세요.</p>
+</header>
+<main>
+  <section class="card">
+    <div class="tabs" role="group" aria-label="활동 고르기">
+      <button class="tab line" id="tabLine" aria-pressed="true">① 선 긋기 (교점 세기)</button>
+      <button class="tab place" id="tabPlace" aria-pressed="false">② 자리 블럭 맞추기</button>
+      <button class="tab diff" id="tabDiff" aria-pressed="false">③ 띠 옮기기 (차이수 d)</button>
+    </div>
+    <div class="bar">
+      <div class="nbox">
+        <button class="btn" id="prev" aria-label="이전 수">◀</button>
+        <div class="nnum" id="nlabel">12 × 12</div>
+        <button class="btn" id="next" aria-label="다음 수">▶</button>
+      </div>
+      <button class="btn" id="rand">🎲 랜덤 도전</button>
+      <button class="btn" id="reset">↺ 다시 하기</button>
+      <button class="btn" id="hint">💡 힌트</button>
+    </div>
+    <div class="dsel" id="dsel" hidden></div>
+    <p class="guide" id="guide"></p>
+    <div id="formula" style="font-size:clamp(18px,2.6vw,26px);font-weight:900;margin:4px 0 8px;text-align:center"></div>
+    <div id="stageWrap">
+      <svg id="stage" xmlns="http://www.w3.org/2000/svg"></svg>
+      <div class="toast" id="toast"></div>
+    </div>
+    <div class="legend" id="legend"></div>
+    <div id="eq"></div>
+  </section>
+  <aside class="card">
+    <h2>1~50 도전판</h2>
+    <p class="small">수를 눌러 고르세요. 완성하면 색이 칠해져요.<br>
+      <span class="sw" style="background:var(--mf);border-color:var(--m)"></span>선 긋기
+      <span class="sw" style="background:var(--tf);border-color:var(--t);margin-left:8px"></span>자리 블럭
+      <span class="sw" style="background:var(--uf);border-color:var(--u);margin-left:8px"></span>띠 옮기기</p>
+    <div class="board" id="board"></div>
+    <p class="count" id="count"></p>
+    <p class="small" style="margin-top:12px"><b>조작 방법</b><br>
+      · 선 긋기: 연한 칸 위에 <b>손가락으로 비스듬히 쭉</b> 그어요.<br>
+      · 블럭을 <b>끌어서</b> 알맞은 자리에 놓으면 딱 붙어요.<br>
+      · 블럭을 <b>톡 누르면</b> 90° 돌아가요.<br>
+      · 다 맞추면 아래에 식이 나와요. 값을 채우고 확인을 눌러요.</p>
+  </aside>
+</main>
+<script>
+(()=>{
+const NS="http://www.w3.org/2000/svg";
+const svg=document.getElementById('stage');
+const COL={h:['#e3d9f6','#7e57c2'],t:['#c8e6c9','#2e7d32'],u:['#ffe0b2','#e65100'],m:['#d6e8fb','#1565c0'],c:['#ffcdd2','#c62828'],s:['#ffe0b2','#e65100']};
+let st={n:12,mode:'line',d:null,pieces:[],slots:[],hint:false,done:false};
+let progress={};
+try{progress=JSON.parse(localStorage.getItem('nt-block-progress')||'{}')}catch(e){progress={}}
+const save=()=>{try{localStorage.setItem('nt-block-progress',JSON.stringify(progress))}catch(e){}};
+
+function defaultD(n){const u=n%10; if(u===0) return 1; return u<=5?u:10-u;}
+function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+
+function build(){
+  const n=st.n; st.done=false; st.pieces=[]; st.slots=[];
+  const narrow=document.getElementById('stageWrap').clientWidth<620;
+  if(st.mode==='line'){
+    st.stage='draw'; st.lines={ht:0,hu:0,vt:0,vu:0}; st.stack=[];
+    vb={x:-26,y:-24,w:152,h:156};
+    render(); renderGuide(); renderEq(); renderBoard(); return;
+  }
+  if(st.mode==='place'){
+    const a=Math.floor(n/10), b=n%10, T=10*a;
+    if(T>0) st.slots.push({x:0,y:0,w:T,h:T,kind:'h'});
+    if(T>0&&b>0){st.slots.push({x:T,y:0,w:b,h:T,kind:'t'});st.slots.push({x:0,y:T,w:T,h:b,kind:'t'});}
+    if(b>0) st.slots.push({x:T,y:T,w:b,h:b,kind:'u'});
+    // tray
+    const gap=Math.max(3,n*0.08);
+    let ox=narrow?0:n+gap, oy=narrow?n+gap:0;
+    const list=[];
+    if(T>0) list.push({w:T,h:T,kind:'h'});
+    if(T>0&&b>0){list.push({w:T,h:b,kind:'t'});list.push({w:T,h:b,kind:'t'});}
+    if(b>0) list.push({w:b,h:b,kind:'u'});
+    // place: big first, then smalls in a column next to it (shuffled order)
+    const small=list.filter(p=>p.kind!=='h').sort(()=>Math.random()-.5);
+    let cx=ox, cy=oy;
+    ox=Math.round(ox);oy=Math.round(oy);cx=ox;cy=oy;
+    if(T>0){st.pieces.push({...list[0],x:ox,y:oy,placed:false,movable:true});cx=ox+T+Math.round(gap);}
+    let yy=oy;
+    small.forEach(p=>{st.pieces.push({...p,x:Math.round(cx),y:Math.round(yy),placed:false,movable:true});yy+=p.h+Math.max(1,Math.round(gap*0.6));});
+  }else{
+   if(st.d==null){ // stage 1: student decides where to cut
+    st.stage='cut'; st.cd=0;
+    st.pieces.push({x:0,y:0,w:n,h:n,kind:'m',placed:true,movable:false,whole:true});
+   }else{
+    st.stage='move';
+    const d=st.d, m=n-d;
+    st.pieces.push({x:0,y:0,w:n,h:m,kind:'m',placed:true,movable:false});
+    st.pieces.push({x:m,y:m,w:d,h:d,kind:'c',placed:true,movable:false});
+    st.pieces.push({x:0,y:m,w:m,h:d,kind:'s',placed:false,movable:true,home:true});
+    st.slots.push({x:n,y:0,w:d,h:m,kind:'s'});
+   }
+  }
+  vb=null; vb=bounds();
+  if(st.mode==='diff'){ // room below/right for moving the strip
+    const n=st.n, pad=Math.max(2,n*0.07), fs=Math.max(0.9,n/16), L=fs*3.6+0.6;
+    vb={x:-L,y:-L,w:n+(st.d||0)+L+pad*1.8,h:n+L+pad*1.6};
+  }
+  render(); renderGuide(); renderEq(); renderBoard();
+}
+function clamp(p){
+  p.x=Math.min(Math.max(p.x,vb.x),vb.x+vb.w-p.w);
+  p.y=Math.min(Math.max(p.y,vb.y),vb.y+vb.h-p.h);
+}
+
+function bounds(){
+  let x0=0,y0=0,x1=0,y1=0;
+  const all=[...st.pieces,...st.slots,{x:0,y:0,w:st.n,h:st.n}];
+  if(st.mode==='diff') all.push({x:0,y:0,w:st.n+(st.d||0),h:st.n});
+  all.forEach(r=>{x0=Math.min(x0,r.x);y0=Math.min(y0,r.y);x1=Math.max(x1,r.x+r.w);y1=Math.max(y1,r.y+r.h);});
+  const pad=Math.max(2,st.n*0.07);
+  return {x:x0-pad,y:y0-pad,w:x1-x0+2*pad,h:y1-y0+2*pad};
+}
+
+let vb=null;
+function render(){
+  if(!vb) vb=bounds();
+  svg.setAttribute('viewBox',`${vb.x} ${vb.y} ${vb.w} ${vb.h}`);
+  renderFormula();
+  svg.innerHTML='';
+  if(st.mode==='line'){renderLine();return;}
+  const n=st.n, sw=Math.max(0.06,n/260);
+  const defs=el('defs',{},svg);
+  const p1=el('pattern',{id:'g1',width:1,height:1,patternUnits:'userSpaceOnUse'},defs);
+  el('path',{d:'M1 0V1H0',fill:'none',stroke:'rgba(0,0,0,.18)','stroke-width':sw*0.6},p1);
+  const p10=el('pattern',{id:'g10',width:10,height:10,patternUnits:'userSpaceOnUse'},defs);
+  el('path',{d:'M10 0V10H0',fill:'none',stroke:'rgba(0,0,0,.45)','stroke-width':sw*1.6},p10);
+  // target outline
+  const fs=Math.max(0.9,n/16);
+  if(st.mode==='place'){
+    el('rect',{x:0,y:0,width:n,height:n,fill:'#fff',stroke:'#1d2433','stroke-width':sw*2,'stroke-dasharray':`${sw*6} ${sw*4}`},svg);
+    if(st.hint) st.slots.forEach(s=>el('rect',{x:s.x,y:s.y,width:s.w,height:s.h,fill:COL[s.kind][0],'fill-opacity':.35,stroke:COL[s.kind][1],'stroke-width':sw,'stroke-dasharray':`${sw*3} ${sw*3}`},svg));
+    const t=el('text',{x:n/2,y:-fs*0.45,'text-anchor':'middle','font-size':fs,'font-weight':700,fill:'#5d6678'},svg);t.textContent=`가로 ${n}`;
+    const t2=el('text',{x:-fs*0.45,y:n/2,'text-anchor':'middle','font-size':fs,'font-weight':700,fill:'#5d6678',transform:`rotate(-90 ${-fs*0.45} ${n/2})`},svg);t2.textContent=`세로 ${n}`;
+  }else{
+    // rulers: tier 1 = 조각 길이, tier 2 = 전체 길이(식으로)
+    const O1=fs*0.7, O2=fs*2.3, BLUE='#1565c0', OR='#e65100', DK='#1d2433';
+    const ruler=(axis,a,b,off,text,color,bold,dash)=>{
+      const tk=fs*0.3, w=sw*2.2, lf=fs*(bold?1:0.85);
+      const at={stroke:color,'stroke-width':w}; if(dash) at['stroke-dasharray']=`${sw*4} ${sw*3}`;
+      let t;
+      if(axis==='x'){
+        el('line',{x1:a,y1:-off,x2:b,y2:-off,...at},svg);
+        el('line',{x1:a,y1:-off-tk,x2:a,y2:-off+tk,stroke:color,'stroke-width':w},svg);
+        el('line',{x1:b,y1:-off-tk,x2:b,y2:-off+tk,stroke:color,'stroke-width':w},svg);
+        t=el('text',{x:(a+b)/2,y:-off-fs*0.3,'text-anchor':'middle','font-size':lf,'font-weight':bold?900:700,fill:color,stroke:'#fbfbfd','stroke-width':lf*0.2,'paint-order':'stroke'},svg);
+      }else{
+        el('line',{x1:-off,y1:a,x2:-off,y2:b,...at},svg);
+        el('line',{x1:-off-tk,y1:a,x2:-off+tk,y2:a,stroke:color,'stroke-width':w},svg);
+        el('line',{x1:-off-tk,y1:b,x2:-off+tk,y2:b,stroke:color,'stroke-width':w},svg);
+        const cx=-off-fs*0.3, cy=(a+b)/2;
+        t=el('text',{x:cx,y:cy,'text-anchor':'middle','font-size':lf,'font-weight':bold?900:700,fill:color,stroke:'#fbfbfd','stroke-width':lf*0.2,'paint-order':'stroke',transform:`rotate(-90 ${cx} ${cy})`},svg);
+      }
+      t.textContent=text;
+    };
+    if(st.stage==='cut'){
+      ruler('x',0,n,O1,`${n}`,DK,true);
+      if(st.cd>0){
+        ruler('y',0,n-st.cd,O1,`${n-st.cd}`,BLUE); ruler('y',n-st.cd,n,O1,`${st.cd}`,OR);
+        ruler('y',0,n,O2,`${n}`,DK,true);
+      }else ruler('y',0,n,O1,`${n}`,DK,true);
+    }else{
+      const d=st.d, m=n-d, s=st.slots[0];
+      if(!st.done) el('rect',{x:s.x,y:s.y,width:s.w,height:s.h,fill:st.hint?'#ffe0b2':'#fff','fill-opacity':st.hint?.5:1,stroke:OR,'stroke-width':sw*2,'stroke-dasharray':`${sw*6} ${sw*4}`},svg);
+      if(!st.done){
+        ruler('x',0,n,O1,`${n}`,DK,true);
+        ruler('y',0,m,O1,`${m}`,BLUE); ruler('y',m,n,O1,`${d}`,OR);
+        ruler('y',0,n,O2,`${n}`,DK,true);
+      }else{
+        ruler('x',0,n,O1,`${n}`,BLUE); ruler('x',n,n+d,O1,`+${d}`,OR);
+        ruler('x',0,n+d,O2,`${n} + ${d} = ${n+d}`,DK,true);
+        ruler('y',m,n,O1,`−${d}`,OR,false,true);
+        ruler('y',0,m,O2,`${n} − ${d} = ${m}`,DK,true);
+      }
+    }
+  }
+  // pieces
+  st.pieces.forEach((p,i)=>{
+    const g=el('g',{class:p.movable?'piece':'',transform:`translate(${p.x} ${p.y})`,'data-i':i},svg);
+    const [f,s]=COL[p.kind];
+    el('rect',{x:0,y:0,width:p.w,height:p.h,fill:f},g);
+    el('rect',{x:0,y:0,width:p.w,height:p.h,fill:'url(#g1)'},g);
+    el('rect',{x:0,y:0,width:p.w,height:p.h,fill:'url(#g10)'},g);
+    el('rect',{x:0,y:0,width:p.w,height:p.h,fill:'none',stroke:s,'stroke-width':p.placed&&p.movable?sw*3:sw*2.2},g);
+    const lf=Math.min(Math.max(0.8,n/20),Math.max(p.w,p.h)*0.3);
+    const tx=el('text',{x:p.w/2,y:p.h/2,'text-anchor':'middle','dominant-baseline':'central','font-size':lf,'font-weight':900,fill:s,stroke:'#fff','stroke-width':lf*0.18,'paint-order':'stroke'},g);
+    const A=p.w*p.h;
+    tx.textContent=st.mode==='diff'?(p.kind==='c'?`${p.w}×${p.h}`:''):(p.kind==='h'?`${A/100} × 10²`:p.kind==='t'?`${A/10} × 10`:`${A} × 1`);
+    if(p.movable) g.addEventListener('pointerdown',e=>down(e,i));
+  });
+  if(st.mode==='diff'&&st.stage==='cut'){
+    const cd=st.cd, y=n-cd;
+    if(cd>0){
+      el('rect',{x:0,y:y,width:n,height:cd,fill:'#ffb74d','fill-opacity':.45},svg);
+      const lf=Math.max(0.9,n/18);
+      const tx=el('text',{x:n/2,y:y+cd/2,'text-anchor':'middle','dominant-baseline':'central','font-size':Math.min(lf,Math.max(cd*0.8,0.9)),'font-weight':900,fill:'#e65100',stroke:'#fff','stroke-width':lf*0.18,'paint-order':'stroke'},svg);
+      tx.textContent=`잘라 낼 띠`;
+    }
+    el('line',{x1:-n*0.04,y1:y,x2:n*1.04,y2:y,stroke:'#c62828','stroke-width':sw*3,'stroke-dasharray':`${sw*8} ${sw*5}`},svg);
+    const hr=Math.max(0.9,n/28);
+    el('circle',{cx:n*1.04+hr,cy:y,r:hr,fill:'#c62828'},svg);
+    const ht=el('text',{x:n*1.04+hr,y:y,'text-anchor':'middle','dominant-baseline':'central','font-size':hr*1.2,fill:'#fff','font-weight':900},svg);ht.textContent='✂';
+  }
+}
+
+// ---------- 선 긋기 (frame: 0~100 square, rotated -45°) ----------
+const RT=Math.SQRT1_2;
+function T(x,y){const dx=x-50,dy=y-50,rx=(dx+dy)*RT,ry=(-dx+dy)*RT;return [50-ry,50+rx];}
+function Ti(X,Y){const rx=Y-50,ry=-(X-50);return [50+(rx-ry)*RT,50+(rx+ry)*RT];}
+const BAND={t:[12,44],u:[56,88]};
+function linePos(c,band){const [lo,hi]=BAND[band];if(c<=0)return[];if(c===1)return[(lo+hi)/2];const sp=Math.min(hi-lo,(c-1)*5.5),st0=(lo+hi)/2-sp/2;return [...Array(c)].map((_,i)=>st0+sp*i/(c-1));}
+function poly(pts){return pts.map(p=>T(...p).map(v=>v.toFixed(2)).join(',')).join(' ');}
+let stroke=null;
+function renderLine(){
+  const n=st.n,a=Math.floor(n/10),b=n%10,L=st.lines;
+  const BL='#1565c0', RD='#c62828';
+  // bands
+  [['h','t'],['h','u'],['v','t'],['v','u']].forEach(([d,band])=>{
+    const [lo,hi]=BAND[band]; const f=band==='t'?'#ede7f6':'#fff3e0';
+    const pts=d==='h'?[[3,lo-3],[97,lo-3],[97,hi+3],[3,hi+3]]:[[lo-3,3],[hi+3,3],[hi+3,97],[lo-3,97]];
+    el('polygon',{points:poly(pts),fill:f,'fill-opacity':.75},svg);
+  });
+  // band labels
+  const lt=(x,y,txt,col,anchor)=>{const [X,Y]=T(x,y);const t=el('text',{x:X,y:Y,'text-anchor':anchor,'dominant-baseline':'central','font-size':4.2,'font-weight':800,fill:col,stroke:'#fbfbfd','stroke-width':1,'paint-order':'stroke'},svg);t.textContent=txt;};
+  lt(2,(BAND.t[0]+BAND.t[1])/2,`십의 자리 ${L.ht}개`,BL,'end');
+  lt(2,(BAND.u[0]+BAND.u[1])/2,`일의 자리 ${L.hu}개`,BL,'end');
+  lt((BAND.t[0]+BAND.t[1])/2,2,`십의 자리 ${L.vt}개`,RD,'start');
+  lt((BAND.u[0]+BAND.u[1])/2,2,`일의 자리 ${L.vu}개`,RD,'start');
+  // titles
+  const tt=(X,Y,txt,col)=>{const t=el('text',{x:X,y:Y,'text-anchor':'middle','font-size':5.2,'font-weight':900,fill:col},svg);t.textContent=txt;};
+  const tl=(X,Y,txt,col,anc)=>{const t=el('text',{x:X,y:Y,'text-anchor':anc,'font-size':5,'font-weight':900,fill:col},svg);t.textContent=txt;};
+  tl(-22,124,`＼ 첫 번째 ${n}`,BL,'start'); tl(122,124,`／ 두 번째 ${n}`,RD,'end');
+  // hint ghosts
+  if(st.hint&&st.stage==='draw'){
+    const g=(c,band,d,col)=>linePos(c,band).forEach(v=>el('polyline',{points:poly(d==='h'?[[4,v],[96,v]]:[[v,4],[v,96]]),stroke:col,'stroke-width':.7,'stroke-dasharray':'2 2',fill:'none',opacity:.6},svg));
+    g(a,'t','h',BL);g(b,'u','h',BL);g(a,'t','v',RD);g(b,'u','v',RD);
+  }
+  // count stage columns
+  if(st.stage==='count'){
+    [[34.4],[65.6]].forEach(([y])=>el('line',{x1:-4,y1:y,x2:114,y2:y,stroke:'#9aa3b2','stroke-width':.5,'stroke-dasharray':'2 2'},svg));
+    [[17,'10²자리','#7e57c2'],[50,'10자리','#2e7d32'],[83,'1자리','#e65100']].forEach(([y,t,c])=>{const e=el('text',{x:-13,y,'text-anchor':'middle','dominant-baseline':'central','font-size':5,'font-weight':900,fill:c},svg);e.textContent=t;});
+  }
+  // lines
+  const hs=[...linePos(L.ht,'t').map(v=>[v,'t']),...linePos(L.hu,'u').map(v=>[v,'u'])];
+  const vs=[...linePos(L.vt,'t').map(v=>[v,'t']),...linePos(L.vu,'u').map(v=>[v,'u'])];
+  hs.forEach(([v])=>el('polyline',{points:poly([[4,v],[96,v]]),stroke:BL,'stroke-width':1.1,'stroke-linecap':'round',fill:'none'},svg));
+  vs.forEach(([v])=>el('polyline',{points:poly([[v,4],[v,96]]),stroke:RD,'stroke-width':1.1,'stroke-linecap':'round',fill:'none'},svg));
+  if(st.stage==='count'){
+    hs.forEach(([y,hb])=>vs.forEach(([x,vb2])=>{
+      const k=hb==='t'&&vb2==='t'?'#7e57c2':hb==='u'&&vb2==='u'?'#e65100':'#2e7d32';
+      const [X,Y]=T(x,y); el('circle',{cx:X,cy:Y,r:1.25,fill:k,stroke:'#fff','stroke-width':.35},svg);
+    }));
+  }
+  if(stroke&&stroke.pts.length>1) el('polyline',{points:stroke.pts.map(p=>p.join(',')).join(' '),stroke:'#1d2433','stroke-width':.9,fill:'none','stroke-linecap':'round','stroke-dasharray':'1.5 1.5'},svg);
+}
+function endStroke(){
+  const pts=stroke.pts; stroke=null;
+  if(pts.length<2){render();return;}
+  const A=Ti(...pts[0]), B=Ti(...pts[pts.length-1]);
+  const dx=B[0]-A[0], dy=B[1]-A[1];
+  if(Math.hypot(dx,dy)<14){toast('선을 조금 더 길게 쭉 그어 보세요');render();return;}
+  let key=null;
+  if(Math.abs(dx)>Math.abs(dy)*1.4){const y=(A[1]+B[1])/2; key=y<50?'ht':'hu';}
+  else if(Math.abs(dy)>Math.abs(dx)*1.4){const x=(A[0]+B[0])/2; key=x<50?'vt':'vu';}
+  if(!key){toast('＼ 또는 ／ 방향으로 곧게 그어 보세요');render();return;}
+  if(st.lines[key]>=9){toast('한 칸에는 9개까지 그을 수 있어요');render();return;}
+  st.lines[key]++; st.stack.push(key); render(); renderGuide();
+}
+function checkLines(){
+  const n=st.n,a=Math.floor(n/10),b=n%10,L=st.lines,msg=[];
+  const say=(have,want,dir,place)=>{if(have<want)msg.push(`${dir} ${place} 선이 ${want-have}개 더 필요해요`);else if(have>want)msg.push(`${dir} ${place} 선이 ${have-want}개 많아요`);};
+  say(L.ht,a,'＼','십의 자리');say(L.hu,b,'＼','일의 자리');say(L.vt,a,'／','십의 자리');say(L.vu,b,'／','일의 자리');
+  if(msg.length){toast(msg[0]);document.getElementById('lineMsg').textContent=msg.join(' · ');return;}
+  st.stage='count'; st.done=true; render(); renderGuide(); renderEq(); toast('교점이 생겼어요! 자리별로 세어 보세요');
+}
+
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('show'),1600);}
+
+function pt(e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse());}
+let dragging=null;
+function down(e,i){
+  e.preventDefault();
+  const p=st.pieces[i], q=pt(e);
+  dragging={i,dx:q.x-p.x,dy:q.y-p.y,sx:e.clientX,sy:e.clientY,moved:false};
+  p.placed=false;
+  // bring to front
+  st.pieces.push(st.pieces.splice(i,1)[0]); dragging.i=st.pieces.length-1;
+  svg.setPointerCapture?.(e.pointerId);
+  render();
+}
+let cutting=false;
+function setCut(e){const q=pt(e);st.cd=Math.min(st.n-1,Math.max(0,Math.round(st.n-q.y)));render();renderGuide();}
+svg.addEventListener('pointerdown',e=>{
+  if(st.mode==='line'&&st.stage==='draw'){e.preventDefault();svg.setPointerCapture?.(e.pointerId);const q=pt(e);stroke={pts:[[q.x,q.y]]};return;}
+  if(st.mode==='diff'&&st.stage==='cut'){e.preventDefault();cutting=true;svg.setPointerCapture?.(e.pointerId);setCut(e);}
+});
+svg.addEventListener('pointermove',e=>{
+  if(stroke){const q=pt(e);stroke.pts.push([q.x,q.y]);render();return;}
+  if(cutting){setCut(e);return;}
+  if(!dragging) return;
+  if(Math.hypot(e.clientX-dragging.sx,e.clientY-dragging.sy)>6) dragging.moved=true;
+  if(!dragging.moved) return;
+  const p=st.pieces[dragging.i], q=pt(e);
+  p.x=q.x-dragging.dx; p.y=q.y-dragging.dy;
+  const g=svg.querySelector(`g[data-i="${dragging.i}"]`); if(g) g.setAttribute('transform',`translate(${p.x} ${p.y})`);
+});
+function up(){
+  if(stroke){endStroke();return;}
+  if(cutting){cutting=false;return;}
+  if(!dragging) return;
+  const p=st.pieces[dragging.i];
+  if(!dragging.moved){ // tap = rotate around center
+    const cx=p.x+p.w/2, cy=p.y+p.h/2; [p.w,p.h]=[p.h,p.w];
+    p.x=Math.round(cx-p.w/2); p.y=Math.round(cy-p.h/2);
+  }
+  snap(p, dragging.moved);
+  if(!p.placed){clamp(p);p.x=Math.round(p.x);p.y=Math.round(p.y);}
+  dragging=null; render(); checkDone();
+}
+svg.addEventListener('pointerup',up); svg.addEventListener('pointercancel',up);
+
+function snap(p,moved){
+  const tol=Math.max(2,st.n*0.12);
+  const free=st.slots.filter(s=>!st.pieces.some(o=>o!==p&&o.placed&&o.x===s.x&&o.y===s.y&&o.w===s.w&&o.h===s.h));
+  for(const s of free){
+    if(s.kind!==p.kind&&!(st.mode==='diff')) continue;
+    if(Math.abs(p.x-s.x)<tol&&Math.abs(p.y-s.y)<tol){
+      if(s.w===p.w&&s.h===p.h){p.x=s.x;p.y=s.y;p.placed=true;return;}
+      if(s.w===p.h&&s.h===p.w&&moved){toast('모양이 안 맞아요. 블럭을 톡 눌러 돌려 보세요!');return;}
+    }
+  }
+  p.x=Math.round(p.x); p.y=Math.round(p.y);
+}
+
+function checkDone(){
+  const ok=st.pieces.filter(p=>p.movable).every(p=>p.placed);
+  if(ok&&!st.done){st.done=true;toast('완성! 아래 식을 채워 보세요 🎉');render();renderEq();}
+  else if(!ok&&st.done){st.done=false;renderEq();}
+}
+
+function renderFormula(){
+  const f=document.getElementById('formula'), n=st.n;
+  const B=t=>`<span style="color:#1565c0">${t}</span>`, O=t=>`<span style="color:#e65100">${t}</span>`, C=t=>`<span style="color:#c62828">${t}</span>`, G=t=>`<span style="color:#2e7d32">${t}</span>`, P=t=>`<span style="color:#7e57c2">${t}</span>`;
+  if(st.mode==='diff'){
+    if(st.stage!=='move'||!st.done){f.innerHTML=`${n} × ${n}`;return;}
+    const d=st.d;
+    f.innerHTML=`${n} × ${n} = (${n} ${O('+ '+d)}) × (${n} ${O('− '+d)}) ${C('+ '+d+' × '+d)}<br><span style="font-size:.8em">= ${n+d} × ${n-d} ${C('+ '+d*d)}</span>`;
+  }else{
+    const a=Math.floor(n/10),b=n%10,T=10*a;
+    if(!st.done||!T||!b){f.innerHTML=`${n} × ${n}`;return;}
+    f.innerHTML=`${n} × ${n} = (${T} + ${b}) × (${T} + ${b})`;
+  }
+}
+function renderGuide(){
+  const g=document.getElementById('guide'), n=st.n;
+  document.getElementById('nlabel').textContent=`${n} × ${n}`;
+  document.getElementById('tabLine').setAttribute('aria-pressed',st.mode==='line');
+  document.getElementById('tabPlace').setAttribute('aria-pressed',st.mode==='place');
+  document.getElementById('tabDiff').setAttribute('aria-pressed',st.mode==='diff');
+  const ds=document.getElementById('dsel'); ds.hidden=st.mode==='place'; ds.innerHTML='';
+  const lg=document.getElementById('legend');
+  if(st.mode==='line'){
+    const mk=(t,cls,fn)=>{const b=document.createElement('button');b.className='btn'+(cls?' '+cls:'');b.textContent=t;b.onclick=fn;ds.appendChild(b);return b;};
+    if(st.stage==='draw'){
+      mk('↶ 마지막 선 지우기','',()=>{const k=st.stack.pop();if(k){st.lines[k]--;render();renderGuide();}});
+      mk('모두 지우기','',()=>build());
+      mk('✔ 다 그렸어요','primary',checkLines);
+      const m=document.createElement('span');m.id='lineMsg';m.style.cssText='color:#c62828;font-weight:700;font-size:14px;margin-left:4px';ds.appendChild(m);
+      g.innerHTML=`<b>1단계 · 선 긋기</b> — ${n} × ${n}을 선으로 나타내요. <b style="color:#1565c0">＼ 방향</b>으로 첫 번째 ${n}, <b style="color:#c62828">／ 방향</b>으로 두 번째 ${n}을 그어요. 각 수의 <b>십의 자리 숫자만큼</b> 연보라 칸에, <b>일의 자리 숫자만큼</b> 연주황 칸에 그으세요.`;
+    }else{
+      mk('✎ 다시 그리기','',()=>build());
+      g.innerHTML=`<b>2단계 · 교점 세기</b> — 선이 만나는 점(교점)을 <b>위(10²자리)</b>, <b>가운데(10자리)</b>, <b>아래(1자리)</b>으로 나누어 세어 보세요.`;
+    }
+    lg.innerHTML=`<span><span class="sw" style="background:#ede7f6;border-color:#7e57c2"></span>십의 자리 칸 · 10²자리 교점</span><span><span class="sw" style="background:#e8f5e9;border-color:#2e7d32"></span>10자리 교점</span><span><span class="sw" style="background:#fff3e0;border-color:#e65100"></span>일의 자리 칸 · 1자리 교점</span>`;
+  }else if(st.mode==='place'){
+    const a=Math.floor(n/10),b=n%10;
+    g.innerHTML=`점선 정사각형(${n}×${n}) 안에 블럭을 빈틈없이 채워 보세요. ${n}을 <b>${a?a*10+' + ':''}${b}</b>로 나누면 블럭이 생겨요.`;
+    lg.innerHTML=`<span><span class="sw" style="background:${COL.h[0]};border-color:${COL.h[1]}"></span>10²자리 블럭</span><span><span class="sw" style="background:${COL.t[0]};border-color:${COL.t[1]}"></span>10자리 블럭</span><span><span class="sw" style="background:${COL.u[0]};border-color:${COL.u[1]}"></span>1자리 블럭</span>`;
+  }else{
+    if(st.stage==='cut'){
+      const cb=document.createElement('button');cb.className='btn primary';cb.textContent=st.cd>0?`✂ 두께 ${st.cd}(으)로 자르기`:'✂ 자르기';cb.disabled=st.cd<1;cb.style.opacity=st.cd<1?.45:1;
+      cb.onclick=()=>{if(st.cd<1)return;st.d=st.cd;build();};ds.appendChild(cb);
+      g.innerHTML=`<b>1단계 · 자를 곳 정하기</b> — 정사각형을 눌러 빨간 선을 위아래로 움직여, 아래에서 <b>몇 줄(d)</b>을 잘라 낼지 정하세요. 잘라 낸 띠는 오른쪽으로 옮겨 직사각형을 만들 거예요. <b>어떻게 자르면 곱셈이 쉬워질까요?</b>`;
+    }else{
+      const rb=document.createElement('button');rb.className='btn';rb.textContent='✂ 다른 곳에서 다시 자르기';rb.onclick=()=>{st.d=null;build();};ds.appendChild(rb);
+      const sp=document.createElement('span');sp.style.cssText='font-weight:700;margin-left:6px';sp.textContent=`내가 정한 d = ${st.d}`;ds.appendChild(sp);
+      g.innerHTML=`<b>2단계 · 띠 옮기기</b> — 잘라 낸 <b>주황 띠</b>를 톡 눌러 세운 뒤, 오른쪽 점선 자리로 옮겨 직사각형을 만드세요. 남는 빨간 조각도 잊지 마세요!`;
+    }
+    lg.innerHTML=`<span><span class="sw" style="background:${COL.m[0]};border-color:${COL.m[1]}"></span>그대로 두는 부분</span><span><span class="sw" style="background:${COL.s[0]};border-color:${COL.s[1]}"></span>옮기는 띠</span><span><span class="sw" style="background:${COL.c[0]};border-color:${COL.c[1]}"></span>d × d 조각</span>`;
+  }
+}
+
+function inp(ans){return `<input inputmode="numeric" data-ans="${ans}" aria-label="답">`;}
+function pv(x,y){return `${x} × ${y} = ${inp(x*y)}`;}
+function fac(a,b){return `( <input class="fa" inputmode="numeric" data-pair="${a},${b}" style="width:62px" aria-label="곱하는 수"> × <input class="fb" inputmode="numeric" style="width:62px" aria-label="곱하는 수"> )`;}
+function lab(t,k){return `<span class="lab" style="background:${COL[k][0]};color:${COL[k][1]}">${t}</span>`;}
+function renderEq(){
+  const box=document.getElementById('eq'), n=st.n;
+  box.classList.toggle('show',st.done);
+  if(!st.done){box.innerHTML='';return;}
+  let h='';
+  if(st.mode==='place'||st.mode==='line'){
+    const a=Math.floor(n/10),b=n%10,T=10*a;
+    const parts=[];
+    if(T) parts.push(`${lab('10²자리','h')}${inp(a*a)}`);
+    if(T&&b) parts.push(`${lab('10자리','t')}${inp(2*a*b)}`);
+    if(b) parts.push(`${lab('1자리','u')}${inp(b*b)}`);
+    h+=st.mode==='line'?`<div class="small" style="margin-bottom:2px">자리별로 교점이 몇 개인지 세어 쓰고, 바로 답을 구해 보세요. (받아올림 잊지 말기!)</div>`:`<div class="small" style="margin-bottom:2px">자리별로 블럭이 몇 개인지 세어 쓰고, 바로 답을 구해 보세요. (10²자리 = 100판 개수, 10자리 = 10막대 개수, 1자리 = 낱개 개수)</div>`;
+    h+=`<div class="eqrow">${parts.join('<span style="margin:0 4px;color:#9aa3b2">|</span>')}</div>`;
+    h+=`<div class="eqrow"><b>${n} × ${n} =</b> ${inp(n*n)} <button class="btn primary" id="chk">확인</button></div><div class="result" id="res"></div>`;
+  }else{
+    const d=st.d,m=n-d;
+    h+=`<div class="eqrow">${lab('직사각형','m')} ${pv(n+d,m)}</div>`;
+    h+=`<div class="eqrow">${lab('남은 조각','c')} ${d} × ${d} = ${inp(d*d)}</div>`;
+  }
+  if(st.mode==='diff') h+=`<div class="eqrow"><b>모두 더하면&nbsp;</b> ${n} × ${n} = ${inp(n*n)} <button class="btn primary" id="chk">확인</button></div><div class="result" id="res"></div>`;
+  box.innerHTML=h;
+  box.querySelector('#chk').onclick=check;
+  box.querySelectorAll('input').forEach(i=>i.addEventListener('keydown',e=>{if(e.key==='Enter')check();}));
+}
+function check(){
+  const ins=[...document.querySelectorAll('#eq input[data-ans]')]; let all=true;
+  document.querySelectorAll('#eq input.fa').forEach(a=>{
+    const b=a.parentElement.querySelector('input.fb'); const [x,y]=a.dataset.pair.split(',');
+    const u=String(a.value).trim(), v=String(b.value).trim();
+    const ok=(u===x&&v===y)||(u===y&&v===x);
+    [a,b].forEach(i=>{i.classList.toggle('ok',ok);i.classList.toggle('bad',!ok);}); if(!ok) all=false;
+  });
+  ins.forEach(i=>{const ok=String(i.value).trim()===i.dataset.ans;i.classList.toggle('ok',ok);i.classList.toggle('bad',!ok);if(!ok)all=false;});
+  const r=document.getElementById('res');
+  if(all){
+    r.className='result ok'; r.textContent=`정답! ${st.n} × ${st.n} = ${st.n*st.n}`;
+    if(st.mode!=='diff'){const a=Math.floor(st.n/10),b=st.n%10;if(a&&b)r.textContent+=`  (100이 ${a*a}개 + 10이 ${2*a*b}개 + 1이 ${b*b}개)`;}
+    if(st.mode==='line'&&st.n%10>=5) r.innerHTML+=`<br><span style="color:#e65100">교점이 많아서 세기 힘들었나요? 띠 옮기기(차이수 d)로도 구해 보세요!</span>`;
+    if(st.mode==='diff'){
+      const m=st.n-st.d,w=st.n+st.d;
+      if(m%10===0&&w%10===0) r.textContent+=` — ${w}과 ${m}이 모두 10의 배수라서 ${w/10}×${m/10}=${w*m/100}, 100이 ${w*m/100}개로 바로 계산됐죠? 👍`;
+      else if(m%10===0||w%10===0) r.textContent+=` — ${m%10===0?m:w}처럼 10의 배수를 만들어서 곱셈이 쉬웠죠? 👍`;
+      else r.innerHTML+=`<br><span style="color:#e65100">그런데 ${m} × ${w}는 계산이 쉬웠나요? 곱셈이 더 쉬워지는 d가 있을지 다른 곳에서 다시 잘라 보세요.</span>`;
+    }
+    const k=String(st.n); progress[k]=progress[k]||{}; progress[k][{line:'l',place:'p',diff:'d'}[st.mode]]=1; save(); renderBoard();
+  }else{r.className='result bad';r.textContent='빨간 칸을 다시 계산해 보세요.';}
+}
+
+function renderBoard(){
+  const b=document.getElementById('board'); b.innerHTML=''; let cl=0,cp=0,cd=0;
+  for(let i=1;i<=50;i++){
+    const pr=progress[i]||{}; if(pr.l)cl++; if(pr.p)cp++; if(pr.d)cd++;
+    const c=document.createElement('button'); c.className='cell'+(i===st.n?' cur':'');
+    const k=(pr.l?1:0)+(pr.p?1:0)+(pr.d?1:0); if(k) c.style.background=k===3?'#fff8d6':'#f3f6fa';
+    c.innerHTML=`${i}<span class="dots">${pr.l?'<span class="dot" style="background:#1565c0"></span>':''}${pr.p?'<span class="dot" style="background:#2e7d32"></span>':''}${pr.d?'<span class="dot" style="background:#e65100"></span>':''}</span>`;
+    c.onclick=()=>setN(i); b.appendChild(c);
+  }
+  document.getElementById('count').innerHTML=`선 긋기 <b>${cl}</b> · 자리 블럭 <b>${cp}</b> · 띠 옮기기 <b>${cd}</b> <span style="color:#5d6678">(/50)</span>`;
+}
+
+function setN(n){st.n=n;st.d=null;st.hint=false;if(st.mode==='diff'&&n<2){st.mode='place';}build();}
+document.getElementById('prev').onclick=()=>setN(st.n<=1?50:st.n-1);
+document.getElementById('next').onclick=()=>setN(st.n>=50?1:st.n+1);
+document.getElementById('rand').onclick=()=>{let r;do{r=11+Math.floor(Math.random()*39)}while(r%10===0||r===st.n);setN(r);};
+document.getElementById('reset').onclick=()=>{st.hint=false;build();};
+document.getElementById('hint').onclick=()=>{
+  if(st.mode==='diff'&&st.stage==='cut'){toast('자르면 직사각형의 가로·세로가 어떻게 바뀔까요? 그 수가 10, 20, 30…이면 곱하기가 쉬워요!');return;}
+  st.hint=!st.hint;render();
+  if(st.mode==='line'&&st.hint) toast('점선을 따라 그어 보세요');};
+document.getElementById('tabLine').onclick=()=>{st.mode='line';build();};
+document.getElementById('tabPlace').onclick=()=>{st.mode='place';build();};
+document.getElementById('tabDiff').onclick=()=>{if(st.n<2){toast('2 이상의 수에서 할 수 있어요');return;}st.mode='diff';st.d=null;build();};
+let rw,lastNarrow=document.getElementById('stageWrap').clientWidth<620;window.addEventListener('resize',()=>{clearTimeout(rw);rw=setTimeout(()=>{const nw=document.getElementById('stageWrap').clientWidth<620;if(nw!==lastNarrow&&st.mode==='place'){lastNarrow=nw;build();}},250);});
+build();
+})();
+</script>
+<a href="../index.html" id="home-btn" aria-label="수학 활동실로 돌아가기" style="position:fixed;left:12px;bottom:12px;z-index:99999;background:#24303a;color:#fff;font:600 13px 'Noto Sans KR',sans-serif;padding:7px 12px;border-radius:999px;text-decoration:none;opacity:.85;box-shadow:0 2px 8px rgba(0,0,0,.2)">⌂ 활동실</a>
+</body>
+</html>
